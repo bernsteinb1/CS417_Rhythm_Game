@@ -1,0 +1,678 @@
+{
+    "title": "Zelda Theme", 
+    "length": 180, 
+    "offset": 0,
+    "filepath": "Zelda", 
+    "measures": [
+        {
+            "meta": {
+                "tempo": 90.1, 
+                "beats": 4, 
+                "subdivision": 2
+            },
+            "notes": [
+                {
+                    "pitch": "Bb3", 
+                    "hold": 5, 
+                    "start": 0 
+                },
+                {
+                    "pitch": "F3",
+                    "start": 5
+                },
+                {
+                    "pitch": "F3",
+                    "start": 6
+                },
+                {
+                    "pitch": "Bb3",
+                    "start": 7
+                }
+            ]
+        },
+        {
+            "meta": {
+                "subdivision": 4
+            },
+            "notes": [
+                {
+                    "pitch": "Ab3", 
+                    "hold": 1, 
+                    "start": 0 
+                },
+                {
+                    "pitch": "Gb3",
+                    "start": 1
+                },
+                {
+                    "pitch": "Ab3",
+                    "start": 2,
+                    "hold": 14
+                }
+            ]
+        },
+        {
+            "meta": {
+                "subdivision": 2
+            },
+            "notes": [
+                {
+                    "pitch": "Bb3", 
+                    "hold": 5, 
+                    "start": 0 
+                },
+                {
+                    "pitch": "Gb3",
+                    "start": 5
+                },
+                {
+                    "pitch": "Gb3",
+                    "start": 6
+                },
+                {
+                    "pitch": "Bb3",
+                    "start": 7
+                }
+            ]
+        },
+        {
+            "meta": {
+                "subdivision": 4
+            },
+            "notes": [
+                {
+                    "pitch": "A3",  
+                    "start": 0 
+                },
+                {
+                    "pitch": "G3",
+                    "start": 1
+                },
+                {
+                    "pitch": "A3",
+                    "hold": 14,
+                    "start": 2
+                }
+            ]
+        },
+        {},
+        {},
+        {
+            "meta": {
+                "subdivision": 4
+            },
+            "notes": [
+                {
+                    "pitch": "Bb3",
+                    "start": 0,
+                    "hold": 4
+                },
+                {
+                    "pitch": "F3",
+                    "start": 4,
+                    "hold": 6
+                },
+                {
+                    "pitch": "Bb3",
+                    "start": 10,
+                    "hold": 2
+                },
+                {
+                    "pitch": "Bb3",
+                    "start": 12
+                },
+                {
+                    "pitch": "C4",
+                    "start": 13
+                },
+                {
+                    "pitch": "D4",
+                    "start": 14
+                },
+                {
+                    "pitch": "Eb4",
+                    "start": 15
+                }
+            ]
+        },
+        {
+            "notes": [
+                {
+                    "pitch": "F4",
+                    "start": 0,
+                    "hold": 4
+                }
+            ]
+        },
+        {
+            "meta": {
+                "subdivision": 4
+            },
+            "notes": [
+                {
+                    "pitch": "Bb3",
+                    "start": 0,
+                    "hold": 4
+                },
+                {
+                    "pitch": "F3",
+                    "start": 4,
+                    "hold": 6
+                },
+                {
+                    "pitch": "Bb3",
+                    "start": 10,
+                    "hold": 2
+                },
+                {
+                    "pitch": "Bb3",
+                    "start": 12
+                },
+                {
+                    "pitch": "C4",
+                    "start": 13
+                },
+                {
+                    "pitch": "D4",
+                    "start": 14
+                },
+                {
+                    "pitch": "Eb4",
+                    "start": 15
+                }
+            ]
+        },
+        {
+            "notes": [
+                {
+                    "pitch": "F4",
+                    "start": 0,
+                    "hold": 4
+                }
+            ]
+        },
+        {
+            "meta": {
+                "subdivision": 4
+            },
+            "notes": [
+                {
+                    "pitch": "Bb3",
+                    "start": 0,
+                    "hold": 4
+                },
+                {
+                    "pitch": "F3",
+                    "start": 4,
+                    "hold": 6
+                },
+                {
+                    "pitch": "Bb3",
+                    "start": 10,
+                    "hold": 2
+                },
+                {
+                    "pitch": "Bb3",
+                    "start": 12
+                },
+                {
+                    "pitch": "C4",
+                    "start": 13
+                },
+                {
+                    "pitch": "D4",
+                    "start": 14
+                },
+                {
+                    "pitch": "Eb4",
+                    "start": 15
+                }
+            ]
+        },
+        {
+            "meta": {
+                "subdivision": 6
+            },
+            "notes": [
+                {
+                    "pitch": "F4",
+                    "start": 0,
+                    "hold": 15
+                },
+                {
+                    "pitch": "F4",
+                    "start": 15,
+                    "hold": 3
+                },
+                {
+                    "pitch": "F4",
+                    "start": 18,
+                    "hold": 2
+                },
+                {
+                    "pitch": "Gb4",
+                    "start": 20,
+                    "hold": 2
+                },
+                {
+                    "pitch": "Ab4",
+                    "start": 22,
+                    "hold": 2
+                }
+            ]
+        },
+        {
+            "meta": {
+                "subdivision": 12
+            },
+            "notes": [
+                {
+                    "pitch": "Bb4",
+                    "start": 0,
+                    "hold": 30
+                },
+                {
+                    "pitch": "Bb4",
+                    "start": 32,
+                    "hold": 4
+                },
+                {
+                    "pitch": "Bb4",
+                    "start": 36,
+                    "hold": 4
+                },
+                {
+                    "pitch": "Ab4",
+                    "start": 40,
+                    "hold": 4
+                },
+                {
+                    "pitch": "Gb4",
+                    "start": 44,
+                    "hold": 4
+                }
+            ]
+        },
+        {
+            "meta": {
+                "subdivision": 4
+            },
+            "notes": [
+                {
+                    "pitch": "Ab4",
+                    "start": 0,
+                    "hold": 3
+                },
+                {
+                    "pitch": "Gb4",
+                    "start": 3
+                },
+                {
+                    "pitch": "F4",
+                    "start": 4,
+                    "hold": 8
+                },
+                {
+                    "pitch": "F4",
+                    "start": 12,
+                    "hold": 4
+                }
+            ]
+        },
+        {
+            "meta": {
+                "subdivision": 4
+            },
+            "notes": [
+                {
+                    "pitch": "Eb4",
+                    "start": 0,
+                    "hold": 2
+                },
+                {
+                    "pitch": "Eb4",
+                    "start": 2
+                },
+                {
+                    "pitch": "F4",
+                    "start": 3
+                },
+                {
+                    "pitch": "Gb4",
+                    "start": 4,
+                    "hold": 8
+                },
+                {
+                    "pitch": "F4",
+                    "start": 12,
+                    "hold": 2
+                },
+                {
+                    "pitch": "Eb4",
+                    "start": 14,
+                    "hold": 2
+                }
+            ]
+        },
+        {
+            "meta": {
+                "subdivision": 4
+            },
+            "notes": [
+                {
+                    "pitch": "Db4",
+                    "start": 0,
+                    "hold": 2
+                },
+                {
+                    "pitch": "Db4",
+                    "start": 2
+                },
+                {
+                    "pitch": "Eb4",
+                    "start": 3
+                },
+                {
+                    "pitch": "F4",
+                    "start": 4,
+                    "hold": 8
+                },
+                {
+                    "pitch": "Eb4",
+                    "start": 12,
+                    "hold": 2
+                },
+                {
+                    "pitch": "Db4",
+                    "start": 14,
+                    "hold": 2
+                }
+            ]
+        },
+        {
+            "meta": {
+                "subdivision": 4
+            },
+            "notes": [
+                {
+                    "pitch": "C4",
+                    "start": 0,
+                    "hold": 2
+                },
+                {
+                    "pitch": "C4",
+                    "start": 2
+                },
+                {
+                    "pitch": "D4",
+                    "start": 3
+                },
+                {
+                    "pitch": "E4",
+                    "start": 4,
+                    "hold": 8
+                },
+                {
+                    "pitch": "G4",
+                    "start": 12,
+                    "hold": 4
+                }
+            ]
+        },
+        {
+            "meta": {
+                "subdivision": 4
+            },
+            "notes": [
+                {
+                    "pitch": "F4",
+                    "start": 0,
+                    "hold": 2
+                },
+                {
+                    "pitch": "F3",
+                    "start": 2
+                },
+                {
+                    "pitch": "F3",
+                    "start": 3
+                },
+                {
+                    "pitch": "F3",
+                    "start": 4,
+                    "hold": 2
+                },
+                {
+                    "pitch": "F3",
+                    "start": 6
+                },
+                {
+                    "pitch": "F3",
+                    "start": 7
+                },
+                {
+                    "pitch": "F3",
+                    "start": 8,
+                    "hold": 2
+                },
+                {
+                    "pitch": "F3",
+                    "start": 10
+                },
+                {
+                    "pitch": "F3",
+                    "start": 11
+                },
+                {
+                    "pitch": "F3",
+                    "start": 12,
+                    "hold": 2
+                },
+                {
+                    "pitch": "F3",
+                    "start": 14,
+                    "hold": 2
+                }
+            ]
+        },
+        {
+            "repeat": {
+                "start": 10,
+                "end": 12
+            }
+        },
+        {
+            "meta": {
+                "subdivision": 1
+            },
+            "notes": [
+                {
+                    "pitch": "Bb3",
+                    "start": 0,
+                    "hold": 3
+                },
+                {
+                    "pitch": "Db4",
+                    "start": 3
+                }
+            ]
+        },
+        {
+            "meta": {
+                "subdivision": 2
+            },
+            "notes": [
+                {
+                    "pitch": "C4",
+                    "start": 0,
+                    "hold": 2
+                },
+                {
+                    "pitch": "A3",
+                    "start": 2,
+                    "hold": 4
+                },
+                {
+                    "pitch": "F3",
+                    "start": 6,
+                    "hold": 2
+                }
+            ]
+        },
+        {
+            "meta": {
+                "subdivision": 1
+            },
+            "notes": [
+                {
+                    "pitch": "Gb3",
+                    "start": 0,
+                    "hold": 3
+                },
+                {
+                    "pitch": "Bb3",
+                    "start": 3
+                }
+            ]
+        },
+        {
+            "meta": {
+                "subdivision": 2
+            },
+            "notes": [
+                {
+                    "pitch": "A3",
+                    "start": 0,
+                    "hold": 2
+                },
+                {
+                    "pitch": "F3",
+                    "start": 2,
+                    "hold": 4
+                },
+                {
+                    "pitch": "F3",
+                    "start": 6,
+                    "hold": 2
+                }
+            ]
+        },
+        {
+            "meta": {
+                "subdivision": 1
+            },
+            "notes": [
+                {
+                    "pitch": "Gb3",
+                    "start": 0,
+                    "hold": 3
+                },
+                {
+                    "pitch": "Bb3",
+                    "start": 3
+                }
+            ]
+        },
+        {
+            "meta": {
+                "subdivision": 2
+            },
+            "notes": [
+                {
+                    "pitch": "A3",
+                    "start": 0,
+                    "hold": 2
+                },
+                {
+                    "pitch": "F3",
+                    "start": 2,
+                    "hold": 4
+                },
+                {
+                    "pitch": "D3",
+                    "start": 6,
+                    "hold": 2
+                }
+            ]
+        },
+        {
+            "meta": {
+                "subdivision": 1
+            },
+            "notes": [
+                {
+                    "pitch": "Eb3",
+                    "start": 0,
+                    "hold": 3
+                },
+                {
+                    "pitch": "Gb3",
+                    "start": 3
+                }
+            ]
+        },
+        {
+            "meta": {
+                "subdivision": 2
+            },
+            "notes": [
+                {
+                    "pitch": "F3",
+                    "start": 0,
+                    "hold": 2
+                },
+                {
+                    "pitch": "Db3",
+                    "start": 2,
+                    "hold": 4
+                },
+                {
+                    "pitch": "Bb3",
+                    "start": 6,
+                    "hold": 2
+                }
+            ]
+        },
+        {
+            "meta": {
+                "subdivision": 4
+            },
+            "notes": [
+                {
+                    "pitch": "C4",
+                    "start": 0,
+                    "hold": 2
+                },
+                {
+                    "pitch": "C4",
+                    "start": 2
+                },
+                {
+                    "pitch": "D4",
+                    "start": 3
+                },
+                {
+                    "pitch": "E4",
+                    "start": 4,
+                    "hold": 8
+                },
+                {
+                    "pitch": "G4",
+                    "start": 12,
+                    "hold": 4
+                }
+            ]
+        },
+        {
+            "meta":{
+                "subdivision":1
+            },
+            "notes":[
+                {
+                    "pitch": "F4",
+                    "start": 0
+                }
+            ]
+        }
+    ]
+}
