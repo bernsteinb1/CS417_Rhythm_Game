@@ -15,7 +15,7 @@ public class Level : MonoBehaviour
         song.StartPlayback(startTime);
     }
 
-    List<LoadSong.Note> GetNearbyNotes(int prevNotes=5, int nextNotes=5)
+    public List<LoadSong.Note> GetNearbyNotes(int prevNotes=5, int nextNotes=5)
     {
         List<LoadSong.Note> output = new();
         double target = AudioSettings.dspTime - startTime;
@@ -39,12 +39,23 @@ public class Level : MonoBehaviour
         }
 
         return output;
-
     }
 
-    // Update is called once per frame
-    void Update()
+    /// <summary>
+    /// Get the upcoming notes in the song.
+    /// </summary>
+    /// <param name="lookahead_secs">How far into the distance to look</param>
+    /// <returns>A sorted list of upcoming notes, including notes that have not finished yet</returns>
+    public List<LoadSong.Note> GetUpcomingNotes(double lookahead_secs=5)
     {
-        
+        double currentTime = AudioSettings.dspTime - startTime;
+        List<LoadSong.Note> output = new();
+        // binary search cannot work as notes are not sorted by end times only start times
+        foreach (LoadSong.Note n in noteList)
+        {
+            if (n.startTime > currentTime + lookahead_secs) break;
+            if (n.startTime + n.holdTime >= currentTime) output.Add(n);
+        }
+        return output;
     }
 }

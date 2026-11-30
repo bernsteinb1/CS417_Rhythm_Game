@@ -138,7 +138,7 @@ public class LoadSong : MonoBehaviour
                 n.audioIdx = ParseNote(note.GetProperty("pitch").GetString());
                 m.notes.Add(n);
             }
-            // m.notes.Sort((a, b) => a.startTime.CompareTo(b.startTime));
+            m.notes.Sort((a, b) => a.startTime.CompareTo(b.startTime));
         }
         if (data.TryGetProperty("repeat", out JsonElement repeat))
         {
