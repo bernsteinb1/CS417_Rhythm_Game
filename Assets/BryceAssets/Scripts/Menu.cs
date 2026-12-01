@@ -25,6 +25,9 @@ public class Menu : MonoBehaviour
     public GameObject optionPrefab;
     public Transform scrollContent;
     public GameObject playPanel;
+    public TextMeshProUGUI scoreboard;
+    public SaveState ss;
+    public Button addScore;
     MenuEntry selected = null;
     List<MenuEntry> entries = new();
     Button playButton;
@@ -38,6 +41,7 @@ public class Menu : MonoBehaviour
         if (Thresholds.Unlocked(m)) {
             playButton.interactable = true;
             threshold.text = "";
+            scoreboard.text = string.Join("\n", ss.GetScores(m.title)); 
         }
         else
         {
@@ -59,6 +63,7 @@ public class Menu : MonoBehaviour
         playButton = playPanel.transform.Find("Start").GetComponent<Button>();
         playButton.interactable = false;
         threshold = playPanel.transform.Find("Threshold").GetComponent<TextMeshProUGUI>();
+        addScore.onClick.AddListener(AddScore);
         LoadLevelOptions();
     }
 
@@ -79,6 +84,11 @@ public class Menu : MonoBehaviour
             e.index = i;
             entries.Add(e);
         }
+    }
+
+    void AddScore()
+    {
+        ss.AddScore(selected.title, 30);
     }
 
     // Update is called once per frame
