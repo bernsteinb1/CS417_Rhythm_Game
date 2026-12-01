@@ -5,7 +5,7 @@ namespace PianoMasters.Notes
     /// <summary>
     /// Stretches a Hold note's body so its tail sits (Hold Remaining x Fall Speed) behind the head,
     /// and keeps the edge trails on the tail. The body shrinks on its own as Hold Remaining drains.
-    /// Layout: the note's pivot is its leading edge; it travels toward -Z, so the body extends along +Z.
+    /// Layout: notes fall straight down. The pivot is the note's bottom (leading) edge, so the body extends up (+Y).
     /// </summary>
     [ExecuteAlways]
     [RequireComponent(typeof(Note))]
@@ -13,7 +13,7 @@ namespace PianoMasters.Notes
     {
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
-        [Tooltip("Flat quad (rotated 90 on X) stretched along +Z to show the hold length.")]
+        [Tooltip("Quad facing the player, stretched upward (+Y) to show the hold length.")]
         [SerializeField] Transform body;
 
         [Tooltip("Trails that follow the end of the hold.")]
@@ -74,7 +74,7 @@ namespace PianoMasters.Notes
         void Layout(float length)
         {
             var p = body.localPosition;
-            body.localPosition = new Vector3(p.x, p.y, length * 0.5f);
+            body.localPosition = new Vector3(p.x, length * 0.5f, p.z);
             var s = body.localScale;
             body.localScale = new Vector3(s.x, length, s.z);
 
@@ -82,7 +82,7 @@ namespace PianoMasters.Notes
             {
                 if (t == null) continue;
                 var tp = t.transform.localPosition;
-                t.transform.localPosition = new Vector3(tp.x, tp.y, length);
+                t.transform.localPosition = new Vector3(tp.x, length, tp.z);
             }
         }
 

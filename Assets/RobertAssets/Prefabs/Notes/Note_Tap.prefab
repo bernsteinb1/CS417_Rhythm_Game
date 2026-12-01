@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 385952948605701501}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.0145, y: 0, z: 0.029}
+  m_LocalPosition: {x: -0.0145, y: 0.029, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -229,7 +229,7 @@ Transform:
   m_GameObject: {fileID: 6125432172459054321}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.0145, y: 0, z: 0.029}
+  m_LocalPosition: {x: 0.0145, y: 0.029, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -371,13 +371,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6965619782490630072}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0, z: 0.0145}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.0145, z: 0}
   m_LocalScale: {x: 0.029, y: 0.029, z: 0.005}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7580352149824755167}
-  m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8431886731999781167
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -461,13 +461,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4293074047349299059}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0.0028, z: 0.001}
-  m_LocalScale: {x: 0.031, y: 0.002, z: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.002, z: -0.0032}
+  m_LocalScale: {x: 0.033, y: 0.004, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7580352149824755167}
-  m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4648839890765435454
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -541,6 +541,6 @@ MonoBehaviour:
   - {fileID: 3324613849205999807}
   hitEdge: {fileID: 8866637507398780313}
   rampSeconds: 0.75
-  peakEmission: 6
-  edgeFarColor: {r: 1, g: 0.8352941, b: 0.5686275, a: 0.35}
+  peakEmission: 10
+  edgeFarColor: {r: 0.45, g: 0.37588233, b: 0.25588238, a: 0.45}
   edgeAtLineColor: {r: 1, g: 1, b: 1, a: 1}
