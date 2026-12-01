@@ -36,7 +36,7 @@ public class LoadSong : MonoBehaviour
         AllowTrailingCommas = true,
     };
 
-    public string SongFile;
+    public TextAsset SongFile;
 
     public Piano sounds;
     List<Measure> measures = new();
@@ -49,8 +49,7 @@ public class LoadSong : MonoBehaviour
     
     void Awake()
     {
-        string jsoncContent = File.ReadAllText(SongFile);
-        var config = JsonDocument.Parse(jsoncContent, options);
+        var config = JsonDocument.Parse(SongFile.text, options);
         var dict = config.RootElement;
 
         JsonElement jsonMeasures = dict.GetProperty("measures");

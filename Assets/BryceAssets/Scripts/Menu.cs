@@ -1,0 +1,99 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class Menu : MonoBehaviour
+{
+    static JsonDocumentOptions options = new()
+    {
+        CommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
+    };
+
+    public class MenuEntry
+    {
+        public string title;
+        public double length;
+        public int index;
+        public Button b;
+    }
+
+    public TextAsset[] songs;
+    public GameObject optionPrefab;
+    public Transform scrollContent;
+    public GameObject playPanel;
+    public TextMeshProUGUI scoreboard;
+    public SaveState ss;
+    public Button addScore;
+    MenuEntry selected = null;
+    List<MenuEntry> entries = new();
+    Button playButton;
+    TextMeshProUGUI threshold;
+
+    void Select(MenuEntry m)
+    {
+        if (selected != null) Deselect();
+        selected = m;
+        m.b.image.color = new(.75f, .75f, .75f);
+        if (Thresholds.Unlocked(m)) {
+            playButton.interactable = true;
+            threshold.text = "";
+            scoreboard.text = string.Join("\n", ss.GetScores(m.title)); 
+        }
+        else
+        {
+            threshold.text = Thresholds.ThresholdLure(m);
+        }
+    }
+
+    void Deselect()
+    {
+        selected.b.image.color = new(1f, 1f, 1f);
+        selected = null;
+        playButton.interactable = false;
+    }
+
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        playButton = playPanel.transform.Find("Start").GetComponent<Button>();
+        playButton.interactable = false;
+        threshold = playPanel.transform.Find("Threshold").GetComponent<TextMeshProUGUI>();
+        addScore.onClick.AddListener(AddScore);
+        LoadLevelOptions();
+    }
+
+    void LoadLevelOptions()
+    {
+        for (int i = 0; i < songs.Length; i++)
+        {
+            MenuEntry e = new();
+            var config = JsonDocument.Parse(songs[i].text, options);
+            var dict = config.RootElement;
+            e.title = dict.GetProperty("title").ToString();
+            e.length = dict.GetProperty("length").GetDouble();
+            GameObject button = Instantiate(optionPrefab, scrollContent);
+            button.transform.localPosition = button.transform.localPosition + new Vector3(0, -i * 30, 0);
+            button.transform.Find("Title").GetComponent<TextMeshProUGUI>().text = e.title;
+            e.b = button.GetComponent<Button>();
+            e.b.onClick.AddListener(() => Select(e));
+            e.index = i;
+            entries.Add(e);
+        }
+    }
+
+    void AddScore()
+    {
+        ss.AddScore(selected.title, 30);
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        
+    }
+}
