@@ -71,6 +71,6 @@ public class Level : MonoBehaviour
         // make optimistic assumption (true in all tracks so far) that no notes overlap
         (List<LoadSong.Note> before, List<LoadSong.Note> after) = GetNearbyNotes(1, 1);
         LoadSong.Note target = before.Count > 0 ? before[0] : after[0];
-        target = 
+        // target = 
     }
 }
