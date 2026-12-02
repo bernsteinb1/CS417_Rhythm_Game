@@ -379,6 +379,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1394794158 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1875446275856581812, guid: 3895d4b2e9b484fdf819402fd27deaad, type: 3}
+  m_PrefabInstance: {fileID: 2465357625032447524}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b30bd99e73db9492fb87c2481bb1946a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Piano
 --- !u!1 &1639985366
 GameObject:
   m_ObjectHideFlags: 0
@@ -919,6 +930,10 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7104517748027178502, guid: 3895d4b2e9b484fdf819402fd27deaad, type: 3}
+      propertyPath: sounds
+      value: 
+      objectReference: {fileID: 1394794158}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 449667485233537711, guid: 3895d4b2e9b484fdf819402fd27deaad, type: 3}

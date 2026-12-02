@@ -7,6 +7,11 @@ public class Level : MonoBehaviour
     public LoadSong song;
     List<LoadSong.Note> noteList;
     double startTime;
+    int comboLength;
+    int goodHits, perfectHits, greatHits, misses;
+    double accuracyPercent;
+    int maxCombo;
+    int health;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -15,9 +20,10 @@ public class Level : MonoBehaviour
         song.StartPlayback(startTime);
     }
 
-    public List<LoadSong.Note> GetNearbyNotes(int prevNotes=5, int nextNotes=5)
+    public (List<LoadSong.Note>, List<LoadSong.Note>) GetNearbyNotes(int prevNotes=5, int nextNotes=5)
     {
-        List<LoadSong.Note> output = new();
+        List<LoadSong.Note> before = new();
+        List<LoadSong.Note> after = new();
         double target = AudioSettings.dspTime - startTime;
         int low = 0;
         int high = noteList.Count;
@@ -31,14 +37,14 @@ public class Level : MonoBehaviour
 
         for(int i = prevNotes; i > 0; i--)
         {
-            if (low - i >= 0) output.Add(noteList[low - i]);
+            if (low - i >= 0) before.Add(noteList[low - i]);
         }
         for (int i = 0; i < nextNotes; i++)
         {
-            if (low + i < noteList.Count) output.Add(noteList[low + i]);
+            if (low + i < noteList.Count) after.Add(noteList[low + i]);
         }
 
-        return output;
+        return (before, after);
     }
 
     /// <summary>
@@ -57,5 +63,24 @@ public class Level : MonoBehaviour
             if (n.startTime + n.holdTime >= currentTime) output.Add(n);
         }
         return output;
+    }
+
+    public void inputNote(int noteIdx)
+    {
+        double currentTime = AudioSettings.dspTime - startTime;
+        // make optimistic assumption (true in all tracks so far) that no notes overlap
+        (List<LoadSong.Note> before, List<LoadSong.Note> after) = GetNearbyNotes(1, 1);
+        LoadSong.Note target = before.Count > 0 ? before[0] : after[0];
+        if (!target.hit && noteIdx == target.audioIdx)
+        {
+            
+        }
+        if (after.Count > 0)
+        {
+            if (!after[0].hit && noteIdx == after[0].audioIdx)
+            {
+                
+            }
+        }
     }
 }
