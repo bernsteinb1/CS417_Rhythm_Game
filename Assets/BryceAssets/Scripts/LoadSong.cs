@@ -12,6 +12,7 @@ public class LoadSong : MonoBehaviour
         public double startTime;
         public double holdTime;
         public int audioIdx;
+        public bool hit;
     };
 
     public struct Measure
@@ -136,6 +137,7 @@ public class LoadSong : MonoBehaviour
                 n.holdTime = holdBeats * 60.0 / m.tempo / m.subdivision;
                 n.startTime = note.GetProperty("start").GetInt32() * 60.0 / m.tempo / m.subdivision;
                 n.audioIdx = ParseNote(note.GetProperty("pitch").GetString());
+                n.hit = false;
                 m.notes.Add(n);
             }
             m.notes.Sort((a, b) => a.startTime.CompareTo(b.startTime));
@@ -215,6 +217,7 @@ public class LoadSong : MonoBehaviour
                 n.startTime = timestamp + notes[j].startTime;
                 n.holdTime = notes[j].holdTime;
                 n.audioIdx = notes[j].audioIdx;
+                n.hit = false;
                 output.Add(n);
             }
             timestamp += 60.0 / m.tempo * m.beats;
