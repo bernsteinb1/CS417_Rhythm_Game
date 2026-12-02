@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2721330493856748676}
   - component: {fileID: 647468106832889354}
+  - component: {fileID: 9124415861554884578}
   m_Layer: 0
   m_Name: A3
   m_TagString: Untagged
@@ -129,6 +130,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &9124415861554884578
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 607797490368672646}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: A3
 --- !u!1 &772109014623605224
 GameObject:
   m_ObjectHideFlags: 0
@@ -139,6 +153,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3617609777157918646}
   - component: {fileID: 6149429111722223969}
+  - component: {fileID: 2476765847504505794}
   m_Layer: 0
   m_Name: Bb3
   m_TagString: Untagged
@@ -258,6 +273,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &2476765847504505794
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 772109014623605224}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: Bb3
 --- !u!1 &826134117829095258
 GameObject:
   m_ObjectHideFlags: 0
@@ -268,6 +296,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9088943754079789978}
   - component: {fileID: 6237178144468500365}
+  - component: {fileID: 4842264594091596884}
   m_Layer: 0
   m_Name: F3
   m_TagString: Untagged
@@ -387,6 +416,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &4842264594091596884
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 826134117829095258}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: F3
 --- !u!1 &1026899456578731941
 GameObject:
   m_ObjectHideFlags: 0
@@ -397,6 +439,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2510969267115634435}
   - component: {fileID: 2641758354260258205}
+  - component: {fileID: 7108434470238431184}
   m_Layer: 0
   m_Name: F4
   m_TagString: Untagged
@@ -516,6 +559,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &7108434470238431184
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1026899456578731941}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: F4
 --- !u!1 &1317088616606602953
 GameObject:
   m_ObjectHideFlags: 0
@@ -526,6 +582,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7332325050109779546}
   - component: {fileID: 5654726894163709310}
+  - component: {fileID: 671489851814763461}
   m_Layer: 0
   m_Name: C4
   m_TagString: Untagged
@@ -645,6 +702,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &671489851814763461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1317088616606602953}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: C4
 --- !u!1 &1783839884816263901
 GameObject:
   m_ObjectHideFlags: 0
@@ -655,6 +725,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3443378292334323635}
   - component: {fileID: 3924321905156643498}
+  - component: {fileID: 8894858933311654887}
   m_Layer: 0
   m_Name: Gb3
   m_TagString: Untagged
@@ -774,6 +845,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &8894858933311654887
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1783839884816263901}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: Gb3
 --- !u!1 &2046554938454196231
 GameObject:
   m_ObjectHideFlags: 0
@@ -784,6 +868,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1448393597982447501}
   - component: {fileID: 354474502199755340}
+  - component: {fileID: 7055809843039101279}
   m_Layer: 0
   m_Name: Db4
   m_TagString: Untagged
@@ -903,6 +988,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &7055809843039101279
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2046554938454196231}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: Db4
 --- !u!1 &3480439532287598691
 GameObject:
   m_ObjectHideFlags: 0
@@ -913,6 +1011,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8276900071635610830}
   - component: {fileID: 8908452633779220695}
+  - component: {fileID: 5033541120603365174}
   m_Layer: 0
   m_Name: G4
   m_TagString: Untagged
@@ -1032,6 +1131,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &5033541120603365174
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3480439532287598691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: G4
 --- !u!1 &3690603449807090720
 GameObject:
   m_ObjectHideFlags: 0
@@ -1042,6 +1154,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7321910716717363720}
   - component: {fileID: 9037582930964573811}
+  - component: {fileID: 1034470666654135066}
   m_Layer: 0
   m_Name: Eb4
   m_TagString: Untagged
@@ -1161,6 +1274,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &1034470666654135066
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3690603449807090720}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: Eb4
 --- !u!1 &4012622199233142790
 GameObject:
   m_ObjectHideFlags: 0
@@ -1171,6 +1297,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1225912533861990667}
   - component: {fileID: 1764156794095069976}
+  - component: {fileID: 902975342640010391}
   m_Layer: 0
   m_Name: Ab4
   m_TagString: Untagged
@@ -1290,6 +1417,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &902975342640010391
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4012622199233142790}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: Ab4
 --- !u!1 &4325645597162265391
 GameObject:
   m_ObjectHideFlags: 0
@@ -1300,6 +1440,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2905789185623152058}
   - component: {fileID: 7748063392621188966}
+  - component: {fileID: 379741800343104308}
   m_Layer: 0
   m_Name: Bb4
   m_TagString: Untagged
@@ -1419,6 +1560,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &379741800343104308
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4325645597162265391}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: Bb4
 --- !u!1 &4443765853201739748
 GameObject:
   m_ObjectHideFlags: 0
@@ -1429,6 +1583,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8271642679287200487}
   - component: {fileID: 8176828240980806322}
+  - component: {fileID: 8103752440518979567}
   m_Layer: 0
   m_Name: C3
   m_TagString: Untagged
@@ -1548,6 +1703,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &8103752440518979567
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4443765853201739748}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: C3
 --- !u!1 &4550196161525806304
 GameObject:
   m_ObjectHideFlags: 0
@@ -1558,6 +1726,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7378534640075018917}
   - component: {fileID: 7780673254284019954}
+  - component: {fileID: 716606520099229494}
   m_Layer: 0
   m_Name: B3
   m_TagString: Untagged
@@ -1677,6 +1846,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &716606520099229494
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4550196161525806304}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: B3
 --- !u!1 &4709844288370780195
 GameObject:
   m_ObjectHideFlags: 0
@@ -1687,6 +1869,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1519515172513099893}
   - component: {fileID: 927452095441479244}
+  - component: {fileID: 8830656938998166359}
   m_Layer: 0
   m_Name: Db3
   m_TagString: Untagged
@@ -1806,6 +1989,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &8830656938998166359
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4709844288370780195}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: Db3
 --- !u!1 &6200559817357276958
 GameObject:
   m_ObjectHideFlags: 0
@@ -1816,6 +2012,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7911223588916381118}
   - component: {fileID: 8949631895063510677}
+  - component: {fileID: 4936106152011811083}
   m_Layer: 0
   m_Name: C5
   m_TagString: Untagged
@@ -1935,6 +2132,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &4936106152011811083
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6200559817357276958}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: C5
 --- !u!1 &6385765495239422595
 GameObject:
   m_ObjectHideFlags: 0
@@ -1945,6 +2155,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2648463286822503205}
   - component: {fileID: 7914796431850931064}
+  - component: {fileID: 4952683214765744261}
   m_Layer: 0
   m_Name: D4
   m_TagString: Untagged
@@ -2064,6 +2275,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &4952683214765744261
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6385765495239422595}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: D4
 --- !u!1 &6889266828235737892
 GameObject:
   m_ObjectHideFlags: 0
@@ -2074,6 +2298,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3578251489312811498}
   - component: {fileID: 7684686364347227475}
+  - component: {fileID: 1181665297113575627}
   m_Layer: 0
   m_Name: Ab3
   m_TagString: Untagged
@@ -2193,6 +2418,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &1181665297113575627
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6889266828235737892}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: Ab3
 --- !u!1 &7104587412060756616
 GameObject:
   m_ObjectHideFlags: 0
@@ -2203,6 +2441,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1364287612681062422}
   - component: {fileID: 6622678839570901311}
+  - component: {fileID: 3705585045645478864}
   m_Layer: 0
   m_Name: E3
   m_TagString: Untagged
@@ -2322,6 +2561,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &3705585045645478864
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7104587412060756616}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: E3
 --- !u!1 &7219144383779243936
 GameObject:
   m_ObjectHideFlags: 0
@@ -2332,6 +2584,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7990597461926322378}
   - component: {fileID: 2709726574576772322}
+  - component: {fileID: 1715180499098666650}
   m_Layer: 0
   m_Name: Gb4
   m_TagString: Untagged
@@ -2451,6 +2704,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &1715180499098666650
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7219144383779243936}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: Gb4
 --- !u!1 &7233609329294856170
 GameObject:
   m_ObjectHideFlags: 0
@@ -2461,6 +2727,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3951074226994371788}
   - component: {fileID: 1632740852319344903}
+  - component: {fileID: 4028016207361122263}
   m_Layer: 0
   m_Name: E4
   m_TagString: Untagged
@@ -2580,6 +2847,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &4028016207361122263
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7233609329294856170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: E4
 --- !u!1 &7408336710662847421
 GameObject:
   m_ObjectHideFlags: 0
@@ -2650,31 +2930,31 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Piano
   keys:
-  - {fileID: 8176828240980806322}
-  - {fileID: 927452095441479244}
-  - {fileID: 1575489309954318694}
-  - {fileID: 4799552387938944308}
-  - {fileID: 6622678839570901311}
-  - {fileID: 6237178144468500365}
-  - {fileID: 3924321905156643498}
-  - {fileID: 6606837422817699797}
-  - {fileID: 7684686364347227475}
-  - {fileID: 647468106832889354}
-  - {fileID: 6149429111722223969}
-  - {fileID: 7780673254284019954}
-  - {fileID: 5654726894163709310}
-  - {fileID: 354474502199755340}
-  - {fileID: 7914796431850931064}
-  - {fileID: 9037582930964573811}
-  - {fileID: 1632740852319344903}
-  - {fileID: 2641758354260258205}
-  - {fileID: 2709726574576772322}
-  - {fileID: 8908452633779220695}
-  - {fileID: 1764156794095069976}
-  - {fileID: 6160010881798828270}
-  - {fileID: 7748063392621188966}
-  - {fileID: 7964941475155693846}
-  - {fileID: 8949631895063510677}
+  - {fileID: 8103752440518979567}
+  - {fileID: 8830656938998166359}
+  - {fileID: 4330750329449186241}
+  - {fileID: 3023076018712058301}
+  - {fileID: 3705585045645478864}
+  - {fileID: 4842264594091596884}
+  - {fileID: 8894858933311654887}
+  - {fileID: 9027146787645954220}
+  - {fileID: 1181665297113575627}
+  - {fileID: 9124415861554884578}
+  - {fileID: 2476765847504505794}
+  - {fileID: 716606520099229494}
+  - {fileID: 671489851814763461}
+  - {fileID: 7055809843039101279}
+  - {fileID: 4952683214765744261}
+  - {fileID: 1034470666654135066}
+  - {fileID: 4028016207361122263}
+  - {fileID: 7108434470238431184}
+  - {fileID: 1715180499098666650}
+  - {fileID: 5033541120603365174}
+  - {fileID: 902975342640010391}
+  - {fileID: 3054553632316577037}
+  - {fileID: 379741800343104308}
+  - {fileID: 9125848803943974470}
+  - {fileID: 4936106152011811083}
 --- !u!1 &7723536026704434223
 GameObject:
   m_ObjectHideFlags: 0
@@ -2685,6 +2965,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2721294413037612370}
   - component: {fileID: 6160010881798828270}
+  - component: {fileID: 3054553632316577037}
   m_Layer: 0
   m_Name: A4
   m_TagString: Untagged
@@ -2804,6 +3085,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &3054553632316577037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7723536026704434223}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: A4
 --- !u!1 &8087327521726814531
 GameObject:
   m_ObjectHideFlags: 0
@@ -2814,6 +3108,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5424564608998842125}
   - component: {fileID: 6606837422817699797}
+  - component: {fileID: 9027146787645954220}
   m_Layer: 0
   m_Name: G3
   m_TagString: Untagged
@@ -2933,6 +3228,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &9027146787645954220
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8087327521726814531}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: G3
 --- !u!1 &8119552963305482858
 GameObject:
   m_ObjectHideFlags: 0
@@ -2943,6 +3251,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6913246903398635623}
   - component: {fileID: 4799552387938944308}
+  - component: {fileID: 3023076018712058301}
   m_Layer: 0
   m_Name: Eb3
   m_TagString: Untagged
@@ -3062,6 +3371,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &3023076018712058301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8119552963305482858}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: Eb3
 --- !u!1 &8141544895934329728
 GameObject:
   m_ObjectHideFlags: 0
@@ -3072,6 +3394,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1039413685873423354}
   - component: {fileID: 1575489309954318694}
+  - component: {fileID: 4330750329449186241}
   m_Layer: 0
   m_Name: D3
   m_TagString: Untagged
@@ -3191,6 +3514,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &4330750329449186241
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8141544895934329728}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: D3
 --- !u!1 &8465216899853678203
 GameObject:
   m_ObjectHideFlags: 0
@@ -3201,6 +3537,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2883918232345547227}
   - component: {fileID: 7964941475155693846}
+  - component: {fileID: 9125848803943974470}
   m_Layer: 0
   m_Name: B4
   m_TagString: Untagged
@@ -3320,3 +3657,16 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &9125848803943974470
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8465216899853678203}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd66c15495164ecf94d917df3d53a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKey
+  note: B4

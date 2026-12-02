@@ -106,7 +106,7 @@ public class LoadSong : MonoBehaviour
         Measure m = measures[measureOrder[currentMeasure]];
         foreach (Note n in m.notes)
         {
-            AudioSource sound = Instantiate(sounds.keys[n.audioIdx], sounds.transform);
+            AudioSource sound = Instantiate(sounds.keys[n.audioIdx].GetSound(), sounds.transform);
             sound.PlayScheduled(startTime + n.startTime);
             sound.SetScheduledEndTime(startTime + n.startTime + n.holdTime);
             Destroy(sound.gameObject, (float) (startTime + n.startTime + n.holdTime - AudioSettings.dspTime + 0.1));
@@ -155,7 +155,7 @@ public class LoadSong : MonoBehaviour
         }
     }
 
-    static int ParseNote(string note)
+    public static int ParseNote(string note)
     {
         return note switch
         {

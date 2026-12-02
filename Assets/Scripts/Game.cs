@@ -5,6 +5,8 @@ public class Game : MonoBehaviour
 {
     public static Game Instance { get; private set; }
     public XROrigin rig;
+
+    private Level level;
     private double latency;
 
     public double GetLatency()
@@ -15,6 +17,16 @@ public class Game : MonoBehaviour
     public void SetLatency(double newLatency)
     {
         latency = newLatency;
+    }
+
+    public void SetLevel(Level l)
+    {
+        level = l;
+    }
+
+    public Level GetLevel()
+    {
+        return level;
     }
     
     private void Awake()

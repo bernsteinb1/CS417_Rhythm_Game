@@ -331,7 +331,7 @@ namespace BrianRhythm
             int key = laneKeys[lane];
             if (key < 0 || key >= piano.keys.Length || piano.keys[key] == null) return;
 
-            AudioSource src = piano.keys[key];
+            AudioSource src = piano.keys[key].GetSound();
             if (src.clip != null) src.PlayOneShot(src.clip);
         }
 
