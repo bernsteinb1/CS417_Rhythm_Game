@@ -1,0 +1,219 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PianoMasters.Notes
+{
+    /// <summary>
+    /// Builds one NoteSpawner per piano key on the hit line and feeds them chart notes.
+    ///
+    /// Chart source: Bryce's Level (GetUpcomingNotes + SongTime). If the scene has no Level,
+    /// a looping demo pattern is played instead so the notes can be tested on their own.
+    ///
+    /// Lanes: each spawner sits on the hit line, directly above its key (the key's position
+    /// projected onto the hit line's local X axis). Notes fall along the hit line's -Y axis.
+    /// With no Piano, evenly spaced fallback lanes are used.
+    /// </summary>
+    public class NoteSpawnerRig : MonoBehaviour
+    {
+        [Header("Scene (found automatically if left empty)")]
+        [SerializeField] Level level;
+        [SerializeField] Piano piano;
+        [Tooltip("Notes land on this line. Defaults to the HitLine in the scene, or this object.")]
+        [SerializeField] Transform hitLine;
+
+        [Header("Prefabs")]
+        [SerializeField] Note tapPrefab;
+        [SerializeField] Note holdPrefab;
+
+        [Header("Timing")]
+        [Tooltip("Metres above the hit line where notes appear.")]
+        [SerializeField, Min(0.05f)] float spawnHeight = 0.6f;
+        [Tooltip("Metres per second.")]
+        [SerializeField, Min(0.01f)] float fallSpeed = 0.4f;
+        [Tooltip("Seconds a note can still be hit after reaching the line.")]
+        [SerializeField, Min(0f)] float hitWindow = 0.15f;
+        [Tooltip("Chart notes at least this long (seconds) become Hold notes; shorter ones are Taps.")]
+        [SerializeField, Min(0f)] float minHoldSeconds = 0.5f;
+        [Tooltip("Notes are queued on their spawner this many seconds before they need to spawn.")]
+        [SerializeField, Min(0.1f)] float queueAhead = 1f;
+
+        [Header("Without a Piano")]
+        [SerializeField, Min(1)] int fallbackLanes = 13;
+        [SerializeField, Min(0.001f)] float fallbackLaneSpacing = 0.035f;
+
+        [Header("Demo (only when there is no Level)")]
+        [SerializeField] bool demoWhenNoLevel = true;
+        [Tooltip("Seconds between demo notes.")]
+        [SerializeField, Min(0.05f)] float demoInterval = 0.5f;
+        [Tooltip("Every Nth demo note is a hold.")]
+        [SerializeField, Min(1)] int demoHoldEvery = 4;
+
+        /// <summary>Raised whenever a note is spawned.</summary>
+        public event Action<Note> NoteSpawned;
+
+        public float LeadTime => spawnHeight / fallSpeed;
+        public double SongTime => level != null ? level.SongTime : Time.timeAsDouble - demoStart;
+        public IReadOnlyList<NoteSpawner> Spawners => spawners;
+
+        readonly List<NoteSpawner> spawners = new List<NoteSpawner>();
+        readonly HashSet<LoadSong.Note> queued = new HashSet<LoadSong.Note>();
+        readonly Dictionary<Note, LoadSong.Note> live = new Dictionary<Note, LoadSong.Note>();
+        readonly List<Note> toEnd = new List<Note>();
+        Transform lanes;
+        double demoStart;
+        int demoCount;
+        bool warnedKeyRange;
+
+        void Start()
+        {
+            if (level == null) level = FindAnyObjectByType<Level>();
+            if (piano == null) piano = FindAnyObjectByType<Piano>();
+            if (hitLine == null)
+            {
+                var line = FindAnyObjectByType<HitLineCountdown>();
+                hitLine = line != null ? line.transform : transform;
+            }
+
+            BuildLanes();
+            demoStart = Time.timeAsDouble + 1.0; // same 1 s lead-in Level uses
+        }
+
+        void BuildLanes()
+        {
+            // Copy the hit line's pose (not its scale) so notes keep their prefab size.
+            lanes = new GameObject("Note Lanes").transform;
+            lanes.SetParent(transform, false);
+            lanes.SetPositionAndRotation(hitLine.position, hitLine.rotation);
+
+            int count = piano != null && piano.keys != null && piano.keys.Length > 0
+                ? piano.keys.Length
+                : fallbackLanes;
+
+            for (int i = 0; i < count; i++)
+            {
+                float x;
+                if (piano != null && i < piano.keys.Length && piano.keys[i] != null)
+                    x = lanes.InverseTransformPoint(piano.keys[i].transform.position).x;
+                else
+                    x = (i - (count - 1) * 0.5f) * fallbackLaneSpacing;
+
+                var spawner = new GameObject().AddComponent<NoteSpawner>();
+                spawner.transform.SetParent(lanes, false);
+                spawner.transform.localPosition = new Vector3(x, 0f, 0f);
+                spawner.Setup(this, i);
+                spawners.Add(spawner);
+            }
+        }
+
+        void Update()
+        {
+            if (level != null) FeedFromLevel();
+            else if (demoWhenNoLevel) FeedDemo();
+
+            if (level != null) ApplyLevelHits();
+        }
+
+        void FeedFromLevel()
+        {
+            foreach (LoadSong.Note n in level.GetUpcomingNotes(LeadTime + queueAhead))
+            {
+                if (!queued.Add(n)) continue;
+
+                if (n.audioIdx < 0 || n.audioIdx >= spawners.Count)
+                {
+                    if (!warnedKeyRange)
+                        Debug.LogWarning($"NoteSpawnerRig: chart key {n.audioIdx} has no spawner ({spawners.Count} lanes).", this);
+                    warnedKeyRange = true;
+                    continue;
+                }
+
+                spawners[n.audioIdx].Enqueue(new SpawnRequest
+                {
+                    hitTime = n.startTime,
+                    holdSeconds = n.holdTime,
+                    type = n.holdTime >= minHoldSeconds ? NoteType.Hold : NoteType.Tap,
+                    keyIndex = n.audioIdx,
+                    source = n,
+                });
+            }
+        }
+
+        // Up-and-down scale over the first 8 lanes; every Nth note is a hold.
+        void FeedDemo()
+        {
+            int lanesUsed = Mathf.Min(8, spawners.Count);
+            if (lanesUsed == 0) return;
+
+            double horizon = SongTime + LeadTime + queueAhead;
+            while (demoCount * demoInterval <= horizon)
+            {
+                int cycle = Mathf.Max(1, lanesUsed * 2 - 2);
+                int step = demoCount % cycle;
+                int key = step < lanesUsed ? step : cycle - step;
+                bool hold = demoCount % demoHoldEvery == demoHoldEvery - 1;
+
+                spawners[key].Enqueue(new SpawnRequest
+                {
+                    hitTime = demoCount * demoInterval,
+                    holdSeconds = hold ? demoInterval * 2 : 0,
+                    type = hold ? NoteType.Hold : NoteType.Tap,
+                    keyIndex = key,
+                });
+                demoCount++;
+            }
+        }
+
+        // Level marks a note hit=true on a hit, or on a miss once the note has fully ended.
+        // A hit flag while the note is still in progress is therefore a real hit.
+        void ApplyLevelHits()
+        {
+            double now = SongTime;
+            foreach (var pair in live)
+            {
+                LoadSong.Note src = pair.Value;
+                if (pair.Key.Type != NoteType.Hold && src.hit && now <= src.startTime + src.holdTime)
+                    toEnd.Add(pair.Key);
+            }
+            foreach (Note n in toEnd) n.End(NoteEnd.Hit);
+            toEnd.Clear();
+        }
+
+        /// <summary>Called by a NoteSpawner when its Spawn Timer clears.</summary>
+        public void Spawn(NoteSpawner spawner, SpawnRequest request, float lateBy)
+        {
+            Note prefab = request.type == NoteType.Hold && holdPrefab != null ? holdPrefab : tapPrefab;
+            if (prefab == null)
+            {
+                Debug.LogWarning("NoteSpawnerRig: no prefab assigned for " + request.type, this);
+                return;
+            }
+
+            NoteStats stats = prefab.Stats.Clone();
+            stats.fallSpeed = fallSpeed;
+            stats.height = spawnHeight - lateBy * fallSpeed;
+            stats.hitWindow = hitWindow;
+            stats.targetKey = request.keyIndex;
+            stats.holdRemaining = prefab.Type == NoteType.Hold ? (float)request.holdSeconds : 0f;
+
+            Note note = Instantiate(prefab, spawner.transform);
+            note.transform.localPosition = new Vector3(0f, stats.height, 0f);
+            note.transform.localRotation = Quaternion.identity;
+            note.Initialize(stats);
+            if (note.GetComponent<NoteMotion>() == null) note.gameObject.AddComponent<NoteMotion>();
+
+            if (request.source is LoadSong.Note src)
+            {
+                live[note] = src;
+                note.Ended += OnNoteEnded;
+            }
+
+            NoteSpawned?.Invoke(note);
+        }
+
+        void OnNoteEnded(Note note, NoteEnd reason)
+        {
+            live.Remove(note);
+        }
+    }
+}
