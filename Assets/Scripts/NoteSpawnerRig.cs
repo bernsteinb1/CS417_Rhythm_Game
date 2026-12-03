@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BrianRhythm;
 using UnityEngine;
 
 namespace PianoMasters.Notes
@@ -10,15 +11,17 @@ namespace PianoMasters.Notes
     /// Chart source: Bryce's Level (GetUpcomingNotes + SongTime). If the scene has no Level,
     /// a looping demo pattern is played instead so the notes can be tested on their own.
     ///
-    /// Lanes: each spawner sits on the hit line, directly above its key (the key's position
-    /// projected onto the hit line's local X axis). Notes fall along the hit line's -Y axis.
-    /// With no Piano, evenly spaced fallback lanes are used.
+    /// Lanes: each spawner sits on the hit line, directly above its key (the key's top centre,
+    /// from KeyboardRegions, projected onto the hit line's local X axis). Notes fall along the
+    /// hit line's -Y axis. Without KeyboardRegions, evenly spaced fallback lanes are used.
     /// </summary>
     public class NoteSpawnerRig : MonoBehaviour
     {
         [Header("Scene (found automatically if left empty)")]
         [SerializeField] Level level;
         [SerializeField] Piano piano;
+        [Tooltip("Key geometry (Brian's KeyboardRegions on PianoBase). Piano.keys are sound objects that all sit at the Piano's origin, so lanes are placed from this instead.")]
+        [SerializeField] KeyboardRegions keyboard;
         [Tooltip("Notes land on this line. Defaults to the HitLine in the scene, or this object.")]
         [SerializeField] Transform hitLine;
 
@@ -69,6 +72,7 @@ namespace PianoMasters.Notes
         {
             if (level == null) level = FindAnyObjectByType<Level>();
             if (piano == null) piano = FindAnyObjectByType<Piano>();
+            if (keyboard == null) keyboard = FindAnyObjectByType<KeyboardRegions>();
             if (hitLine == null)
             {
                 var line = FindAnyObjectByType<HitLineCountdown>();
@@ -86,15 +90,16 @@ namespace PianoMasters.Notes
             lanes.SetParent(transform, false);
             lanes.SetPositionAndRotation(hitLine.position, hitLine.rotation);
 
-            int count = piano != null && piano.keys != null && piano.keys.Length > 0
-                ? piano.keys.Length
-                : fallbackLanes;
+            int count;
+            if (piano != null && piano.keys != null && piano.keys.Length > 0) count = piano.keys.Length;
+            else if (keyboard != null && keyboard.keys.Count > 0) count = keyboard.keys.Count;
+            else count = fallbackLanes;
 
             for (int i = 0; i < count; i++)
             {
                 float x;
-                if (piano != null && i < piano.keys.Length && piano.keys[i] != null)
-                    x = lanes.InverseTransformPoint(piano.keys[i].transform.position).x;
+                if (TryKeyPosition(i, out Vector3 world))
+                    x = lanes.InverseTransformPoint(world).x;
                 else
                     x = (i - (count - 1) * 0.5f) * fallbackLaneSpacing;
 
@@ -104,6 +109,20 @@ namespace PianoMasters.Notes
                 spawner.Setup(this, i);
                 spawners.Add(spawner);
             }
+        }
+
+        // Lane i = semitone i from the lowest key, the same index as Piano.keys and the chart's audioIdx.
+        bool TryKeyPosition(int index, out Vector3 world)
+        {
+            KeyRegion region = keyboard != null ? keyboard.Note(index) : null;
+            if (region != null)
+            {
+                world = keyboard.ToWorld(new Vector3(region.center, region.top, (region.front + region.back) * 0.5f));
+                return true;
+            }
+
+            world = default;
+            return false;
         }
 
         void Update()
