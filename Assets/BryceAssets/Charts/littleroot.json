@@ -1,5 +1,6 @@
 {
     "title": "Littleroot Town", 
+    "scene": "Pokemon",
     "length": 180, 
     "offset": -0.5504672897, // number from some math and some vibes, may need fixing
     "filepath": "Littleroot", 

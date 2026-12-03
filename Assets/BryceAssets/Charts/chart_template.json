@@ -1,5 +1,6 @@
 {
     "title": "Ode to Joy", // title of chart in game
+    "scene": "OdetoJoy",
     "length": 180, // length of song in seconds
     "offset": 0.0, // offset of start for audio file and start of level
     "filepath": "example.wav", // where to look for audio to play
