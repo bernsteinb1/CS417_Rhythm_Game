@@ -1,3 +1,4 @@
+using System;
 using Unity.XR.CoreUtils;
 using UnityEngine;
 
@@ -8,6 +9,20 @@ public class Game : MonoBehaviour
 
     private Level level;
     private double latency;
+    private double musicVolume;
+    private double keyVolume;
+    private int maxCombo;
+    public SaveState ss;
+
+    public int GetMaxCombo()
+    {
+        return maxCombo;
+    }
+
+    public void SetMaxCombo(int maxCombo)
+    {
+        this.maxCombo = Math.Max(maxCombo, this.maxCombo);
+    }
 
     public double GetLatency()
     {
@@ -27,6 +42,26 @@ public class Game : MonoBehaviour
     public Level GetLevel()
     {
         return level;
+    }
+
+    public void SetMusicVolume(double v)
+    {
+        musicVolume = v;
+    }
+
+    public void SetKeyVolume(double v)
+    {
+        keyVolume = v;
+    }
+
+    public double GetMusicVolume()
+    {
+        return musicVolume;
+    }
+
+    public double GetKeyVolume()
+    {
+        return keyVolume;
     }
     
     private void Awake()

@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class Menu : MonoBehaviour
@@ -16,6 +18,7 @@ public class Menu : MonoBehaviour
     public class MenuEntry
     {
         public string title;
+        public string scene;
         public double length;
         public int index;
         public Button b;
@@ -26,8 +29,9 @@ public class Menu : MonoBehaviour
     public Transform scrollContent;
     public GameObject playPanel;
     public TextMeshProUGUI scoreboard;
-    public SaveState ss;
     public Button addScore;
+    public Slider keyVolume;
+    public Slider musicVolume;
     MenuEntry selected = null;
     List<MenuEntry> entries = new();
     Button playButton;
@@ -41,19 +45,25 @@ public class Menu : MonoBehaviour
         if (Thresholds.Unlocked(m)) {
             playButton.interactable = true;
             threshold.text = "";
-            scoreboard.text = string.Join("\n", ss.GetScores(m.title)); 
+            scoreboard.text = string.Join("\n", Game.Instance.ss.GetScores(m.title)); 
         }
         else
         {
             threshold.text = Thresholds.ThresholdLure(m);
+            scoreboard.text = "0\n0\n0\n0\n0\n0\n0\n0\n0\n0";
         }
     }
 
     void Deselect()
     {
         selected.b.image.color = new(1f, 1f, 1f);
-        selected = null;
         playButton.interactable = false;
+        selected = null;
+    }
+
+    void Play()
+    {
+        SceneManager.LoadScene(selected.scene);
     }
 
 
@@ -62,9 +72,22 @@ public class Menu : MonoBehaviour
     {
         playButton = playPanel.transform.Find("Start").GetComponent<Button>();
         playButton.interactable = false;
+        playButton.onClick.AddListener(Play);
         threshold = playPanel.transform.Find("Threshold").GetComponent<TextMeshProUGUI>();
         addScore.onClick.AddListener(AddScore);
         LoadLevelOptions();
+        keyVolume.onValueChanged.AddListener(SetKeyVolume);
+        musicVolume.onValueChanged.AddListener(SetMusicVolume);
+    }
+
+    private void SetKeyVolume(float arg0)
+    {
+        Game.Instance.SetKeyVolume(arg0);
+    }
+
+    private void SetMusicVolume(float arg0)
+    {
+        Game.Instance.SetMusicVolume(arg0);
     }
 
     void LoadLevelOptions()
@@ -76,6 +99,7 @@ public class Menu : MonoBehaviour
             var dict = config.RootElement;
             e.title = dict.GetProperty("title").ToString();
             e.length = dict.GetProperty("length").GetDouble();
+            e.scene = dict.GetProperty("scene").ToString();
             GameObject button = Instantiate(optionPrefab, scrollContent);
             button.transform.localPosition = button.transform.localPosition + new Vector3(0, -i * 30, 0);
             button.transform.Find("Title").GetComponent<TextMeshProUGUI>().text = e.title;
@@ -88,7 +112,7 @@ public class Menu : MonoBehaviour
 
     void AddScore()
     {
-        ss.AddScore(selected.title, 30);
+        Game.Instance.ss.AddScore(selected.title, 30);
     }
 
     // Update is called once per frame

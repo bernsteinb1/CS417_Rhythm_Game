@@ -7,7 +7,7 @@ using Unity.VisualScripting;
 
 public class LoadSong : MonoBehaviour
 {
-    public struct Note
+    public class Note
     {
         public double startTime;
         public double holdTime;
@@ -15,7 +15,7 @@ public class LoadSong : MonoBehaviour
         public bool hit;
     };
 
-    public struct Measure
+    public class Measure
     {
         public List<Note> notes;
         public double tempo;
@@ -28,6 +28,12 @@ public class LoadSong : MonoBehaviour
             tempo = prev.tempo;
             beats = prev.beats;
             subdivision = prev.subdivision;
+        }
+        public Measure(double t, int b, int s)
+        {
+            tempo = t;
+            beats = b;
+            subdivision = s;
         }
     }
 
@@ -55,12 +61,7 @@ public class LoadSong : MonoBehaviour
 
         JsonElement jsonMeasures = dict.GetProperty("measures");
 
-        Measure prevMeasure = new()
-        {
-            tempo = 60.0,
-            beats = 4,
-            subdivision = 1
-        };
+        Measure prevMeasure = new(60.0, 4, 1);
 
         foreach (JsonElement measure in jsonMeasures.EnumerateArray())
         {
@@ -131,7 +132,7 @@ public class LoadSong : MonoBehaviour
         {
             foreach (JsonElement note in notes.EnumerateArray())
             {
-                Note n;
+                Note n = new();
                 int holdBeats = note.TryGetProperty("hold", out JsonElement holdLengthEl) ? holdLengthEl.GetInt32() : 1;
                 n.holdTime = holdBeats * 60.0 / m.tempo / m.subdivision;
                 n.startTime = note.GetProperty("start").GetInt32() * 60.0 / m.tempo / m.subdivision;
@@ -212,11 +213,13 @@ public class LoadSong : MonoBehaviour
             List<Note> notes = m.notes;
             for (int j = 0; j < notes.Count; j++)
             {
-                Note n;
-                n.startTime = timestamp + notes[j].startTime;
-                n.holdTime = notes[j].holdTime;
-                n.audioIdx = notes[j].audioIdx;
-                n.hit = false;
+                Note n = new()
+                {
+                    startTime = timestamp + notes[j].startTime,
+                    holdTime = notes[j].holdTime,
+                    audioIdx = notes[j].audioIdx,
+                    hit = false
+                };
                 output.Add(n);
             }
             timestamp += 60.0 / m.tempo * m.beats;
