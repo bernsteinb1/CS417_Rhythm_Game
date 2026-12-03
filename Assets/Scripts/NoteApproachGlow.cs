@@ -34,8 +34,10 @@ namespace PianoMasters.Notes
         [Tooltip("Emission strength at the line. The material's own value is used when far away.")]
         [SerializeField, Min(0f)] float peakEmission = 10f;
 
-        [SerializeField] Color edgeFarColor = new Color(0.45f, 0.45f, 0.45f, 0.45f);
-        [SerializeField] Color edgeAtLineColor = new Color(1f, 1f, 1f, 1f);
+        [Tooltip("Hit edge colour far from the line. HDR: values above 1 glow with bloom.")]
+        [SerializeField, ColorUsage(true, true)] Color edgeFarColor = new Color(0.9f, 0.9f, 0.9f, 1f);
+        [Tooltip("Hit edge colour on the line. HDR: values above 1 glow with bloom.")]
+        [SerializeField, ColorUsage(true, true)] Color edgeAtLineColor = new Color(4f, 4f, 4f, 1f);
 
         Note note;
         MaterialPropertyBlock block;
