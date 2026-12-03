@@ -314,6 +314,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 200046131767385907, guid: a624a8b6078648498ba9ef761ae67b01, type: 3}
   m_PrefabInstance: {fileID: 263314090}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &375758638 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1881311474863504300, guid: 87291514f1bd0ba41a22a41938e36b12, type: 3}
+  m_PrefabInstance: {fileID: 514070469}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0c26581c7c44a898fb89d77bd52624d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BrianRhythm.KeyboardRegions
 --- !u!1 &376657048
 GameObject:
   m_ObjectHideFlags: 0
@@ -537,6 +548,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PianoMasters.Notes.NoteSpawnerRig
   level: {fileID: 0}
   piano: {fileID: 2038704279}
+  keyboard: {fileID: 375758638}
   hitLine: {fileID: 1987974184}
   tapPrefab: {fileID: 837457544369884116, guid: 087351b3e0154f38be60896ced4422e8, type: 3}
   holdPrefab: {fileID: 3963388410632170007, guid: a624a8b6078648498ba9ef761ae67b01, type: 3}
@@ -550,6 +562,7 @@ MonoBehaviour:
   demoWhenNoLevel: 1
   demoInterval: 0.5
   demoHoldEvery: 4
+  demoKeys: 0
 --- !u!4 &1097242161
 Transform:
   m_ObjectHideFlags: 0
@@ -749,6 +762,10 @@ PrefabInstance:
     - target: {fileID: 1052337198149387496, guid: 92ce7d668badc8e4f996888c4909cbbe, type: 3}
       propertyPath: m_Name
       value: test_HitLine
+      objectReference: {fileID: 0}
+    - target: {fileID: 1643144816941814329, guid: 92ce7d668badc8e4f996888c4909cbbe, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 1643144816941814329, guid: 92ce7d668badc8e4f996888c4909cbbe, type: 3}
       propertyPath: m_LocalPosition.x
