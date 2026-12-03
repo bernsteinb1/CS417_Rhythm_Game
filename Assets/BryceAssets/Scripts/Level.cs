@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using PianoMasters.Notes;
 using UnityEngine;
@@ -8,8 +9,7 @@ public class Level : MonoBehaviour
     List<LoadSong.Note> noteList;
     double startTime;
     int comboLength;
-    int goodHits, perfectHits, greatHits, misses;
-    double accuracyPercent;
+    int goodHits, perfectHits, greatHits, badHits, misses;
     int maxCombo;
     int health;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -70,16 +70,69 @@ public class Level : MonoBehaviour
         double currentTime = AudioSettings.dspTime - startTime;
         // make optimistic assumption (true in all tracks so far) that no notes overlap
         (List<LoadSong.Note> before, List<LoadSong.Note> after) = GetNearbyNotes(1, 1);
-        LoadSong.Note target = before.Count > 0 ? before[0] : after[0];
-        if (!target.hit && noteIdx == target.audioIdx)
-        {
-            
-        }
+        LoadSong.Note target = before.Count > 0 ? before[0] : after[0]; // won't ever crash assuming song has at least one note
         if (after.Count > 0)
         {
-            if (!after[0].hit && noteIdx == after[0].audioIdx)
-            {
-                
+            if (target.hit || target.audioIdx != noteIdx) target = after[0];
+        }
+
+        if (target.audioIdx == noteIdx && !target.hit)
+        {
+            comboLength += 1;
+            maxCombo = comboLength > maxCombo ? comboLength : maxCombo;
+            target.hit = true;
+            double timeDelta = currentTime - target.startTime;
+            timeDelta = Math.Abs(timeDelta);
+            if (timeDelta < 0.05) perfectHits++;
+            else if (timeDelta < 0.1) greatHits++;
+            else if (timeDelta < 0.3) goodHits++;
+            else badHits++;
+        }
+        else
+        {
+            comboLength = 0;
+            misses += 1;
+        }
+    }
+
+    double Accuracy(double totalNotes)
+    {
+        double score = perfectHits * 1.0 + greatHits * 0.8 + goodHits * 0.5 + badHits * 0.2;
+        return score / totalNotes;
+    }
+
+
+    public string GetRank(double totalNotes)
+    {
+        double acc = Accuracy(totalNotes);
+        
+        if (acc >= 0.98 && misses == 0) return "SSS";
+        if (acc >= 0.95) return "SS";
+        if (acc >= 0.9) return "S";
+        if (acc >= 0.8) return "A";
+        if (acc >= 0.7) return "B";
+        if (acc >= 0.6) return "C";
+        if (acc >= 0.5) return "D";
+        return "F";
+    }
+
+    public string endLevel()
+    {
+        double totalNotes = perfectHits + greatHits + goodHits + badHits + misses;
+        double accuracy = Accuracy(totalNotes);
+        return $"Perfect: {perfectHits}\nGreat: {greatHits}\nOK: {goodHits}\nBad: {badHits}\nMisses: {misses}\nAccuracy: {accuracy}\nMax Combo: {maxCombo}\nRank: {GetRank(totalNotes)}";
+    }
+
+    void Update()
+    {
+        double currentTime = AudioSettings.dspTime - startTime;
+        (List<LoadSong.Note> before, List<LoadSong.Note> after) = GetNearbyNotes(2, 0);
+        foreach(LoadSong.Note n in before)
+        {
+            if (n.startTime + n.holdTime < currentTime && !n.hit) {
+                n.hit = true;
+                comboLength = 0;
+                misses += 1;
             }
         }
     }

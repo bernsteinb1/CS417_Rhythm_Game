@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -26,8 +27,9 @@ public class Menu : MonoBehaviour
     public Transform scrollContent;
     public GameObject playPanel;
     public TextMeshProUGUI scoreboard;
-    public SaveState ss;
     public Button addScore;
+    public Slider keyVolume;
+    public Slider musicVolume;
     MenuEntry selected = null;
     List<MenuEntry> entries = new();
     Button playButton;
@@ -41,7 +43,7 @@ public class Menu : MonoBehaviour
         if (Thresholds.Unlocked(m)) {
             playButton.interactable = true;
             threshold.text = "";
-            scoreboard.text = string.Join("\n", ss.GetScores(m.title)); 
+            scoreboard.text = string.Join("\n", Game.Instance.ss.GetScores(m.title)); 
         }
         else
         {
@@ -65,6 +67,18 @@ public class Menu : MonoBehaviour
         threshold = playPanel.transform.Find("Threshold").GetComponent<TextMeshProUGUI>();
         addScore.onClick.AddListener(AddScore);
         LoadLevelOptions();
+        keyVolume.onValueChanged.AddListener(SetKeyVolume);
+        musicVolume.onValueChanged.AddListener(SetMusicVolume);
+    }
+
+    private void SetKeyVolume(float arg0)
+    {
+        Game.Instance.SetKeyVolume(arg0);
+    }
+
+    private void SetMusicVolume(float arg0)
+    {
+        Game.Instance.SetMusicVolume(arg0);
     }
 
     void LoadLevelOptions()
@@ -88,7 +102,7 @@ public class Menu : MonoBehaviour
 
     void AddScore()
     {
-        ss.AddScore(selected.title, 30);
+        Game.Instance.ss.AddScore(selected.title, 30);
     }
 
     // Update is called once per frame
