@@ -928,12 +928,28 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1545216843082748572, guid: 3895d4b2e9b484fdf819402fd27deaad, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1545216843082748572, guid: 3895d4b2e9b484fdf819402fd27deaad, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1935756269235104588, guid: 3895d4b2e9b484fdf819402fd27deaad, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1935756269235104588, guid: 3895d4b2e9b484fdf819402fd27deaad, type: 3}
       propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4066182670908609073, guid: 3895d4b2e9b484fdf819402fd27deaad, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4066182670908609073, guid: 3895d4b2e9b484fdf819402fd27deaad, type: 3}
+      propertyPath: m_SizeDelta.x
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4452218643496925783, guid: 3895d4b2e9b484fdf819402fd27deaad, type: 3}
@@ -998,6 +1014,22 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6313845257029278738, guid: 3895d4b2e9b484fdf819402fd27deaad, type: 3}
       propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6824491252747454559, guid: 3895d4b2e9b484fdf819402fd27deaad, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6824491252747454559, guid: 3895d4b2e9b484fdf819402fd27deaad, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6824491252747454559, guid: 3895d4b2e9b484fdf819402fd27deaad, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6824491252747454559, guid: 3895d4b2e9b484fdf819402fd27deaad, type: 3}
+      propertyPath: m_SizeDelta.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7341830362351818725, guid: 3895d4b2e9b484fdf819402fd27deaad, type: 3}
