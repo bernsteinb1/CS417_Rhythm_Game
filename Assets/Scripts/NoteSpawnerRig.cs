@@ -51,6 +51,8 @@ namespace PianoMasters.Notes
         [SerializeField, Min(0.05f)] float demoInterval = 0.5f;
         [Tooltip("Every Nth demo note is a hold.")]
         [SerializeField, Min(1)] int demoHoldEvery = 4;
+        [Tooltip("How many keys (from the lowest) the demo scale runs over. 0 = every key.")]
+        [SerializeField, Min(0)] int demoKeys = 0;
 
         /// <summary>Raised whenever a note is spawned.</summary>
         public event Action<Note> NoteSpawned;
@@ -158,10 +160,10 @@ namespace PianoMasters.Notes
             }
         }
 
-        // Up-and-down scale over the first 8 lanes; every Nth note is a hold.
+        // Up-and-down scale over the first demoKeys lanes (all by default); every Nth note is a hold.
         void FeedDemo()
         {
-            int lanesUsed = Mathf.Min(8, spawners.Count);
+            int lanesUsed = demoKeys > 0 ? Mathf.Min(demoKeys, spawners.Count) : spawners.Count;
             if (lanesUsed == 0) return;
 
             double horizon = SongTime + LeadTime + queueAhead;
