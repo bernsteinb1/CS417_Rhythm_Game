@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class Menu : MonoBehaviour
@@ -17,6 +18,7 @@ public class Menu : MonoBehaviour
     public class MenuEntry
     {
         public string title;
+        public string scene;
         public double length;
         public int index;
         public Button b;
@@ -48,14 +50,20 @@ public class Menu : MonoBehaviour
         else
         {
             threshold.text = Thresholds.ThresholdLure(m);
+            scoreboard.text = "0\n0\n0\n0\n0\n0\n0\n0\n0\n0";
         }
     }
 
     void Deselect()
     {
         selected.b.image.color = new(1f, 1f, 1f);
-        selected = null;
         playButton.interactable = false;
+        selected = null;
+    }
+
+    void Play()
+    {
+        SceneManager.LoadScene(selected.scene);
     }
 
 
@@ -64,6 +72,7 @@ public class Menu : MonoBehaviour
     {
         playButton = playPanel.transform.Find("Start").GetComponent<Button>();
         playButton.interactable = false;
+        playButton.onClick.AddListener(Play);
         threshold = playPanel.transform.Find("Threshold").GetComponent<TextMeshProUGUI>();
         addScore.onClick.AddListener(AddScore);
         LoadLevelOptions();
@@ -90,6 +99,7 @@ public class Menu : MonoBehaviour
             var dict = config.RootElement;
             e.title = dict.GetProperty("title").ToString();
             e.length = dict.GetProperty("length").GetDouble();
+            e.scene = dict.GetProperty("scene").ToString();
             GameObject button = Instantiate(optionPrefab, scrollContent);
             button.transform.localPosition = button.transform.localPosition + new Vector3(0, -i * 30, 0);
             button.transform.Find("Title").GetComponent<TextMeshProUGUI>().text = e.title;
