@@ -1,7 +1,19 @@
+using System;
 using UnityEngine;
 
 namespace PianoMasters.Notes
 {
+    /// <summary>Why a note left play.</summary>
+    public enum NoteEnd
+    {
+        /// <summary>Judged as hit.</summary>
+        Hit,
+        /// <summary>Its Hit Window ran out.</summary>
+        Missed,
+        /// <summary>A Hold note whose Hold Remaining drained to 0.</summary>
+        Completed
+    }
+
     /// <summary>
     /// Root component on every note prefab: holds the note's type and stats.
     /// Falling, stat gain, death and collisions are handled by separate scripts.
@@ -9,6 +21,20 @@ namespace PianoMasters.Notes
     [DisallowMultipleComponent]
     public class Note : MonoBehaviour
     {
+        /// <summary>Raised once, just before the note is destroyed. Hook juice/feedback here.</summary>
+        public event Action<Note, NoteEnd> Ended;
+
+        public bool IsAlive { get; private set; } = true;
+
+        /// <summary>Death: removes the note from play and destroys it.</summary>
+        public void End(NoteEnd reason, float destroyDelay = 0f)
+        {
+            if (!IsAlive) return;
+            IsAlive = false;
+            Ended?.Invoke(this, reason);
+            Destroy(gameObject, destroyDelay);
+        }
+
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor"); // URP / HDRP
         static readonly int ColorId = Shader.PropertyToID("_Color");         // Built-in
 
