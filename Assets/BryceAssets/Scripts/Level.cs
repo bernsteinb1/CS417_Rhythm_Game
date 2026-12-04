@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using PianoMasters.Notes;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class Level : MonoBehaviour
 {
@@ -12,6 +13,8 @@ public class Level : MonoBehaviour
     int goodHits, perfectHits, greatHits, badHits, misses;
     int maxCombo;
     int health;
+
+    bool levelEnded = false;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -133,6 +136,17 @@ public class Level : MonoBehaviour
                 n.hit = true;
                 comboLength = 0;
                 misses += 1;
+            }
+        }
+
+        if (!levelEnded && noteList.Count > 0)
+        {
+            LoadSong.Note lastNote = noteList[noteList.Count - 1];
+            double songEndTime = lastNote.startTime + lastNote.holdTime;
+            if (currentTime >= songEndTime)
+            {
+                levelEnded = true;
+                SceneManager.LoadScene("MainScene");
             }
         }
     }
