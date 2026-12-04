@@ -69,10 +69,12 @@ namespace PianoMasters.Notes
         double demoStart;
         int demoCount;
         bool warnedKeyRange;
+        int levelActiveFrame = -1;
 
         void Start()
         {
-            if (level == null) level = FindAnyObjectByType<Level>();
+            // Include inactive: the Level may be switched on later (e.g. by DelayedActivate).
+            if (level == null) level = FindAnyObjectByType<Level>(FindObjectsInactive.Include);
             if (piano == null) piano = FindAnyObjectByType<Piano>();
             if (keyboard == null) keyboard = FindAnyObjectByType<KeyboardRegions>();
             if (hitLine == null)
@@ -129,10 +131,29 @@ namespace PianoMasters.Notes
 
         void Update()
         {
-            if (level != null) FeedFromLevel();
-            else if (demoWhenNoLevel) FeedDemo();
+            if (level != null)
+            {
+                if (!LevelRunning()) return;
+                FeedFromLevel();
+                ApplyLevelHits();
+            }
+            else if (demoWhenNoLevel)
+            {
+                FeedDemo();
+            }
+        }
 
-            if (level != null) ApplyLevelHits();
+        // Waits while the Level is switched off, plus one frame after it turns on so its Start()
+        // (which sets the song's start time) has run before SongTime is read.
+        bool LevelRunning()
+        {
+            if (!level.isActiveAndEnabled)
+            {
+                levelActiveFrame = -1;
+                return false;
+            }
+            if (levelActiveFrame < 0) levelActiveFrame = Time.frameCount;
+            return Time.frameCount > levelActiveFrame;
         }
 
         void FeedFromLevel()
