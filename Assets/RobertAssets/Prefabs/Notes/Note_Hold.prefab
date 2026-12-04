@@ -199,8 +199,8 @@ MonoBehaviour:
   hitEdge: {fileID: 1114579644460314124}
   rampSeconds: 0.75
   peakEmission: 10
-  edgeFarColor: {r: 0.29647058, g: 0.42, b: 0.45, a: 0.45}
-  edgeAtLineColor: {r: 1, g: 1, b: 1, a: 1}
+  edgeFarColor: {r: 0.65882355, g: 0.93333334, b: 1, a: 1}
+  edgeAtLineColor: {r: 4, g: 4, b: 4, a: 1}
 --- !u!114 &3963388410632170007
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -15,6 +15,8 @@ public class Level : MonoBehaviour
     int health;
 
     bool levelEnded = false;
+    /// <summary>Seconds since the chart started (negative during the lead-in).</summary>
+    public double SongTime => AudioSettings.dspTime - startTime;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
