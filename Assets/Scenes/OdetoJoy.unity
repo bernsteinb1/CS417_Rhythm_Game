@@ -177,7 +177,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8128008106748180923, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
       propertyPath: delaySeconds
-      value: 5
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 8128008106748180923, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
       propertyPath: 'targets.Array.data[0]'
