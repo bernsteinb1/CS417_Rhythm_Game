@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1021121573580863814
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7172016487230715944}
+  - component: {fileID: 6079611685362549017}
+  m_Layer: 0
+  m_Name: NoteSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7172016487230715944
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1021121573580863814}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 2.5, z: 0.4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6079611685362549017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1021121573580863814}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 704ace82bff14b41aab964c1b1b70f68, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PianoMasters.Notes.NoteSpawnerRig
+  level: {fileID: 0}
+  piano: {fileID: 0}
+  keyboard: {fileID: 0}
+  hitLine: {fileID: 0}
+  tapPrefab: {fileID: 837457544369884116, guid: 087351b3e0154f38be60896ced4422e8, type: 3}
+  holdPrefab: {fileID: 3963388410632170007, guid: a624a8b6078648498ba9ef761ae67b01, type: 3}
+  spawnHeight: 0.6
+  fallSpeed: 0.4
+  hitWindow: 0.15
+  minHoldSeconds: 0.5
+  queueAhead: 1
+  fallbackLanes: 25
+  fallbackLaneSpacing: 0.035
+  demoWhenNoLevel: 1
+  demoInterval: 0.5
+  demoHoldEvery: 4
+  demoKeys: 0
