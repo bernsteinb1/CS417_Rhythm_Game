@@ -148,7 +148,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83118f355fa02ce4fbccf51e2ddc7c59, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MovePlayer
-  targetLocation: {x: 0, y: 0, z: 0}
+  targetLocation: {x: 0, y: 0, z: 1.1}
 --- !u!4 &166910749
 Transform:
   m_ObjectHideFlags: 0
@@ -62288,6 +62288,7 @@ GameObject:
   - component: {fileID: 4322053162416603024}
   - component: {fileID: 4824372967487180758}
   - component: {fileID: 2982945224543422399}
+  - component: {fileID: 4824372967487180759}
   m_Layer: 0
   m_Name: Ground
   m_TagString: Untagged
@@ -128217,6 +128218,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2347557869659348382}
   m_Mesh: {fileID: 1453043773871479701, guid: 38c88e570311a2141920c22be7f01df0, type: 3}
+--- !u!65 &4824372967487180759
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2347557869659348382}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 91.1135, y: 15.689516, z: 93.12956}
+  m_Center: {x: 2.7864244, y: -0.6106796, z: -0.7911949}
 --- !u!4 &4826648347052920413
 Transform:
   m_ObjectHideFlags: 0

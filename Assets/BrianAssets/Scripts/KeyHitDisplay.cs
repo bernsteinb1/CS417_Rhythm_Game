@@ -8,10 +8,16 @@ namespace BrianRhythm
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         static readonly Color pressedColor = new Color(0.55f, 0.7f, 0.95f);
 
+        public float pressDepth = 0.015f;
+        public float returnSpeed = 8f;
+
         PressDetector detector;
         MaterialPropertyBlock block;
         readonly Dictionary<Renderer, float> glow = new Dictionary<Renderer, float>();
         readonly Dictionary<Transform, Transform> markers = new Dictionary<Transform, Transform>();
+
+        readonly Dictionary<Transform, Vector3> originalPositions = new Dictionary<Transform, Vector3>();
+        readonly Dictionary<Transform, float> keyPressAmount = new Dictionary<Transform, float>();
 
         void Start()
         {
@@ -40,6 +46,16 @@ namespace BrianRhythm
         {
             foreach (KeyRegion k in press.candidates)
                 glow[k.key.GetComponent<Renderer>()] = k == press.key ? 1f : 0.45f;
+
+            if (press.key != null && press.key.key != null)
+            {
+                Transform keyTransform = press.key.key;
+
+                if (!originalPositions.ContainsKey(keyTransform))
+                    originalPositions[keyTransform] = keyTransform.localPosition;
+
+                keyPressAmount[keyTransform] = 1f;
+            }
         }
 
         void Update()
@@ -58,6 +74,33 @@ namespace BrianRhythm
                 Color baseColor = r.sharedMaterial.HasProperty(BaseColor) ? r.sharedMaterial.GetColor(BaseColor) : Color.white;
                 block.SetColor(BaseColor, Color.Lerp(baseColor, pressedColor, amount));
                 r.SetPropertyBlock(block);
+            }
+
+            foreach (Transform key in new List<Transform>(keyPressAmount.Keys))
+            {
+                if (key == null)
+                {
+                    keyPressAmount.Remove(key);
+                    continue;
+                }
+
+                float amount = Mathf.MoveTowards(
+                    keyPressAmount[key],
+                    0f,
+                    returnSpeed * Time.deltaTime
+                );
+
+                keyPressAmount[key] = amount;
+
+                Vector3 originalPosition = originalPositions[key];
+
+                key.localPosition = originalPosition + Vector3.down * pressDepth * amount;
+
+                if (amount <= 0f)
+                {
+                    key.localPosition = originalPosition;
+                    keyPressAmount.Remove(key);
+                }
             }
 
             foreach (Transform hand in detector.hands)
