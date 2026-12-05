@@ -1,6 +1,7 @@
 using System;
 using Unity.XR.CoreUtils;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class Game : MonoBehaviour
 {
@@ -75,8 +76,8 @@ public class Game : MonoBehaviour
 
         Instance = this;
 
-        DontDestroyOnLoad(rig);
         DontDestroyOnLoad(gameObject);
+        SceneManager.LoadScene("MainScene");
     }
 
 }
