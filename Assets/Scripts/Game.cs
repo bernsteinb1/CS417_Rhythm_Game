@@ -10,10 +10,11 @@ public class Game : MonoBehaviour
 
     private Level level;
     private double latency;
-    private double musicVolume;
-    private double keyVolume;
+    private double musicVolume = 1.0;
+    private double keyVolume = 1.0;
     private int maxCombo;
     public SaveState ss;
+    [HideInInspector] public string lastLevelScene;
 
     public int GetMaxCombo()
     {
@@ -33,6 +34,7 @@ public class Game : MonoBehaviour
     public void SetLatency(double newLatency)
     {
         latency = newLatency;
+        ss.SetSetting("latency", newLatency);
     }
 
     public void SetLevel(Level l)
@@ -48,11 +50,13 @@ public class Game : MonoBehaviour
     public void SetMusicVolume(double v)
     {
         musicVolume = v;
+        ss.SetSetting("musicVolume", v);
     }
 
     public void SetKeyVolume(double v)
     {
         keyVolume = v;
+        ss.SetSetting("keyVolume", v);
     }
 
     public double GetMusicVolume()
@@ -75,6 +79,8 @@ public class Game : MonoBehaviour
         }
 
         Instance = this;
+        keyVolume = ss.GetDouble("keyVolume");
+        musicVolume = ss.GetDouble("musicVolume");
 
         DontDestroyOnLoad(gameObject);
         SceneManager.LoadScene("MainScene");

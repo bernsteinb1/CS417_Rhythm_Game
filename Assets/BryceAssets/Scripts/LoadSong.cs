@@ -82,7 +82,7 @@ public class LoadSong : MonoBehaviour
 
         playing = true;
         AudioSource song = sounds.gameObject.transform.AddComponent<AudioSource>();
-        song.volume = 0.2f;
+        song.volume = (float)Game.Instance.GetMusicVolume();
         song.clip = Resources.Load<AudioClip>($"Songs/{songPath}");
         if (offset >= 0)
             song.PlayScheduled(startTime + offset);

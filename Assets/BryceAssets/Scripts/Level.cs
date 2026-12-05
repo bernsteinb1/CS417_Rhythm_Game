@@ -11,6 +11,7 @@ public class Level : MonoBehaviour
     double startTime;
     int comboLength;
     int goodHits, perfectHits, greatHits, badHits, misses;
+    int goodRelease, perfectRelease, greatRelease, badRelease, missRelease;
     int maxCombo;
     int health;
 
@@ -23,6 +24,11 @@ public class Level : MonoBehaviour
         noteList = song.CompileToNoteList();
         startTime = AudioSettings.dspTime + 1;
         song.StartPlayback(startTime);
+    }
+
+    public void ResetStartTime(double pauseDuration)
+    {
+        startTime += pauseDuration;
     }
 
     public (List<LoadSong.Note>, List<LoadSong.Note>) GetNearbyNotes(int prevNotes=5, int nextNotes=5)
@@ -100,6 +106,27 @@ public class Level : MonoBehaviour
         }
     }
 
+    public void HitNote(LoadSong.Note n)
+    {
+        n.hit = true;
+    }
+
+    public void MissNote()
+    {
+        health -= 1;
+        if (health <= 0)
+        {
+            FailLevel();
+        }
+    }
+
+    public void FailLevel()
+    {
+        Game.Instance.lastLevelScene = SceneManager.GetActiveScene().name;
+        Game.Instance.SetLevel(null);
+        SceneManager.LoadScene("Failed");
+    }
+
     double Accuracy(double totalNotes)
     {
         double score = perfectHits * 1.0 + greatHits * 0.8 + goodHits * 0.5 + badHits * 0.2;
@@ -121,10 +148,14 @@ public class Level : MonoBehaviour
         return "F";
     }
 
-    public string endLevel()
+    public string EndLevel()
     {
         double totalNotes = perfectHits + greatHits + goodHits + badHits + misses;
         double accuracy = Accuracy(totalNotes);
+
+        Game.Instance.SetLevel(null);
+        SceneManager.LoadScene("MainScene");
+
         return $"Perfect: {perfectHits}\nGreat: {greatHits}\nOK: {goodHits}\nBad: {badHits}\nMisses: {misses}\nAccuracy: {accuracy}\nMax Combo: {maxCombo}\nRank: {GetRank(totalNotes)}";
     }
 
@@ -148,7 +179,7 @@ public class Level : MonoBehaviour
             if (currentTime >= songEndTime)
             {
                 levelEnded = true;
-                SceneManager.LoadScene("MainScene");
+                EndLevel();
             }
         }
     }
