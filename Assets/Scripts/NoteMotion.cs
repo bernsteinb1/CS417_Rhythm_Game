@@ -7,15 +7,25 @@ namespace PianoMasters.Notes
     /// - Height drops by Fall Speed. The note sits at localPosition.y = Height on its spawner,
     ///   which is on the hit line, so Height 0 means the hit edge is on the line.
     /// - Tap (and other single-press notes): once Height reaches 0 the Hit Window counts down
-    ///   while the note keeps falling past the line. At 0 the note is missed and destroyed.
-    /// - Hold: the head stops on the line and Hold Remaining drains, so the body shrinks into
-    ///   the line. At 0 the hold is complete and the note is destroyed.
-    /// Hits are applied from outside with Note.End(NoteEnd.Hit).
+    ///   while the note keeps falling past the line. A missed note falls into the Miss Plane,
+    ///   which destroys it (see MissPlane).
+    /// - Hold, Slide and Trill: the head stops on the line and Hold Remaining (the note's duration)
+    ///   drains, so the body shrinks into the line. If the note isn't engaged (started) before its
+    ///   Hit Window runs out, it drops through the line, body and all, into the Miss Plane.
+    ///   An engaged note is complete and destroyed when Hold Remaining reaches 0.
+    /// Without an active Miss Plane, missed notes are destroyed when their Hit Window runs out.
+    /// Hits are applied from outside with Note.End(NoteEnd.Hit) or Note.Engage().
     /// </summary>
     [RequireComponent(typeof(Note))]
     public class NoteMotion : MonoBehaviour
     {
+        [Tooltip("Safety net: a missed note this far below the line (metres) is destroyed even if no Miss Plane caught it.")]
+        [SerializeField, Min(0.05f)] float maxFallBelowLine = 1f;
+
         Note note;
+
+        /// <summary>A duration note that wasn't started in time and is falling through the line.</summary>
+        public bool Dropped { get; private set; }
 
         void Awake()
         {
@@ -29,26 +39,34 @@ namespace PianoMasters.Notes
             NoteStats s = note.Stats;
             float dt = Time.deltaTime;
 
-            if (note.Type == NoteType.Hold)
+            if (HasDuration(note.Type) && !Dropped)
                 StepHold(s, dt);
             else
-                StepSingle(s, dt);
+                StepFalling(s, dt);
 
             Vector3 p = transform.localPosition;
             transform.localPosition = new Vector3(p.x, s.height, p.z);
         }
 
-        void StepSingle(NoteStats s, float dt)
+        /// <summary>Note types that stay on the line for a duration (Hold Remaining).</summary>
+        public static bool HasDuration(NoteType type) =>
+            type == NoteType.Hold || type == NoteType.Slide || type == NoteType.Trill;
+
+        // Single-press notes, and dropped duration notes.
+        void StepFalling(NoteStats s, float dt)
         {
             s.height -= s.fallSpeed * dt;
             if (s.height > 0f) return;
 
-            s.hitWindow -= dt;
-            if (s.hitWindow <= 0f)
+            if (s.hitWindow > 0f)
             {
-                s.hitWindow = 0f;
-                note.End(NoteEnd.Missed);
+                s.hitWindow = Mathf.Max(0f, s.hitWindow - dt);
+                if (s.hitWindow > 0f) return;
             }
+
+            // Window closed: the Miss Plane takes it from here. Without one, the note dies now.
+            if (!MissPlane.AnyActive || s.height < -maxFallBelowLine)
+                note.End(NoteEnd.Missed);
         }
 
         void StepHold(NoteStats s, float dt)
@@ -67,8 +85,19 @@ namespace PianoMasters.Notes
             if (s.holdRemaining <= 0f)
             {
                 s.holdRemaining = 0f;
-                note.End(NoteEnd.Completed);
+                note.End(note.Engaged ? NoteEnd.Completed : NoteEnd.Missed);
+                return;
             }
+
+            if (note.Engaged) return;
+
+            s.hitWindow -= dt;
+            if (s.hitWindow > 0f) return;
+
+            // Not started in time: let go of the line and fall into the Miss Plane.
+            s.hitWindow = 0f;
+            Dropped = true;
+            if (!MissPlane.AnyActive) note.End(NoteEnd.Missed);
         }
     }
 }

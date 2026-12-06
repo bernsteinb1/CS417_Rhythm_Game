@@ -47,6 +47,9 @@ namespace PianoMasters.Notes
         /// <summary>0 when the note is far from the line, 1 when its hit edge is on the line.</summary>
         public float Proximity { get; private set; }
 
+        /// <summary>Emission strength last applied to the glow renderers (for effects layered on top, e.g. trills).</summary>
+        public float CurrentEmission { get; private set; } = 2f;
+
         /// <summary>Metres from the hit edge to the line along the fall direction (negative once past it).</summary>
         public float DistanceToLine
         {
@@ -101,6 +104,7 @@ namespace PianoMasters.Notes
             if (block == null) block = new MaterialPropertyBlock();
 
             float emission = Mathf.Lerp(baseEmission, peakEmission, p);
+            CurrentEmission = emission;
             foreach (var r in glowRenderers)
             {
                 if (r == null) continue;

@@ -1,0 +1,13 @@
+{
+    "title": "Tutorial - Hold",
+    "scene": "Tutorial",
+    "length": 6,
+    "offset": 0.0,
+    "filepath": "",
+    "measures": [
+        // count-in: four empty beats
+        { "meta": { "tempo": 80.0, "beats": 4, "subdivision": 1 }, "notes": [] },
+        // press on the fifth beat, release on the sixth (0.75 s, above NoteSpawnerRig's 0.5 s hold cutoff)
+        { "notes": [ { "pitch": "C4", "start": 0, "hold": 1 } ] }
+    ]
+}
