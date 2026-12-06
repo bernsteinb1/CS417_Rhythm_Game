@@ -14,6 +14,7 @@ public class LoadSong : MonoBehaviour
         public int audioIdx;
         public bool hit;
         public bool released;
+        public bool missed;
     };
 
     public class Measure
@@ -47,6 +48,7 @@ public class LoadSong : MonoBehaviour
     public TextAsset SongFile;
 
     public Piano sounds;
+    public bool playChartNotes;
     List<Measure> measures = new();
     List<int> measureOrder = new();
     double nextMeasureStartTime;
@@ -105,6 +107,7 @@ public class LoadSong : MonoBehaviour
     
     void PlayMeasure(double startTime)
     {
+        if (!playChartNotes) return;
         Measure m = measures[measureOrder[currentMeasure]];
         foreach (Note n in m.notes)
         {

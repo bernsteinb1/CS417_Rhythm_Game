@@ -8,7 +8,7 @@ using UnityEngine;
 public class SaveState : MonoBehaviour
 {
     const int MaxScores = 10;
-    const int NumAchievements = 13;
+    const int NumAchievements = 21;
     const int NumUnlocks = 7;
 
     class SaveData
@@ -77,6 +77,13 @@ public class SaveState : MonoBehaviour
     {
         if (index < 0 || index >= data.Achievements.Length) return;
         data.Achievements[index] = true;
+        Save();
+    }
+
+    public void ResetAchievement(int index)
+    {
+        if (index < 0 || index >= data.Achievements.Length) return;
+        data.Achievements[index] = false;
         Save();
     }
 

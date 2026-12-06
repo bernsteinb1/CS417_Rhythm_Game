@@ -923,6 +923,8 @@ GameObject:
   - component: {fileID: 8766853229261423978}
   - component: {fileID: 2796222268097608988}
   - component: {fileID: 8890274906935437091}
+  - component: {fileID: 4471932058816203517}
+  - component: {fileID: 5306622150937481274}
   m_Layer: 0
   m_Name: Hit Detection
   m_TagString: Untagged
@@ -1011,6 +1013,30 @@ MonoBehaviour:
   style: 0
   failed: 0
   running: 0
+--- !u!114 &4471932058816203517
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2431008639077372733}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d6d14871f044a37be63782d92cf4924, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BrianRhythm.HitBurst
+--- !u!114 &5306622150937481274
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2431008639077372733}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b318f7cd0ce4ba390d27368b1c60fed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BrianRhythm.NoteMods
 --- !u!1 &2749576236493293288
 GameObject:
   m_ObjectHideFlags: 0

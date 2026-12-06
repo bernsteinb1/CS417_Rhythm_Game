@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BrianRhythm;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -117,25 +118,25 @@ public class Level : MonoBehaviour
         return 1;
     }
 
-    public void HitNote(LoadSong.Note n, double basePoints=1.0)
+    public void HitNote(LoadSong.Note n, double basePoints=1.0, double? time=null)
     {
         n.hit = true;
-        double currentTime = SongTime;
-        double hitOffset = Math.Abs(currentTime - n.startTime);
-        if (hitOffset < 0.05) {
+        JudgeSettings windows = JudgeSettings.Current;
+        double hitOffset = Math.Abs((time ?? SongTime) - n.startTime);
+        if (hitOffset <= windows.perfectWindow) {
             score += basePoints * 5 * ComboMultiplier();
             perfectHits += 1;
             comboLength += 1;
             health += 1;
         }
-        else if (hitOffset < 0.1)
+        else if (hitOffset <= windows.greatWindow)
         {
             score += basePoints * 4 * ComboMultiplier();
             greatHits += 1;
             comboLength += 1;
             health += 0.8;
         }
-        else if (hitOffset < 0.2)
+        else if (hitOffset <= windows.goodWindow)
         {
             score += basePoints * 3 * ComboMultiplier();
             goodHits += 1;
@@ -143,7 +144,7 @@ public class Level : MonoBehaviour
             health += 0.6;
         }
         // no points for a bad hit and no increase in combo, but the combo does not break
-        else if (hitOffset < 0.3)
+        else if (hitOffset <= windows.badWindow)
         {
             badHits += 1;
             health += 0.2;
@@ -158,34 +159,34 @@ public class Level : MonoBehaviour
         maxCombo = Math.Max(maxCombo, comboLength);
     }
 
-    public void ReleaseNote(LoadSong.Note n, double basePoints = 1.0)
+    public void ReleaseNote(LoadSong.Note n, double basePoints = 1.0, double? time = null)
     {
         if (n.released || !n.hit) return;
         n.released = true;
-        double currentTime = SongTime;
-        double releaseOffset =  n.startTime + n.holdTime - currentTime;
+        JudgeSettings windows = JudgeSettings.Current;
+        double releaseOffset = n.startTime + n.holdTime - (time ?? SongTime) - windows.holdReleaseWindow;
         // Holding full length or very close gives full points. The earlier you release the worse it is otherwise.
         // also releasing notes on time is worth less than hitting them in the first place.
         // Does not add to combo, but can break it if held too short.
-        if (releaseOffset < 0.05) {
+        if (releaseOffset <= 0) {
             score += basePoints * 3 * ComboMultiplier();
             perfectRelease += 1;
             health += 0.5;
         }
-        else if (releaseOffset < 0.1)
+        else if (releaseOffset <= windows.greatWindow)
         {
             score += basePoints * 2 * ComboMultiplier();
             greatRelease += 1;
             health += 0.3;
         }
-        else if (releaseOffset < 0.2)
+        else if (releaseOffset <= windows.goodWindow)
         {
             score += basePoints * 1 * ComboMultiplier();
             goodRelease += 1;
             health += 0.1;
         }
         // no points for a bad hit and no increase in combo, but the combo does not break
-        else if (releaseOffset < 0.3)
+        else if (releaseOffset <= windows.badWindow)
         {
             badRelease += 1;
         }
@@ -198,8 +199,15 @@ public class Level : MonoBehaviour
         health = Math.Min(health, 10);    
     }
 
-    public void MissNote()
+    public void MissNote(LoadSong.Note n = null)
     {
+        if (n != null)
+        {
+            if (n.hit || n.missed) return;
+            n.missed = true;
+            comboLength = 0;
+            misses += 1;
+        }
         health -= 1;
         if (health <= 0)
         {
