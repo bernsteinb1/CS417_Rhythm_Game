@@ -552,17 +552,25 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 775400000100, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 775500000000, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4766229110025056121, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -1.39233
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4766229110025056121, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4766229110025056121, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.09236
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4766229110025056121, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
       propertyPath: m_LocalRotation.w
@@ -596,22 +604,41 @@ PrefabInstance:
       propertyPath: m_Name
       value: Yuyangsong
       objectReference: {fileID: 0}
-    - target: {fileID: 5408636516477862821, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
+    - target: {fileID: 6805870502241263528, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7144965758638513399, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
+    - target: {fileID: 7587326737064214440, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0.5
       objectReference: {fileID: 0}
-    - target: {fileID: 7144965758638513399, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
+    - target: {fileID: 7587326737064214440, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8749924531186721886, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4177772657867703936, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+    - targetCorrespondingSourceObject: {fileID: 915472618627923962, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+    - targetCorrespondingSourceObject: {fileID: 8902669360278907907, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+    - targetCorrespondingSourceObject: {fileID: 4202686154465682854, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+    - targetCorrespondingSourceObject: {fileID: 2010404438693027431, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
 --- !u!1001 &5487499545916731977
 PrefabInstance:
