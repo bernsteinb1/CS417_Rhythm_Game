@@ -94,6 +94,7 @@ namespace PianoMasters.Notes
         readonly Dictionary<Note, LoadSong.Note> live = new Dictionary<Note, LoadSong.Note>();
         readonly List<Note> toEnd = new List<Note>();
         readonly HashSet<Note> demoAutoPlay = new HashSet<Note>();
+        readonly List<Note> toMiss = new List<Note>();
         Transform lanes;
         double demoStart;
         int demoCount;
@@ -277,34 +278,22 @@ namespace PianoMasters.Notes
             }
         }
 
-        // Level marks a note hit=true on a hit, or on a miss once the note has fully ended.
-        // A hit flag while the note is still in progress is therefore a real hit.
-        // Taps end as hits; Hold / Slide / Trill are engaged and keep draining on the line.
+        // Level marks a note hit=true when it is hit and missed=true when it is missed.
         void ApplyLevelHits()
         {
             double now = SongTime;
             foreach (var pair in live)
             {
                 LoadSong.Note src = pair.Value;
-                if (!src.hit || now > src.startTime + src.holdTime) continue;
-                if (NoteMotion.HasDuration(pair.Key.Type)) pair.Key.Engage();
-                else toEnd.Add(pair.Key);
+                if (src.missed)
+                    toMiss.Add(pair.Key);
+                else if (pair.Key.Type != NoteType.Hold && src.hit && now <= src.startTime + src.holdTime)
+                    toEnd.Add(pair.Key);
             }
             foreach (Note n in toEnd) n.End(NoteEnd.Hit);
+            foreach (Note n in toMiss) n.End(NoteEnd.Missed);
             toEnd.Clear();
-        }
-
-        // Demo stand-in for a player: plays the chosen notes the moment they reach the line.
-        void ApplyDemoHits()
-        {
-            foreach (Note n in demoAutoPlay)
-            {
-                if (!n.IsAlive || n.Stats.height > 0f) continue;
-                if (NoteMotion.HasDuration(n.Type)) n.Engage();
-                else toEnd.Add(n);
-            }
-            foreach (Note n in toEnd) n.End(NoteEnd.Hit);
-            toEnd.Clear();
+            toMiss.Clear();
         }
 
         /// <summary>Called by a NoteSpawner when its Spawn Timer clears.</summary>
@@ -325,7 +314,7 @@ namespace PianoMasters.Notes
             NoteStats stats = prefab.Stats.Clone();
             stats.fallSpeed = fallSpeed;
             stats.height = spawnHeight - lateBy * fallSpeed;
-            stats.hitWindow = hitWindow;
+            stats.hitWindow = level != null ? Mathf.Max(hitWindow, JudgeSettings.Current.badWindow) : hitWindow;
             stats.targetKey = request.keyIndex;
             stats.holdRemaining = NoteMotion.HasDuration(prefab.Type) ? (float)request.holdSeconds : 0f;
             if (request.otherKeys != null) stats.otherKeys = (int[])request.otherKeys.Clone();

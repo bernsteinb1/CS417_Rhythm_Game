@@ -8,7 +8,7 @@ namespace BrianRhythm
         public int note;
         public bool black;
         public Transform key;
-        public float left, right, front, back, top, center;
+        public float left, right, front, back, top, center, width, far;
         public KeyRegion lower, upper;
 
         public bool Contains(Vector3 p, float padding)
@@ -122,12 +122,16 @@ namespace BrianRhythm
             var row = new List<KeyRegion>();
             for (int i = 0; i < colliders.Count; i++)
             {
+                Vector3 c = ToLocal(Center(colliders[i]));
+                Vector3 size = Size(colliders[i]);
                 row.Add(new KeyRegion
                 {
                     note = i / perOctave * 12 + steps[i % perOctave],
                     black = black,
                     key = colliders[i].transform,
-                    center = ToLocal(Center(colliders[i])).x,
+                    center = c.x,
+                    width = size.x,
+                    far = c.z + size.z / 2f,
                     front = front,
                     back = back,
                     top = top,

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace BrianRhythm
 {
@@ -11,6 +12,7 @@ namespace BrianRhythm
         OptionsWall wall;
         PreviewLines lines;
         float changedAt = -1f;
+        float confirmUntil = -1f;
 
         JudgeSettings S => JudgeSettings.Current;
 
@@ -29,11 +31,27 @@ namespace BrianRhythm
                     .Slider("Edge padding",         nameof(S.edgePadding),        0,    15,   "cm",  ShowPadding)
                     .Toggle("Neighbour leniency",   nameof(S.neighbourLeniency)),
 
-                new OptionGroup("Repeats & holds", S)
-                    .Slider("Re-press lift",        nameof(S.repressLift),        1,    15,   "cm",  ShowLift)
-                    .Slider("Double-press lockout", nameof(S.doublePressLockout), 0,    200,  "ms",  live: () => detector.lastRepeat)
+                new OptionGroup("Timing", S)
+                    .Slider("Perfect window",       nameof(S.perfectWindow),      10,   150,  "ms")
+                    .Slider("Great window",         nameof(S.greatWindow),        20,   200,  "ms")
+                    .Slider("Good window",          nameof(S.goodWindow),         30,   300,  "ms")
+                    .Slider("Bad window",           nameof(S.badWindow),          40,   400,  "ms")
+                    .Slider("Miss window",          nameof(S.missWindow),         50,   500,  "ms"),
+
+                new OptionGroup("Holds & slides", S)
                     .Slider("Slide / hold height",  nameof(S.slideHeight),        2,    15,   "cm",  ShowZone)
-                    .Button("Reset to defaults",    ResetSettings),
+                    .Slider("Hold release window",  nameof(S.holdReleaseWindow),  0,    500,  "ms")
+                    .Slider("Hold grace",           nameof(S.holdGrace),          0,    300,  "ms")
+                    .Slider("Slide window",         nameof(S.slideWindow),        20,   300,  "ms"),
+
+                new OptionGroup("Repeats", S)
+                    .Slider("Re-press lift",        nameof(S.repressLift),        1,    15,   "cm",  ShowLift)
+                    .Slider("Double-press lockout", nameof(S.doublePressLockout), 0,    200,  "ms",  live: () => detector.lastRepeat),
+
+                new OptionGroup("Practice room")
+                    .Button("Reset to defaults",    ResetSettings)
+                    .Button("Reset unlocks",        ResetUnlocks, () => Time.time < confirmUntil ? "Click again to reset" : "Reset unlocks")
+                    .Button("Back to main menu",    () => SceneManager.LoadScene("MainScene")),
             };
 
             if (wall == null) return;
@@ -54,11 +72,27 @@ namespace BrianRhythm
             lines.End();
         }
 
+        void OnDestroy()
+        {
+            if (changedAt >= 0f) JudgeSettings.Save();
+        }
+
+        void ResetUnlocks()
+        {
+            if (Time.time < confirmUntil)
+            {
+                Unlocks.ResetAll();
+                confirmUntil = -1f;
+            }
+            else confirmUntil = Time.time + 3f;
+        }
+
         void ResetSettings()
         {
             var defaults = new JudgeSettings();
-            foreach (FieldInfo field in typeof(JudgeSettings).GetFields())
+            foreach (FieldInfo field in typeof(JudgeSettings).GetFields(BindingFlags.Public | BindingFlags.Instance))
                 field.SetValue(S, field.GetValue(defaults));
+            if (JudgeSettings.Preset != JudgeSettings.Custom) JudgeSettings.ApplyPreset();
         }
 
         KeyRegion Target => detector.lastKey ?? keyboard.Note(12);

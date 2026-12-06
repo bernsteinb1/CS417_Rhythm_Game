@@ -13,9 +13,15 @@ namespace BrianRhythm
         void Start()
         {
             detector = GetComponent<PressDetector>();
-            piano = FindAnyObjectByType<Piano>();
+            piano = FindPiano(transform);
             detector.Pressed += OnPressed;
             detector.Swept += OnSwept;
+        }
+
+        public static Piano FindPiano(Transform from)
+        {
+            Piano own = from.root.GetComponentInChildren<Piano>();
+            return own != null ? own : FindAnyObjectByType<Piano>();
         }
 
         void OnDestroy()

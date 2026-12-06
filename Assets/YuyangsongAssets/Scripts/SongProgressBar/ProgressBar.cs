@@ -1,11 +1,13 @@
+using System.Text.Json;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class ProgressBarTiling : MonoBehaviour
+public class ProgressBar : MonoBehaviour
 {
     public Material sourceMaterial;
     public float fullTilingX = 10f;
 
+    public Level level;
     public Slider slider;
     public float duration = 120f;
 
@@ -37,6 +39,26 @@ public class ProgressBarTiling : MonoBehaviour
         runtimeMaterial.name = sourceMaterial.name + " (Runtime)";
         fillImage.material = runtimeMaterial;
         UpdateTiling(slider.normalizedValue);
+    }
+
+    private void Start()
+    {
+        if (level == null)
+            return;
+
+        using var chart = JsonDocument.Parse(level.song.SongFile.text, new JsonDocumentOptions
+        {
+            CommentHandling = JsonCommentHandling.Skip,
+            AllowTrailingCommas = true,
+        });
+        SetDuration(chart.RootElement.GetProperty("length").GetSingle());
+        SetTime(0f);
+    }
+
+    private void Update()
+    {
+        if (level != null)
+            SetTime((float)level.SongTime);
     }
 
     private void OnDestroy()

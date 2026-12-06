@@ -39,7 +39,7 @@ namespace BrianRhythm
             public Toggle toggle;
             public Image knob;
             public Image track;
-            public TextMeshProUGUI value;
+            public TextMeshProUGUI value, label;
         }
 
         readonly List<List<Column>> pages = new List<List<Column>>();
@@ -118,8 +118,8 @@ namespace BrianRhythm
 
         Row Bind(RectTransform rect, Option option)
         {
-            var row = new Row { option = option, background = rect.GetComponent<Image>() };
-            rect.Find("Label").GetComponent<TextMeshProUGUI>().text = option.label;
+            var row = new Row { option = option, background = rect.GetComponent<Image>(), label = rect.Find("Label").GetComponent<TextMeshProUGUI>() };
+            row.label.text = option.label;
 
             if (option.press != null)
             {
@@ -165,6 +165,7 @@ namespace BrianRhythm
             foreach (Row row in shown)
             {
                 if (row.value != null) row.value.text = row.option.format(row.option.get());
+                if (row.option.liveLabel != null) row.label.text = row.option.liveLabel();
                 if (row.toggle != null)
                 {
                     bool on = row.toggle.isOn;

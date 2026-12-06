@@ -29,6 +29,9 @@ namespace PianoMasters.Notes
         MaterialPropertyBlock block;
         float lastLength = -1f;
 
+        public Transform Body => body;
+        public TrailRenderer[] TailTrails => tailTrails;
+
         /// <summary>Current body length in metres.</summary>
         public float Length
         {
