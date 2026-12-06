@@ -134,8 +134,8 @@ namespace PianoMasters.Tutorial
         readonly List<Piano> pianos = new List<Piano>();
         int freePlayCount;
         bool continued;
-        string stepMessage = "", statusLine = "";
-        float statusUntil;
+        string stepMessage = "", progressLine = "", feedbackLine = "";
+        float feedbackUntil;
         bool ownText;
 
         JudgeSettings S => JudgeSettings.Current;
@@ -170,9 +170,20 @@ namespace PianoMasters.Tutorial
 
             foreach (Piano p in pianos) p.Pressed += OnPressed;
             if (judge != null) judge.HoldReleased += OnHoldReleased;
-            FreePlayProgress += (n, needed) => SetStatus($"{n} / {needed}", float.MaxValue);
-            LessonProgress += (step, n, needed) => SetStatus(step == TutorialStep.Combo ? $"Best streak {n} / {needed}" : $"Passed {n} / {needed}", 3f);
-            AttemptJudged += a => SetStatus(Describe(a), 1.5f);
+            // Stand-in feedback until the pop-ups take over. Progress and per-note feedback are
+            // separate lines: the lesson's progress arrives the same frame as its last note's result.
+            FreePlayProgress += (n, needed) => { progressLine = $"{n} / {needed}"; RefreshText(); };
+            LessonProgress += (step, n, needed) =>
+            {
+                progressLine = step == TutorialStep.Combo ? $"Best streak {n} / {needed}" : $"Passed {n} / {needed}";
+                RefreshText();
+            };
+            AttemptJudged += a =>
+            {
+                feedbackLine = Describe(a);
+                feedbackUntil = Time.time + 2f;
+                RefreshText();
+            };
             StartCoroutine(Run());
         }
 
@@ -390,22 +401,18 @@ namespace PianoMasters.Tutorial
             continued = false;
             string message = DefaultMessages[step];
             stepMessage = message;
-            statusLine = "";
+            progressLine = feedbackLine = "";
             RefreshText();
             StepStarted?.Invoke(step, message);
-        }
-
-        void SetStatus(string line, float seconds)
-        {
-            statusLine = line;
-            statusUntil = Time.time + seconds;
-            RefreshText();
         }
 
         void RefreshText()
         {
             if (messageText == null) return;
-            messageText.text = string.IsNullOrEmpty(statusLine) ? stepMessage : $"{stepMessage}\n\n<b>{statusLine}</b>";
+            string text = stepMessage;
+            if (feedbackLine != "") text += $"\n\n<b>{feedbackLine}</b>";
+            if (progressLine != "") text += $"\n{progressLine}";
+            messageText.text = text;
         }
 
         static string Describe(TutorialAttempt a)
@@ -423,9 +430,9 @@ namespace PianoMasters.Tutorial
 
         void Update()
         {
-            if (statusLine != "" && Time.time > statusUntil)
+            if (feedbackLine != "" && Time.time > feedbackUntil)
             {
-                statusLine = "";
+                feedbackLine = "";
                 RefreshText();
             }
         }
