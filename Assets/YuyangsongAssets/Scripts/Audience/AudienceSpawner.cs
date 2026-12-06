@@ -5,12 +5,16 @@ public class AudienceSpawner : MonoBehaviour
 {
     [SerializeField] private AudienceExpression[] prefabs;
     [SerializeField] private Transform[] leftPositions, rightPositions;
+    [SerializeField] private GameObject preview;
 
     private readonly List<AudienceExpression> audience = new List<AudienceExpression>();
     public IReadOnlyList<AudienceExpression> Audience => audience;
 
     private void Awake()
     {
+        if (preview != null && preview.activeSelf)
+            return;
+
         var remaining = new List<AudienceExpression>(prefabs);
         SpawnSide(leftPositions, remaining);
         SpawnSide(rightPositions, remaining);

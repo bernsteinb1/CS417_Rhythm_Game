@@ -16,6 +16,7 @@ public class Level : MonoBehaviour
     int maxCombo;
     double health = 5;
     public TextMeshProUGUI statsScreen;
+    public LevelResults results;
 
     bool levelEnded = false;
     /// <summary>Seconds since the chart started (negative during the lead-in).</summary>
@@ -209,8 +210,12 @@ public class Level : MonoBehaviour
     public void FailLevel()
     {
         Game.Instance.lastLevelScene = SceneManager.GetActiveScene().name;
-        Game.Instance.SetLevel(null);
-        SceneManager.LoadScene("Failed");
+        double totalNotes = perfectHits + greatHits + goodHits + badHits + misses;
+        LevelResults.ShowResults(results, score, GetRank(totalNotes), false, () =>
+        {
+            Game.Instance.SetLevel(null);
+            SceneManager.LoadScene("Failed");
+        });
     }
 
     double Accuracy(double totalNotes)
@@ -239,8 +244,11 @@ public class Level : MonoBehaviour
         double totalNotes = perfectHits + greatHits + goodHits + badHits + misses;
         double accuracy = Accuracy(totalNotes);
 
-        Game.Instance.SetLevel(null);
-        SceneManager.LoadScene("MainScene");
+        LevelResults.ShowResults(results, score, GetRank(totalNotes), true, () =>
+        {
+            Game.Instance.SetLevel(null);
+            SceneManager.LoadScene("MainScene");
+        });
 
         return $"Perfect: {perfectHits}\nGreat: {greatHits}\nOK: {goodHits}\nBad: {badHits}\nMisses: {misses}\nAccuracy: {accuracy}\nMax Combo: {maxCombo}\nRank: {GetRank(totalNotes)}";
     }
