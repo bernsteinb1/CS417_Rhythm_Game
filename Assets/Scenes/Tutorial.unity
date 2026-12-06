@@ -1272,7 +1272,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   level: {fileID: 1763589780}
-  piano: {fileID: 1763589779}
   judge: {fileID: 0}
   tapChart: {fileID: 4900000, guid: b03625eb13ded134f99023edae8f188d, type: 3}
   holdChart: {fileID: 4900000, guid: 056f46f15c6f932439720ee68b52b738, type: 3}

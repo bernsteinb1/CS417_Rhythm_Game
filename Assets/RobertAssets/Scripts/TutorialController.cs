@@ -68,7 +68,6 @@ namespace PianoMasters.Tutorial
 
         [Header("Scene (found automatically if left empty)")]
         [SerializeField] Level level;
-        [SerializeField] Piano piano;
         [SerializeField] ComboJudge judge;
 
         [Header("Charts")]
@@ -88,8 +87,10 @@ namespace PianoMasters.Tutorial
         [SerializeField, Min(1)] int comboNeeded = 6;
 
         [Header("Pacing")]
-        [Tooltip("Optional text that shows each step's message (stand-in until pop-ups are hooked up).")]
+        [Tooltip("Optional text that shows each step's message. Left empty, a floating text is made above the hit line (stand-in until pop-ups are hooked up).")]
         [SerializeField] TMP_Text messageText;
+        [Tooltip("Make a floating text when Message Text is empty.")]
+        [SerializeField] bool fallbackText = true;
         [Tooltip("Seconds a step message shows before the step starts, unless Continue() is called first. 0 = wait for Continue().")]
         [SerializeField, Min(0f)] float messageSeconds = 6f;
         [Tooltip("Seconds between a lesson attempt and the next one.")]
@@ -130,8 +131,12 @@ namespace PianoMasters.Tutorial
         readonly Dictionary<LoadSong.Note, PressRecord> presses = new Dictionary<LoadSong.Note, PressRecord>();
         readonly Dictionary<LoadSong.Note, double> releases = new Dictionary<LoadSong.Note, double>();
         readonly List<AudioSource> clicks = new List<AudioSource>();
+        readonly List<Piano> pianos = new List<Piano>();
         int freePlayCount;
         bool continued;
+        string stepMessage = "", statusLine = "";
+        float statusUntil;
+        bool ownText;
 
         JudgeSettings S => JudgeSettings.Current;
 
@@ -149,25 +154,31 @@ namespace PianoMasters.Tutorial
         void Start()
         {
             if (level == null) level = FindAnyObjectByType<Level>(FindObjectsInactive.Include);
-            if (piano == null) piano = FindAnyObjectByType<Piano>();
             if (judge == null) judge = FindAnyObjectByType<ComboJudge>();
-            if (level == null || piano == null)
+            // Listen to every Piano: the Level prefab carries its own Piano for chart sounds,
+            // while player presses arrive on the Piano Assembly's one.
+            pianos.AddRange(FindObjectsByType<Piano>(FindObjectsSortMode.None));
+            if (level == null || pianos.Count == 0)
             {
                 Debug.LogError("TutorialController: needs a Level and a Piano in the scene.", this);
                 enabled = false;
                 return;
             }
+            if (messageText == null && fallbackText) MakeFallbackText();
             if (level.autoStart)
                 Debug.LogWarning("TutorialController: turn off Auto Start on the Level, or its Song File plays over the tutorial.", this);
 
-            piano.Pressed += OnPressed;
+            foreach (Piano p in pianos) p.Pressed += OnPressed;
             if (judge != null) judge.HoldReleased += OnHoldReleased;
+            FreePlayProgress += (n, needed) => SetStatus($"{n} / {needed}", float.MaxValue);
+            LessonProgress += (step, n, needed) => SetStatus(step == TutorialStep.Combo ? $"Best streak {n} / {needed}" : $"Passed {n} / {needed}", 3f);
+            AttemptJudged += a => SetStatus(Describe(a), 1.5f);
             StartCoroutine(Run());
         }
 
         void OnDestroy()
         {
-            if (piano != null) piano.Pressed -= OnPressed;
+            foreach (Piano p in pianos) if (p != null) p.Pressed -= OnPressed;
             if (judge != null) judge.HoldReleased -= OnHoldReleased;
         }
 
@@ -378,8 +389,72 @@ namespace PianoMasters.Tutorial
             Step = step;
             continued = false;
             string message = DefaultMessages[step];
-            if (messageText != null) messageText.text = message;
+            stepMessage = message;
+            statusLine = "";
+            RefreshText();
             StepStarted?.Invoke(step, message);
+        }
+
+        void SetStatus(string line, float seconds)
+        {
+            statusLine = line;
+            statusUntil = Time.time + seconds;
+            RefreshText();
+        }
+
+        void RefreshText()
+        {
+            if (messageText == null) return;
+            messageText.text = string.IsNullOrEmpty(statusLine) ? stepMessage : $"{stepMessage}\n\n<b>{statusLine}</b>";
+        }
+
+        static string Describe(TutorialAttempt a)
+        {
+            switch (a.result)
+            {
+                case AttemptResult.Good: return "Nice!";
+                case AttemptResult.TooEarly: return $"Too early ({a.offset * 1000:0} ms)";
+                case AttemptResult.TooLate: return $"Too late (+{a.offset * 1000:0} ms)";
+                case AttemptResult.WrongNote: return "Wrong key";
+                case AttemptResult.ReleasedEarly: return "Let go too early";
+                default: return "Missed";
+            }
+        }
+
+        void Update()
+        {
+            if (statusLine != "" && Time.time > statusUntil)
+            {
+                statusLine = "";
+                RefreshText();
+            }
+        }
+
+        void LateUpdate()
+        {
+            // Keep the stand-in text facing the player.
+            if (!ownText || messageText == null || Camera.main == null) return;
+            Transform t = messageText.transform;
+            t.rotation = Quaternion.LookRotation(t.position - Camera.main.transform.position, Vector3.up);
+        }
+
+        void MakeFallbackText()
+        {
+            HitLineCountdown line = FindAnyObjectByType<HitLineCountdown>();
+            Vector3 anchor = line != null ? line.transform.position : pianos[0].transform.position;
+
+            var go = new GameObject("Tutorial Message");
+            go.transform.position = anchor + Vector3.up * 0.75f;
+            var text = go.AddComponent<TextMeshPro>();
+            text.rectTransform.sizeDelta = new Vector2(1.2f, 0.5f);
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 0.2f;
+            text.fontSizeMax = 0.5f;
+            text.alignment = TextAlignmentOptions.Center;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            text.color = Color.white;
+            messageText = text;
+            ownText = true;
         }
 
         IEnumerator WaitForContinue()
