@@ -2,14 +2,17 @@ using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Utilities;
 
 public class LevelResults : MonoBehaviour
 {
     [SerializeField] private GameObject resultsPrefab;
     [SerializeField] private AudienceSpawner audience;
     private bool finishing;
+    private IDisposable anyButtonListener;
 
-    public static void ShowResults(LevelResults results, double score, string rank, bool passed, Action onComplete)
+    public static void ShowResults(LevelResults results, double score, string rank, string hits, string releases, int maxCombo, bool passed, Action onComplete)
     {
         if (results == null)
         {
@@ -19,22 +22,25 @@ public class LevelResults : MonoBehaviour
 
         if (results.finishing) return;
         results.finishing = true;
-        results.StartCoroutine(results.ShowResultsAndFinish(score, rank, passed, onComplete));
+        results.StartCoroutine(results.ShowResultsAndFinish(score, rank, hits, releases, maxCombo, passed, onComplete));
     }
 
-    private IEnumerator ShowResultsAndFinish(double score, string rank, bool passed, Action onComplete)
+    private IEnumerator ShowResultsAndFinish(double score, string rank, string hits, string releases, int maxCombo, bool passed, Action onComplete)
     {
-        yield return ShowResults(score, rank, passed);
+        yield return ShowResults(score, rank, hits, releases, maxCombo, passed);
         onComplete();
     }
 
-    public IEnumerator ShowResults(double score, string rank, bool passed)
+    public IEnumerator ShowResults(double score, string rank, string hits, string releases, int maxCombo, bool passed)
     {
         yield return new WaitForSecondsRealtime(1f);
 
         Transform board = Instantiate(resultsPrefab, transform).transform;
         board.Find("Score").GetComponent<TMP_Text>().text = score.ToString("#,0.##");
         board.Find("Grade").GetComponent<TMP_Text>().text = rank;
+        board.Find("Hits").GetComponent<TMP_Text>().text = hits;
+        board.Find("Releases").GetComponent<TMP_Text>().text = releases;
+        board.Find("Combo").GetComponent<TMP_Text>().SetText("Max Combo: {0}", maxCombo);
 
         var properties = new MaterialPropertyBlock();
         properties.SetFloat("_SpawnTime", Time.time);
@@ -53,6 +59,38 @@ public class LevelResults : MonoBehaviour
                 member.ShowFrown();
         }
 
-        yield return new WaitForSecondsRealtime(2f);
+        yield return WaitForContinue();
+    }
+
+    // Waits until any real button on any device (controller, keyboard, gamepad, ...) is pressed.
+    private IEnumerator WaitForContinue()
+    {
+        bool pressed = false;
+        anyButtonListener = InputSystem.onAnyButtonPress
+            .Where(IsRealPress)
+            .CallOnce(control =>
+            {
+                Debug.Log($"LevelResults: continuing after press on {control.path}", this);
+                pressed = true;
+            });
+        while (!pressed)
+            yield return null;
+        anyButtonListener = null;
+    }
+
+    // XR devices report some sensors as buttons that change without the player pressing anything:
+    // capacitive touch (finger resting on the trigger/thumbstick), tracking state, and headset presence.
+    private static bool IsRealPress(InputControl control)
+    {
+        string name = control.name.ToLowerInvariant();
+        return !name.Contains("touch")
+            && !name.Contains("tracked")
+            && !name.Contains("presence");
+    }
+
+    void OnDestroy()
+    {
+        // Stop listening if the scene unloads while the results screen is still waiting.
+        anyButtonListener?.Dispose();
     }
 }
