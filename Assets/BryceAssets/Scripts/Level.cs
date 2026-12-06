@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using PianoMasters.Notes;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -10,9 +10,12 @@ public class Level : MonoBehaviour
     List<LoadSong.Note> noteList;
     double startTime;
     int comboLength;
+    double score;
     int goodHits, perfectHits, greatHits, badHits, misses;
+    int goodRelease, perfectRelease, greatRelease, badRelease, missRelease;
     int maxCombo;
-    int health;
+    double health = 5;
+    public TextMeshProUGUI statsScreen;
 
     bool levelEnded = false;
     /// <summary>Seconds since the chart started (negative during the lead-in).</summary>
@@ -23,6 +26,11 @@ public class Level : MonoBehaviour
         noteList = song.CompileToNoteList();
         startTime = AudioSettings.dspTime + 1;
         song.StartPlayback(startTime);
+    }
+
+    public void ResetStartTime(double pauseDuration)
+    {
+        startTime += pauseDuration;
     }
 
     public (List<LoadSong.Note>, List<LoadSong.Note>) GetNearbyNotes(int prevNotes=5, int nextNotes=5)
@@ -70,34 +78,139 @@ public class Level : MonoBehaviour
         return output;
     }
 
-    public void inputNote(int noteIdx)
-    {
-        double currentTime = AudioSettings.dspTime - startTime;
-        // make optimistic assumption (true in all tracks so far) that no notes overlap
-        (List<LoadSong.Note> before, List<LoadSong.Note> after) = GetNearbyNotes(1, 1);
-        LoadSong.Note target = before.Count > 0 ? before[0] : after[0]; // won't ever crash assuming song has at least one note
-        if (after.Count > 0)
-        {
-            if (target.hit || target.audioIdx != noteIdx) target = after[0];
-        }
+    // public void inputNote(int noteIdx)
+    // {
+    //     double currentTime = AudioSettings.dspTime - startTime;
+    //     // make optimistic assumption (true in all tracks so far) that no notes overlap
+    //     (List<LoadSong.Note> before, List<LoadSong.Note> after) = GetNearbyNotes(1, 1);
+    //     LoadSong.Note target = before.Count > 0 ? before[0] : after[0]; // won't ever crash assuming song has at least one note
+    //     if (after.Count > 0)
+    //     {
+    //         if (target.hit || target.audioIdx != noteIdx) target = after[0];
+    //     }
 
-        if (target.audioIdx == noteIdx && !target.hit)
-        {
+    //     if (target.audioIdx == noteIdx && !target.hit)
+    //     {
+    //         comboLength += 1;
+    //         maxCombo = comboLength > maxCombo ? comboLength : maxCombo;
+    //         target.hit = true;
+    //         double timeDelta = currentTime - target.startTime;
+    //         timeDelta = Math.Abs(timeDelta);
+    //         if (timeDelta < 0.05) perfectHits++;
+    //         else if (timeDelta < 0.1) greatHits++;
+    //         else if (timeDelta < 0.3) goodHits++;
+    //         else badHits++;
+    //     }
+    //     else
+    //     {
+    //         comboLength = 0;
+    //         misses += 1;
+    //     }
+    // }
+
+    double ComboMultiplier()
+    {
+        if (comboLength > 16) return 8;
+        if (comboLength > 8) return 4;
+        if (comboLength > 4) return 2;
+        return 1;
+    }
+
+    public void HitNote(LoadSong.Note n, double basePoints=1.0)
+    {
+        n.hit = true;
+        double currentTime = SongTime;
+        double hitOffset = Math.Abs(currentTime - n.startTime);
+        if (hitOffset < 0.05) {
+            score += basePoints * 5 * ComboMultiplier();
+            perfectHits += 1;
             comboLength += 1;
-            maxCombo = comboLength > maxCombo ? comboLength : maxCombo;
-            target.hit = true;
-            double timeDelta = currentTime - target.startTime;
-            timeDelta = Math.Abs(timeDelta);
-            if (timeDelta < 0.05) perfectHits++;
-            else if (timeDelta < 0.1) greatHits++;
-            else if (timeDelta < 0.3) goodHits++;
-            else badHits++;
+            health += 1;
+        }
+        else if (hitOffset < 0.1)
+        {
+            score += basePoints * 4 * ComboMultiplier();
+            greatHits += 1;
+            comboLength += 1;
+            health += 0.8;
+        }
+        else if (hitOffset < 0.2)
+        {
+            score += basePoints * 3 * ComboMultiplier();
+            goodHits += 1;
+            comboLength += 1;
+            health += 0.6;
+        }
+        // no points for a bad hit and no increase in combo, but the combo does not break
+        else if (hitOffset < 0.3)
+        {
+            badHits += 1;
+            health += 0.2;
         }
         else
         {
             comboLength = 0;
             misses += 1;
+            MissNote();
         }
+        health = Math.Min(health, 10);
+        maxCombo = Math.Max(maxCombo, comboLength);
+    }
+
+    public void ReleaseNote(LoadSong.Note n, double basePoints = 1.0)
+    {
+        if (n.released || !n.hit) return;
+        n.released = true;
+        double currentTime = SongTime;
+        double releaseOffset =  n.startTime + n.holdTime - currentTime;
+        // Holding full length or very close gives full points. The earlier you release the worse it is otherwise.
+        // also releasing notes on time is worth less than hitting them in the first place.
+        // Does not add to combo, but can break it if held too short.
+        if (releaseOffset < 0.05) {
+            score += basePoints * 3 * ComboMultiplier();
+            perfectRelease += 1;
+            health += 0.5;
+        }
+        else if (releaseOffset < 0.1)
+        {
+            score += basePoints * 2 * ComboMultiplier();
+            greatRelease += 1;
+            health += 0.3;
+        }
+        else if (releaseOffset < 0.2)
+        {
+            score += basePoints * 1 * ComboMultiplier();
+            goodRelease += 1;
+            health += 0.1;
+        }
+        // no points for a bad hit and no increase in combo, but the combo does not break
+        else if (releaseOffset < 0.3)
+        {
+            badRelease += 1;
+        }
+        else
+        {
+            comboLength = 0;
+            missRelease += 1;
+            MissNote();
+        }
+        health = Math.Min(health, 10);    
+    }
+
+    public void MissNote()
+    {
+        health -= 1;
+        if (health <= 0)
+        {
+            FailLevel();
+        }
+    }
+
+    public void FailLevel()
+    {
+        Game.Instance.lastLevelScene = SceneManager.GetActiveScene().name;
+        Game.Instance.SetLevel(null);
+        SceneManager.LoadScene("Failed");
     }
 
     double Accuracy(double totalNotes)
@@ -121,35 +234,41 @@ public class Level : MonoBehaviour
         return "F";
     }
 
-    public string endLevel()
+    public string EndLevel()
     {
         double totalNotes = perfectHits + greatHits + goodHits + badHits + misses;
         double accuracy = Accuracy(totalNotes);
+
+        Game.Instance.SetLevel(null);
+        SceneManager.LoadScene("MainScene");
+
         return $"Perfect: {perfectHits}\nGreat: {greatHits}\nOK: {goodHits}\nBad: {badHits}\nMisses: {misses}\nAccuracy: {accuracy}\nMax Combo: {maxCombo}\nRank: {GetRank(totalNotes)}";
     }
 
     void Update()
     {
-        double currentTime = AudioSettings.dspTime - startTime;
-        (List<LoadSong.Note> before, List<LoadSong.Note> after) = GetNearbyNotes(2, 0);
-        foreach(LoadSong.Note n in before)
-        {
-            if (n.startTime + n.holdTime < currentTime && !n.hit) {
-                n.hit = true;
-                comboLength = 0;
-                misses += 1;
-            }
-        }
+        statsScreen.text = $"Score\n{score}\n\nCombo\n{comboLength}\n\nCombo Multiplier\n{ComboMultiplier()}x";
+        // // TODO reconsider missing notes simply as not having been hit.
+        // double currentTime = AudioSettings.dspTime - startTime;
+        // (List<LoadSong.Note> before, List<LoadSong.Note> after) = GetNearbyNotes(2, 0);
+        // foreach(LoadSong.Note n in before)
+        // {
+        //     if (n.startTime + n.holdTime < currentTime && !n.hit) {
+        //         n.hit = true;
+        //         comboLength = 0;
+        //         misses += 1;
+        //     }
+        // }
 
-        if (!levelEnded && noteList.Count > 0)
-        {
-            LoadSong.Note lastNote = noteList[noteList.Count - 1];
-            double songEndTime = lastNote.startTime + lastNote.holdTime;
-            if (currentTime >= songEndTime)
-            {
-                levelEnded = true;
-                SceneManager.LoadScene("MainScene");
-            }
-        }
+        // if (!levelEnded && noteList.Count > 0)
+        // {
+        //     LoadSong.Note lastNote = noteList[noteList.Count - 1];
+        //     double songEndTime = lastNote.startTime + lastNote.holdTime;
+        //     if (currentTime >= songEndTime)
+        //     {
+        //         levelEnded = true;
+        //         EndLevel();
+        //     }
+        // }
     }
 }
