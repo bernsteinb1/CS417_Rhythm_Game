@@ -17,6 +17,8 @@ namespace PianoMasters.Notes
         public int[] otherKeys;
         /// <summary>Whatever the chart source uses for this note (e.g. a LoadSong.Note). Optional.</summary>
         public object source;
+        /// <summary>Demo only: the rig plays this note itself when it reaches the line.</summary>
+        public bool demoAutoPlay;
     }
 
     /// <summary>
