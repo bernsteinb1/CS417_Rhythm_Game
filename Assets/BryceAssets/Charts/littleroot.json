@@ -2,28 +2,27 @@
     "title": "Littleroot Town", 
     "scene": "Pokemon",
     "length": 72, 
-    "offset": -0.5504672897, // number from some math and some vibes, may need fixing
+    "offset": 0,
     "filepath": "Littleroot", 
     "measures": [
         {
             "meta": {
                 "tempo": 107.0, 
-                "beats": 2, 
+                "beats": 4, 
                 "subdivision": 2 
             },
             "notes": [
                 {
                     "pitch": "C3", 
-                    "hold": 1, 
-                    "start": 1 
+                    "start": 5 
                 },
                 {
                     "pitch": "F3",
-                    "start": 2
+                    "start": 6
                 },
                 {
                     "pitch": "G3",
-                    "start": 3
+                    "start": 7
                 }
             ]
         },
