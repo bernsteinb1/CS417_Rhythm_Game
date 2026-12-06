@@ -82,6 +82,7 @@ public class Game : MonoBehaviour
         ss.Load(); // SaveState.Awake may not have run yet
         keyVolume = ss.GetDouble("keyVolume", 1.0);
         musicVolume = ss.GetDouble("musicVolume", 1.0);
+        latency = ss.GetDouble("latency", 0.0);
 
         DontDestroyOnLoad(gameObject);
         SceneManager.LoadScene("MainScene");

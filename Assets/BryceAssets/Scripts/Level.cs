@@ -19,8 +19,16 @@ public class Level : MonoBehaviour
     double health = 5;
     public TextMeshProUGUI statsScreen;
     public LevelResults results;
-
+    bool recovered = false;
     bool levelEnded = false;
+    public bool failed = false;
+
+    public int MaxCombo => maxCombo;
+    public bool Recovered => recovered;
+    public bool Passed => !failed;
+    public string Rank => GetRank(true);
+    public double Accuracy => score / maxScore;
+
     /// <summary>Seconds since the chart started (negative during the lead-in).</summary>
     public double SongTime => AudioSettings.dspTime - startTime;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -213,6 +221,7 @@ public class Level : MonoBehaviour
             misses += 1;
         }
         health -= 1;
+        if (health <= 1 + 1e-6) recovered = true;
         if (health <= 0)
         {
             FailLevel();
@@ -243,6 +252,10 @@ public class Level : MonoBehaviour
 
     public void FailLevel()
     {
+        if (perfectHits + greatHits + goodHits + badHits == 0 && !Game.Instance.ss.HasAchievement((int)Achievement.AreYouEvenTrying))
+            Game.Instance.ss.UnlockAchievement((int)Achievement.AreYouEvenTrying);
+        levelEnded = true;
+        failed = true;
         Game.Instance.lastLevelScene = SceneManager.GetActiveScene().name;
         double totalNotes = perfectHits + greatHits + goodHits + badHits + misses;
         LevelResults.ShowResults(results, score, GetRank(false), HitsSummary(), ReleasesSummary(), maxCombo, false, () =>
@@ -257,7 +270,7 @@ public class Level : MonoBehaviour
         if (!passed) return "F";
         double ratio = score / maxScore;
         
-        if (ratio >= 0.9 && misses == 0 && missRelease == 0) return "SSS";
+        if (ratio >= 0.9 && misses == 0 && missRelease == 0) return "V";
         if (ratio >= 0.85) return "SS";
         if (ratio >= 0.8) return "S";
         if (ratio >= 0.7) return "A";
@@ -278,8 +291,12 @@ public class Level : MonoBehaviour
         double totalNotes = perfectHits + greatHits + goodHits + badHits + misses;
         string hits = HitsSummary();
         string releases = ReleasesSummary();
+        string rank = GetRank(true);
 
-        LevelResults.ShowResults(results, score, GetRank(true), hits, releases, maxCombo, true, () =>
+        Game.Instance.ss.AddScore(SceneManager.GetActiveScene().name, (int)score);
+        Game.Instance.ss.SubmitRank(SceneManager.GetActiveScene().name, rank);
+
+        LevelResults.ShowResults(results, score, rank, hits, releases, maxCombo, true, () =>
         {
             Game.Instance.SetLevel(null);
             SceneManager.LoadScene("MainScene");
@@ -289,7 +306,7 @@ public class Level : MonoBehaviour
 
     void Update()
     {
-        statsScreen.text = $"Score\n{score}\n\nCombo\n{comboLength}\n\nCombo Multiplier\n{ComboMultiplier()}x";
+        statsScreen.text = $"Score\n{score}\n\nCombo\n{comboLength}\n\nCombo Multiplier\n{ComboMultiplier()}x\n\nHealth\n{health:F1}";
         // // TODO reconsider missing notes simply as not having been hit.
         double currentTime = AudioSettings.dspTime - startTime;
         // (List<LoadSong.Note> before, List<LoadSong.Note> after) = GetNearbyNotes(2, 0);

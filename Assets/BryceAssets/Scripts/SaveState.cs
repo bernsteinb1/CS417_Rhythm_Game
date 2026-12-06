@@ -8,12 +8,13 @@ using UnityEngine;
 public class SaveState : MonoBehaviour
 {
     const int MaxScores = 10;
-    const int NumAchievements = 21;
+    const int NumAchievements = 22;
     const int NumUnlocks = 7;
 
     class SaveData
     {
         public Dictionary<string, int[]> Scoreboards { get; set; } = new();
+        public Dictionary<string, string> BestRanks { get; set; } = new(); // scene name -> best rank
         public bool[] Unlocks { get; set; } = new bool[NumUnlocks];
         public bool[] Achievements { get; set; } = new bool[NumAchievements];
         public Dictionary<string, object> Settings { get; set; } = new();
@@ -58,6 +59,31 @@ public class SaveState : MonoBehaviour
         return new int[MaxScores];
     }
 
+    // ---------- Best Ranks ----------
+
+    public static readonly string[] RankOrder = { "F", "D", "C", "B", "A", "S", "SS", "V" };
+    public static int RankValue(string rank) => Array.IndexOf(RankOrder, rank);
+
+    public bool SubmitRank(string sceneName, string rank)
+    {
+        if (RankValue(rank) < 0) return false;
+        if (RankValue(rank) <= RankValue(GetBestRank(sceneName))) return false;
+        data.BestRanks[sceneName] = rank;
+        Save();
+        return true;
+    }
+
+    public string GetBestRank(string sceneName)
+    {
+        return data.BestRanks.TryGetValue(sceneName, out string rank) ? rank : null;
+    }
+
+    public void ResetBestRanks()
+    {
+        data.BestRanks.Clear();
+        Save();
+    }
+
     // ---------- Unlocks ----------
 
     public bool IsUnlocked(int index)
@@ -83,6 +109,12 @@ public class SaveState : MonoBehaviour
     public void ResetAchievement(int index)
     {
         if (index < 0 || index >= data.Achievements.Length) return;
+        data.Achievements[index] = false;
+        Save();
+    }
+    public void ResetAllAchievements()
+    {
+        for (int index = 0; index < NumAchievements; index++)
         data.Achievements[index] = false;
         Save();
     }
@@ -161,6 +193,7 @@ public class SaveState : MonoBehaviour
         string json = File.ReadAllText(SavePath);
         data = JsonSerializer.Deserialize<SaveData>(json) ?? new SaveData();
         data.Scoreboards ??= new();
+        data.BestRanks ??= new();
         if (data.Unlocks?.Length != NumUnlocks) data.Unlocks = Resize(data.Unlocks, NumUnlocks);
         data.Settings ??= new();
         if (data.Achievements?.Length != NumAchievements) data.Achievements = Resize(data.Achievements, NumAchievements);

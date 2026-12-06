@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace BrianRhythm
 {
@@ -222,6 +223,10 @@ namespace BrianRhythm
                     hits = hits,
                     accuracy = Unlocks.AccuracyPlaceholder(this),
                     meanOffset = meanOffset,
+                    maxCombo = level.MaxCombo,
+                    recovered = level.Recovered,
+                    rank = level.Rank,
+                    levelName = SceneManager.GetActiveScene().name,
                 });
             }
 

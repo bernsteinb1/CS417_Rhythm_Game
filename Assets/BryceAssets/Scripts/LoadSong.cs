@@ -85,7 +85,6 @@ public class LoadSong : MonoBehaviour
 
         playing = true;
         // Shift all audio earlier by the calibrated latency so it is heard at chart time.
-        // Judging/visuals keep using the uncorrected startTime held by Level.
         startTime -= Game.Instance.GetLatency();
         AudioSource song = sounds.gameObject.transform.AddComponent<AudioSource>();
         song.volume = (float)Game.Instance.GetMusicVolume();

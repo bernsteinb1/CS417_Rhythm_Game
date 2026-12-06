@@ -16,14 +16,7 @@ public class Calibrator : MonoBehaviour
     double dspAtFrame, realAtFrame;
 
     double offsetSum = 0.0;
-
-    void Awake()
-    {
-        beats = leadIn + calibrationBeats;
-        Calibrate();
-        calibrateButton.action.Enable();
-        calibrateButton.action.performed += UserInput;
-    }
+    bool calibrating = false;
 
     private void UserInput(InputAction.CallbackContext context)
     {
@@ -34,35 +27,51 @@ public class Calibrator : MonoBehaviour
         expectedTime += 60.0 / tempo;
     }
 
-    void Calibrate()
+    public void PrimeCalibration()
     {
+        calibrateButton.action.performed += Calibrate;
+        PopUp.LoadMenu("This will allow you to calibrate the delay so songs sound in sync on wireless headsets. You will hear 4 beats. After that, press A on each subsequent beat.\n\nPress A to begin.");
+    }
+
+    public void Calibrate(InputAction.CallbackContext context)
+    {
+        calibrateButton.action.performed -= Calibrate;
+        beats = leadIn + calibrationBeats;        
+        calibrateButton.action.Enable();
+        calibrateButton.action.performed += UserInput;
         currentTime = AudioSettings.dspTime + 0.1;
         nextTime = currentTime + 60.0 / tempo;
         expectedTime = nextTime + 60.0 / tempo * leadIn; // 4 beats before calibration starts
+        calibrating = true;
     }
 
-    void OnDestroy()
+    void EndCalibrate()
     {
-        Game.Instance.SetLatency(offsetSum / calibrationBeats);
+        calibrating = false;
+        double latency = offsetSum / calibrationBeats;
+        Game.Instance.SetLatency(latency);
+        PopUp.LoadMenu($"Calibration complete. Latency set to {latency}.\n\nPress A to close.");
         calibrateButton.action.performed -= UserInput;
     }
 
     void Update()
     {
-        if (beats < 0) return;
+        if (!calibrating) return;
         realAtFrame = Time.realtimeSinceStartupAsDouble;
         dspAtFrame = AudioSettings.dspTime;
         if (AudioSettings.dspTime > currentTime + click.clip.length)
         {
+            if (beats < 0) 
+            {
+                EndCalibrate();
+            }
             beats -= 1;
-            click.PlayScheduled(nextTime);
-            currentTime = nextTime;
-            nextTime += 60.0 / tempo; // next time gets incremented to next beat.
-        }
-
-        if (beats < 0) 
-        {
-            Destroy(gameObject, 2);
+            if (beats >= 0)
+            {
+                click.PlayScheduled(nextTime);
+                currentTime = nextTime;
+                nextTime += 60.0 / tempo; // next time gets incremented to next beat.
+            }
         }
     }
 }

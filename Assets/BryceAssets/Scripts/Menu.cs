@@ -45,7 +45,7 @@ public class Menu : MonoBehaviour
         if (Thresholds.Unlocked(m)) {
             playButton.interactable = true;
             threshold.text = "";
-            scoreboard.text = string.Join("\n", Game.Instance.ss.GetScores(m.title)); 
+            scoreboard.text = string.Join("\n", Game.Instance.ss.GetScores(m.scene)); 
         }
         else
         {
@@ -81,6 +81,48 @@ public class Menu : MonoBehaviour
         keyVolume.onValueChanged.AddListener(SetKeyVolume);
         musicVolume.value = (float)Game.Instance.GetMusicVolume();
         musicVolume.onValueChanged.AddListener(SetMusicVolume);
+
+
+        int r = 10;
+        foreach (MenuEntry e in entries)
+        {
+            string bestRank = Game.Instance.ss.GetBestRank(e.scene);
+            if (bestRank != null)
+                r = Math.Min(r, SaveState.RankValue(bestRank));
+            else r = -1;
+        }
+        if (r >= 0 && !Game.Instance.ss.HasAchievement((int)Achievement.Minimalist))
+        {
+            Game.Instance.ss.UnlockAchievement((int)Achievement.Minimalist);
+        }
+        if (r >= 1 && !Game.Instance.ss.HasAchievement((int)Achievement.Delightful))
+        {
+            Game.Instance.ss.UnlockAchievement((int)Achievement.Delightful);
+        }
+        if (r >= 2 && !Game.Instance.ss.HasAchievement((int)Achievement.Creative))
+        {
+            Game.Instance.ss.UnlockAchievement((int)Achievement.Creative);
+        }
+        if (r >= 3 && !Game.Instance.ss.HasAchievement((int)Achievement.Beautiful))
+        {
+            Game.Instance.ss.UnlockAchievement((int)Achievement.Beautiful);
+        }
+        if (r >= 4 && !Game.Instance.ss.HasAchievement((int)Achievement.Amazing))
+        {
+            Game.Instance.ss.UnlockAchievement((int)Achievement.Amazing);
+        }
+        if (r >= 5 && !Game.Instance.ss.HasAchievement((int)Achievement.Spectacular))
+        {
+            Game.Instance.ss.UnlockAchievement((int)Achievement.Spectacular);
+        }
+        if (r >= 6 && !Game.Instance.ss.HasAchievement((int)Achievement.SuperblySpectacular))
+        {
+            Game.Instance.ss.UnlockAchievement((int)Achievement.SuperblySpectacular);
+        }
+        if (r >= 7 && !Game.Instance.ss.HasAchievement((int)Achievement.Virtuoso))
+        {
+            Game.Instance.ss.UnlockAchievement((int)Achievement.Virtuoso);
+        }
     }
 
     private void SetKeyVolume(float arg0)
@@ -115,7 +157,7 @@ public class Menu : MonoBehaviour
 
     void AddScore()
     {
-        Game.Instance.ss.AddScore(selected.title, 30);
+        Game.Instance.ss.AddScore(selected.scene, 30);
     }
 
     // Update is called once per frame
