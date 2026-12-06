@@ -811,11 +811,53 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7537696425116622839, guid: e82c754f98c80a643bed1a2183288bca, type: 3}
+      propertyPath: noFail
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7537696425116622839, guid: e82c754f98c80a643bed1a2183288bca, type: 3}
+      propertyPath: results
+      value: 
+      objectReference: {fileID: 1903311002}
+    - target: {fileID: 7537696425116622839, guid: e82c754f98c80a643bed1a2183288bca, type: 3}
+      propertyPath: autoStart
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7537696425116622839, guid: e82c754f98c80a643bed1a2183288bca, type: 3}
+      propertyPath: statsScreen
+      value: 
+      objectReference: {fileID: 1903311001}
+    - target: {fileID: 7537696425116622839, guid: e82c754f98c80a643bed1a2183288bca, type: 3}
+      propertyPath: countsForUnlocks
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e82c754f98c80a643bed1a2183288bca, type: 3}
+--- !u!114 &1763589779 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4992115637866182767, guid: e82c754f98c80a643bed1a2183288bca, type: 3}
+  m_PrefabInstance: {fileID: 1763589778}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b30bd99e73db9492fb87c2481bb1946a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Piano
+--- !u!114 &1763589780 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7537696425116622839, guid: e82c754f98c80a643bed1a2183288bca, type: 3}
+  m_PrefabInstance: {fileID: 1763589778}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de1159caf8ed74738b698e26531f0284, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Level
 --- !u!1001 &1799743271
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1163,6 +1205,91 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1844160851}
   m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1903311001 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5299374276583203479, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
+  m_PrefabInstance: {fileID: 1799743271}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &1903311002 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 775500000002, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
+  m_PrefabInstance: {fileID: 1105614161}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b09a2c5179934acc8734a59ca18396bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelResults
+--- !u!1 &1903311003
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1903311004}
+  - component: {fileID: 1903311005}
+  m_Layer: 0
+  m_Name: Tutorial
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1903311004
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1903311003}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1903311005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1903311003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: afaaaf7cf6ee4036bd2b2e36846b22c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  level: {fileID: 1763589780}
+  piano: {fileID: 1763589779}
+  judge: {fileID: 0}
+  tapChart: {fileID: 4900000, guid: b03625eb13ded134f99023edae8f188d, type: 3}
+  holdChart: {fileID: 4900000, guid: 056f46f15c6f932439720ee68b52b738, type: 3}
+  comboChart: {fileID: 4900000, guid: 38dea19e4ce1d084c8f1f152d0eeae39, type: 3}
+  songChart: {fileID: 4900000, guid: 623d63eee27e5b14c822a65ed968b2d5, type: 3}
+  freePlayPresses: 10
+  tapPassesNeeded: 3
+  holdPassesNeeded: 2
+  comboNeeded: 6
+  messageText: {fileID: 0}
+  messageSeconds: 6
+  retryPause: 1.5
+  leadIn: 1
+  pressAttribution: 0.6
+  click: {fileID: 0}
+  clickVolume: 0.8
+  countInBeats: 4
 --- !u!1 &2132571336
 GameObject:
   m_ObjectHideFlags: 0
@@ -1286,3 +1413,4 @@ SceneRoots:
   - {fileID: 1799743271}
   - {fileID: 1763589778}
   - {fileID: 1105614161}
+  - {fileID: 1903311004}
