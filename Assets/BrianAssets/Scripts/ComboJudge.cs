@@ -7,33 +7,45 @@ namespace BrianRhythm
     [RequireComponent(typeof(PressDetector))]
     public class ComboJudge : MonoBehaviour
     {
-        public bool noFail;
+        const double minHold = 0.5;
+        const double chordGap = 0.01;
 
-        public event Action<Judgement> Judged;
-        public event Action<KeyPress> Ghost;
-        public event Action Failed;
-        public event Action Finished;
-
-        public int combo, maxCombo, earlyCount, lateCount;
+        public int earlyCount, lateCount;
         public double meanOffset;
-        public float health = 100f;
-        public float style;
-        public bool failed;
-        public bool running;
+        public bool HasLevel => level != null;
+
+        public event Action<KeyPress, double> NoteHit;
+        public event Action<KeyPress, double> HoldReleased;
+
+        public IEnumerable<JudgeNote> Holds
+        {
+            get
+            {
+                foreach (JudgeNote n in notes)
+                    if (n.holding) yield return n;
+            }
+        }
 
         PressDetector detector;
         Piano piano;
-        List<JudgeNote> notes = new List<JudgeNote>();
-        double startTime;
-        int hits;
+        Level level;
+        int levelActiveFrame = -1;
+        int misses;
+        bool allPerfect = true;
+
+        public bool Finished { get; private set; }
+        public List<string> Results { get; private set; } = new List<string>();
+        readonly List<JudgeNote> notes = new List<JudgeNote>();
+        readonly HashSet<LoadSong.Note> seen = new HashSet<LoadSong.Note>();
+        int chords, hits;
 
         JudgeSettings S => detector.settings;
-        public double SongTime => Time.timeAsDouble - startTime;
 
         void Start()
         {
             detector = GetComponent<PressDetector>();
-            piano = FindAnyObjectByType<Piano>();
+            level = FindAnyObjectByType<Level>(FindObjectsInactive.Include);
+            piano = PianoInput.FindPiano(transform);
             if (piano != null) piano.Pressed += OnPianoPress;
             else detector.Pressed += OnPress;
         }
@@ -49,50 +61,48 @@ namespace BrianRhythm
             OnPress(press);
         }
 
-        public void Play(List<JudgeNote> chart, double start)
+        bool Running()
         {
-            notes = new List<JudgeNote>(chart);
-            notes.Sort((a, b) => a.time.CompareTo(b.time));
-            GroupChords();
-
-            startTime = start;
-            combo = maxCombo = earlyCount = lateCount = hits = 0;
-            meanOffset = 0;
-            health = 100f;
-            style = 0f;
-            failed = false;
-            running = true;
+            if (level == null || !level.isActiveAndEnabled)
+            {
+                levelActiveFrame = -1;
+                return false;
+            }
+            if (levelActiveFrame < 0) levelActiveFrame = Time.frameCount;
+            return Time.frameCount > levelActiveFrame;
         }
 
-        void GroupChords()
+        void Track()
         {
-            int id = 0;
-            for (int i = 0; i < notes.Count; i++)
+            foreach (LoadSong.Note n in level.GetUpcomingNotes(S.missWindow + 1.0))
             {
-                if (notes[i].chord >= 0 || notes[i].kind == NoteKind.Slide) continue;
-                for (int j = i + 1; j < notes.Count && notes[j].time - notes[i].time <= 0.01; j++)
+                if (!seen.Add(n)) continue;
+                var j = new JudgeNote
                 {
-                    if (notes[j].kind == NoteKind.Slide || notes[j].note == notes[i].note) continue;
-                    notes[i].chord = id;
-                    notes[j].chord = id;
-                    notes[j].time = notes[i].time;
+                    source = n,
+                    note = n.audioIdx,
+                    time = n.startTime,
+                    length = n.holdTime,
+                    kind = n.holdTime >= minHold ? NoteKind.Hold : NoteKind.Tap,
+                };
+                foreach (JudgeNote other in notes)
+                {
+                    if (other.kind == NoteKind.Slide || other.note == j.note || Math.Abs(other.time - j.time) > chordGap) continue;
+                    if (other.chord < 0) other.chord = chords++;
+                    j.chord = other.chord;
+                    j.time = other.time;
+                    break;
                 }
-                if (notes[i].chord == id) id++;
+                notes.Add(j);
             }
         }
 
         void OnPress(KeyPress press)
         {
-            if (!running) return;
-            double t = press.time - startTime;
-
+            if (!Running()) return;
+            double t = level.SongTime - (Time.timeAsDouble - press.time);
             JudgeNote pick = Pick(press, t);
-            if (pick == null)
-            {
-                Ghost?.Invoke(press);
-                return;
-            }
-            Hit(pick, press, t);
+            if (pick != null) Hit(pick, press, t);
         }
 
         JudgeNote Pick(KeyPress press, double t)
@@ -100,13 +110,10 @@ namespace BrianRhythm
             var options = new List<JudgeNote>();
             foreach (JudgeNote n in notes)
             {
-                if (n.judged || n.kind == NoteKind.Slide) continue;
+                if (n.judged || n.source.hit || n.source.missed || n.kind == NoteKind.Slide) continue;
                 if (Math.Abs(t - n.time) > S.missWindow) continue;
                 if (!press.candidates.Exists(k => k.note == n.note) && !SwapAllows(n, press)) continue;
-                if (n.chord >= 0 && ChordUsedBy(n.chord, press.hand))
-                {
-                    continue;
-                }
+                if (n.chord >= 0 && ChordUsedBy(n.chord, press.hand)) continue;
                 options.Add(n);
             }
             if (options.Count == 0) return null;
@@ -132,7 +139,7 @@ namespace BrianRhythm
         bool ChordUsedBy(int chord, Transform hand)
         {
             foreach (JudgeNote n in notes)
-                if (n.chord == chord && n.judged && n.press != null && n.press.hand == hand) return true;
+                if (n.chord == chord && n.press != null && n.press.hand == hand) return true;
             return false;
         }
 
@@ -141,8 +148,7 @@ namespace BrianRhythm
             if (n.chord < 0) return false;
             foreach (JudgeNote taken in notes)
             {
-                if (taken.chord != n.chord || !taken.judged || taken.press == null) continue;
-                if (taken.press.hand == press.hand) continue;
+                if (taken.chord != n.chord || taken.press == null || taken.press.hand == press.hand) continue;
                 bool iCouldTakeTheirs = press.candidates.Exists(k => k.note == taken.note);
                 bool theyCouldTakeThis = taken.press.candidates.Exists(k => k.note == n.note);
                 if (iCouldTakeTheirs && theyCouldTakeThis) return true;
@@ -152,126 +158,100 @@ namespace BrianRhythm
 
         void Hit(JudgeNote n, KeyPress press, double t)
         {
-            double offset = t - n.time;
-            double a = Math.Abs(offset);
-            Tier tier = a <= S.perfectWindow ? Tier.Perfect : a <= S.greatWindow ? Tier.Great : a <= S.goodWindow ? Tier.Good : Tier.Miss;
-
             n.judged = true;
             n.press = press;
-            n.tier = tier;
-            n.holding = n.kind == NoteKind.Hold && tier != Tier.Miss;
 
             foreach (JudgeNote earlier in notes)
                 if (!earlier.judged && earlier.kind != NoteKind.Slide && earlier.note == n.note && earlier.time < n.time)
-                    Resolve(earlier, Tier.Miss, 0, 0f, "overtaken");
+                    Miss(earlier);
 
-            float gain = 0f;
-            if (tier != Tier.Miss)
+            double offset = t - n.time;
+            if (Math.Abs(offset) > S.badWindow)
             {
-                float timing = 1f - (float)(a / S.goodWindow);
-                float halfWidth = (press.key.right - press.key.left) / 2f;
-                float centre = 1f - Mathf.Clamp01(Mathf.Abs(press.offset) / halfWidth);
-                float upright = 1f - Mathf.Clamp01(press.angle / S.pressAngle);
-                gain = (timing + centre + upright) / 3f * 100f;
+                misses++;
+                level.MissNote(n.source);
+                return;
             }
+            if (Math.Abs(offset) > S.perfectWindow) allPerfect = false;
 
-            Record(n, tier, offset, gain, n.kind == NoteKind.Hold ? "hold start" : "");
+            n.holding = n.kind == NoteKind.Hold;
+            level.HitNote(n.source, time: t);
+            NoteHit?.Invoke(press, offset);
+            hits++;
+            meanOffset += (offset * 1000.0 - meanOffset) / hits;
+            if (Math.Abs(offset) > S.perfectWindow)
+            {
+                if (offset < 0) earlyCount++;
+                else lateCount++;
+            }
         }
 
-        void Resolve(JudgeNote n, Tier tier, double offset, float gain, string detail)
+        void Miss(JudgeNote n)
         {
             n.judged = true;
-            n.holding = false;
-            n.tier = tier;
-            Record(n, tier, offset, gain, detail);
+            misses++;
+            level.MissNote(n.source);
         }
 
-        void Record(JudgeNote n, Tier tier, double offset, float gain, string detail)
+        void Release(JudgeNote n, double time)
         {
-            if (tier == Tier.Miss)
-            {
-                combo = 0;
-                health -= 10f;
-            }
-            else
-            {
-                combo++;
-                maxCombo = Math.Max(maxCombo, combo);
-                health = Mathf.Min(100f, health + 2f);
-                style += gain;
-
-                if (detail != "hold end" && detail != "slide")
-                {
-                    hits++;
-                    meanOffset += (offset * 1000.0 - meanOffset) / hits;
-                    if (Math.Abs(offset) > S.perfectWindow)
-                    {
-                        if (offset < 0) earlyCount++;
-                        else lateCount++;
-                    }
-                }
-            }
-
-            Judged?.Invoke(new Judgement { note = n, tier = tier, offset = offset, style = gain, detail = detail });
-
-            if (health <= 0f && !noFail && !failed)
-            {
-                failed = true;
-                running = false;
-                Failed?.Invoke();
-            }
+            n.holding = false;
+            level.ReleaseNote(n.source, time: time);
+            double early = n.source.startTime + n.source.holdTime - time - S.holdReleaseWindow;
+            if (early > 0) allPerfect = false;
+            if (early > S.badWindow) misses++;
+            HoldReleased?.Invoke(n.press, early);
         }
 
         void Update()
         {
-            if (!running) return;
-            double t = SongTime;
-            bool pending = false;
+            if (!Running()) return;
+            Track();
+            double t = level.SongTime;
 
-            foreach (JudgeNote n in notes)
+            if (!Finished && notes.TrueForAll(n => n.judged && !n.holding) && level.GetUpcomingNotes(1e6).Count == 0)
             {
+                Finished = true;
+                Results = Unlocks.SongFinished(new SongResult
+                {
+                    judge = JudgeSettings.Preset,
+                    hidden = Unlocks.ModOn("Hidden"),
+                    sudden = Unlocks.ModOn("Sudden"),
+                    fullCombo = misses == 0,
+                    allPerfect = allPerfect && misses == 0,
+                    hits = hits,
+                    accuracy = Unlocks.AccuracyPlaceholder(this),
+                    meanOffset = meanOffset,
+                });
+            }
+
+            for (int i = notes.Count - 1; i >= 0; i--)
+            {
+                JudgeNote n = notes[i];
+                double end = n.time + n.length;
+
                 if (n.holding)
                 {
-                    pending = true;
-                    double end = n.time + n.length;
-                    if (detector.IsOver(n.press.hand, n.note))
-                    {
-                        n.leftAt = -1;
-                        if (t >= end) Resolve(n, Tier.Perfect, 0, 0f, "hold end");
-                    }
-                    else
-                    {
-                        if (n.leftAt < 0) n.leftAt = t;
-                        if (t >= end || t - n.leftAt > 0.15)
-                        {
-                            if (n.leftAt < end - S.holdReleaseWindow) Resolve(n, Tier.Miss, 0, 0f, "released too early");
-                            else Resolve(n, Tier.Perfect, 0, 0f, "hold end");
-                        }
-                    }
+                    if (detector.IsOver(n.press.hand, n.note)) n.leftAt = -1;
+                    else if (n.leftAt < 0) n.leftAt = t;
+
+                    if (t >= end) Release(n, n.leftAt >= 0 ? n.leftAt : end);
+                    else if (n.leftAt >= 0 && t - n.leftAt > S.holdGrace) Release(n, n.leftAt);
                     continue;
                 }
 
-                if (n.judged) continue;
-                pending = true;
-
-                if (n.kind == NoteKind.Slide)
+                if (!n.judged && n.kind == NoteKind.Slide)
                 {
                     if (t >= n.time - S.slideWindow && AnyHandOver(n.note))
-                        Resolve(n, Tier.Perfect, t - n.time, 0f, "slide");
-                    else if (t > n.time + S.slideWindow)
-                        Resolve(n, Tier.Miss, 0, 0f, "slide missed");
+                    {
+                        n.judged = true;
+                        level.HitNote(n.source, time: n.time);
+                    }
+                    else if (t > n.time + S.slideWindow) Miss(n);
                 }
-                else if (t > n.time + S.missWindow)
-                {
-                    Resolve(n, Tier.Miss, 0, 0f, "not pressed");
-                }
-                if (!running) return;
-            }
+                else if (!n.judged && t > n.time + S.badWindow) Miss(n);
 
-            if (!pending)
-            {
-                running = false;
-                Finished?.Invoke();
+                if (n.judged && t > end + 1.0) notes.RemoveAt(i);
             }
         }
 

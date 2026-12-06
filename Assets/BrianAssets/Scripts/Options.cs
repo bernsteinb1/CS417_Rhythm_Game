@@ -14,6 +14,7 @@ namespace BrianRhythm
         public Action<float> set;
         public Func<float, string> format;
         public Action press;
+        public Func<string> liveLabel;
         public Action<PreviewLines> preview;
     }
 
@@ -58,9 +59,9 @@ namespace BrianRhythm
             return this;
         }
 
-        public OptionGroup Button(string label, Action press)
+        public OptionGroup Button(string label, Action press, Func<string> liveLabel = null)
         {
-            options.Add(new Option { label = label, press = press });
+            options.Add(new Option { label = label, press = press, liveLabel = liveLabel });
             return this;
         }
     }

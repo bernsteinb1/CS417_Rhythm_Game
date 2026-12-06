@@ -65,6 +65,7 @@ namespace PianoMasters.Notes
         readonly HashSet<LoadSong.Note> queued = new HashSet<LoadSong.Note>();
         readonly Dictionary<Note, LoadSong.Note> live = new Dictionary<Note, LoadSong.Note>();
         readonly List<Note> toEnd = new List<Note>();
+        readonly List<Note> toMiss = new List<Note>();
         Transform lanes;
         double demoStart;
         int demoCount;
@@ -206,19 +207,22 @@ namespace PianoMasters.Notes
             }
         }
 
-        // Level marks a note hit=true on a hit, or on a miss once the note has fully ended.
-        // A hit flag while the note is still in progress is therefore a real hit.
+        // Level marks a note hit=true when it is hit and missed=true when it is missed.
         void ApplyLevelHits()
         {
             double now = SongTime;
             foreach (var pair in live)
             {
                 LoadSong.Note src = pair.Value;
-                if (pair.Key.Type != NoteType.Hold && src.hit && now <= src.startTime + src.holdTime)
+                if (src.missed)
+                    toMiss.Add(pair.Key);
+                else if (pair.Key.Type != NoteType.Hold && src.hit && now <= src.startTime + src.holdTime)
                     toEnd.Add(pair.Key);
             }
             foreach (Note n in toEnd) n.End(NoteEnd.Hit);
+            foreach (Note n in toMiss) n.End(NoteEnd.Missed);
             toEnd.Clear();
+            toMiss.Clear();
         }
 
         /// <summary>Called by a NoteSpawner when its Spawn Timer clears.</summary>
@@ -234,7 +238,7 @@ namespace PianoMasters.Notes
             NoteStats stats = prefab.Stats.Clone();
             stats.fallSpeed = fallSpeed;
             stats.height = spawnHeight - lateBy * fallSpeed;
-            stats.hitWindow = hitWindow;
+            stats.hitWindow = level != null ? Mathf.Max(hitWindow, JudgeSettings.Current.badWindow) : hitWindow;
             stats.targetKey = request.keyIndex;
             stats.holdRemaining = prefab.Type == NoteType.Hold ? (float)request.holdSeconds : 0f;
 
