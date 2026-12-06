@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/Scenes/MainScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
+    path: Assets/Scenes/Tutorial.unity
+    guid: cb9a681ae7f1a0a4ea6168e6eb31d70f
+  - enabled: 1
     path: Assets/Scenes/OdetoJoy.unity
     guid: 774e2cdd83e6db0478db541e3994a121
   - enabled: 1

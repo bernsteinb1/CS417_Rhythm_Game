@@ -166,9 +166,11 @@ namespace PianoMasters.Notes
             }
 
             // In lane space: centred under the lanes, at the depth a note reaches when its Hit Window closes.
+            // With a Level, that's the judge's Bad window, so a note can't be caught while it can still be hit.
+            float window = level != null ? Mathf.Max(hitWindow, JudgeSettings.Current.badWindow) : hitWindow;
             Transform t = missPlane.transform;
             t.SetParent(lanes, false);
-            t.localPosition = new Vector3((minX + maxX) * 0.5f, -hitWindow * fallSpeed, 0f);
+            t.localPosition = new Vector3((minX + maxX) * 0.5f, -window * fallSpeed, 0f);
             t.localRotation = Quaternion.identity;
             t.localScale = Vector3.one;
             missPlane.Fit(maxX - minX + 2f * missPlaneMargin);
@@ -286,7 +288,12 @@ namespace PianoMasters.Notes
             {
                 LoadSong.Note src = pair.Value;
                 if (src.missed)
-                    toMiss.Add(pair.Key);
+                {
+                    // Let missed notes fall into the Miss Plane instead of vanishing where they are
+                    // (holds would otherwise die sitting on the hit line).
+                    if (MissPlane.AnyActive) pair.Key.GetComponent<NoteMotion>()?.Drop();
+                    else toMiss.Add(pair.Key);
+                }
                 else if (src.hit && now <= src.startTime + src.holdTime)
                 {
                     // Taps end on the hit; Hold / Slide / Trill latch onto the line and drain.
