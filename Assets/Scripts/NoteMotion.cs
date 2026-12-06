@@ -8,8 +8,8 @@ namespace PianoMasters.Notes
     ///   which is on the hit line, so Height 0 means the hit edge is on the line.
     /// - Tap (and other single-press notes): once Height reaches 0 the Hit Window counts down
     ///   while the note keeps falling past the line. At 0 the note is missed and destroyed.
-    /// - Hold: the head stops on the line and Hold Remaining drains, so the body shrinks into
-    ///   the line. At 0 the hold is complete and the note is destroyed.
+    /// - Hold, Slide and Trill: the head stops on the line and Hold Remaining (the note's duration)
+    ///   drains, so the body shrinks into the line. At 0 the note is complete and destroyed.
     /// Hits are applied from outside with Note.End(NoteEnd.Hit).
     /// </summary>
     [RequireComponent(typeof(Note))]
@@ -29,7 +29,7 @@ namespace PianoMasters.Notes
             NoteStats s = note.Stats;
             float dt = Time.deltaTime;
 
-            if (note.Type == NoteType.Hold)
+            if (HasDuration(note.Type))
                 StepHold(s, dt);
             else
                 StepSingle(s, dt);
@@ -37,6 +37,10 @@ namespace PianoMasters.Notes
             Vector3 p = transform.localPosition;
             transform.localPosition = new Vector3(p.x, s.height, p.z);
         }
+
+        /// <summary>Note types that stay on the line for a duration (Hold Remaining).</summary>
+        public static bool HasDuration(NoteType type) =>
+            type == NoteType.Hold || type == NoteType.Slide || type == NoteType.Trill;
 
         void StepSingle(NoteStats s, float dt)
         {

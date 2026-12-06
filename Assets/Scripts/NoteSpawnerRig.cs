@@ -28,6 +28,14 @@ namespace PianoMasters.Notes
         [Header("Prefabs")]
         [SerializeField] Note tapPrefab;
         [SerializeField] Note holdPrefab;
+        [Tooltip("Optional. Used for Chord requests; falls back to Tap.")]
+        [SerializeField] Note chordPrefab;
+        [Tooltip("Most keys in one chord (one per controller). Extra chart keys are dropped.")]
+        [SerializeField, Min(1)] int maxChordKeys = 2;
+        [Tooltip("Optional. Used for Slide (glissando) requests; falls back to Hold.")]
+        [SerializeField] Note slidePrefab;
+        [Tooltip("Optional. Used for Trill requests; falls back to Hold.")]
+        [SerializeField] Note trillPrefab;
 
         [Header("Timing")]
         [Tooltip("Metres above the hit line where notes appear.")]
@@ -224,7 +232,7 @@ namespace PianoMasters.Notes
         /// <summary>Called by a NoteSpawner when its Spawn Timer clears.</summary>
         public void Spawn(NoteSpawner spawner, SpawnRequest request, float lateBy)
         {
-            Note prefab = request.type == NoteType.Hold && holdPrefab != null ? holdPrefab : tapPrefab;
+            Note prefab = PrefabFor(request.type);
             if (prefab == null)
             {
                 Debug.LogWarning("NoteSpawnerRig: no prefab assigned for " + request.type, this);
@@ -236,7 +244,10 @@ namespace PianoMasters.Notes
             stats.height = spawnHeight - lateBy * fallSpeed;
             stats.hitWindow = hitWindow;
             stats.targetKey = request.keyIndex;
-            stats.holdRemaining = prefab.Type == NoteType.Hold ? (float)request.holdSeconds : 0f;
+            stats.holdRemaining = NoteMotion.HasDuration(prefab.Type) ? (float)request.holdSeconds : 0f;
+            if (request.otherKeys != null) stats.otherKeys = (int[])request.otherKeys.Clone();
+            if (prefab.Type == NoteType.Chord && stats.otherKeys.Length > maxChordKeys - 1)
+                Array.Resize(ref stats.otherKeys, maxChordKeys - 1); // Initialize() sets Keys Remaining from this
 
             Note note = Instantiate(prefab, spawner.transform);
             note.transform.localPosition = new Vector3(0f, stats.height, 0f);
@@ -251,6 +262,18 @@ namespace PianoMasters.Notes
             }
 
             NoteSpawned?.Invoke(note);
+        }
+
+        Note PrefabFor(NoteType type)
+        {
+            switch (type)
+            {
+                case NoteType.Hold: return holdPrefab != null ? holdPrefab : tapPrefab;
+                case NoteType.Chord: return chordPrefab != null ? chordPrefab : tapPrefab;
+                case NoteType.Slide: return slidePrefab != null ? slidePrefab : PrefabFor(NoteType.Hold);
+                case NoteType.Trill: return trillPrefab != null ? trillPrefab : PrefabFor(NoteType.Hold);
+                default: return tapPrefab;
+            }
         }
 
         void OnNoteEnded(Note note, NoteEnd reason)

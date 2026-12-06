@@ -359,6 +359,17 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!114 &640739616 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4992115637866182767, guid: e82c754f98c80a643bed1a2183288bca, type: 3}
+  m_PrefabInstance: {fileID: 1198952331}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b30bd99e73db9492fb87c2481bb1946a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Piano
 --- !u!1 &1112446823 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1164188158762265208, guid: e82c754f98c80a643bed1a2183288bca, type: 3}
@@ -549,6 +560,10 @@ PrefabInstance:
       propertyPath: level
       value: 
       objectReference: {fileID: 1112446824}
+    - target: {fileID: 3275705891217342301, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
+      propertyPath: piano
+      value: 
+      objectReference: {fileID: 640739616}
     - target: {fileID: 4774866759151874428, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
       propertyPath: m_Name
       value: Piano Assembly

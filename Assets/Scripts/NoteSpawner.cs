@@ -13,6 +13,8 @@ namespace PianoMasters.Notes
         public double holdSeconds;
         public NoteType type;
         public int keyIndex;
+        /// <summary>Chord: the other keys. Slide: the end key. Trill: the alternate key.</summary>
+        public int[] otherKeys;
         /// <summary>Whatever the chart source uses for this note (e.g. a LoadSong.Note). Optional.</summary>
         public object source;
     }
