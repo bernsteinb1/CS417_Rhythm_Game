@@ -1,0 +1,13 @@
+{
+    "title": "Tutorial - Tap",
+    "scene": "Tutorial",
+    "length": 6,
+    "offset": 0.0,
+    "filepath": "",
+    "measures": [
+        // count-in: four empty beats
+        { "meta": { "tempo": 80.0, "beats": 4, "subdivision": 1 }, "notes": [] },
+        // tap on the fifth beat
+        { "notes": [ { "pitch": "C4", "start": 0 } ] }
+    ]
+}
