@@ -42,7 +42,6 @@ public class Level : MonoBehaviour
     /// <summary>True once Start has run and SongTime is valid.</summary>
     public bool Started { get; private set; }
     public int Combo => comboLength;
-    public int MaxCombo => maxCombo;
     public double Score => score;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
