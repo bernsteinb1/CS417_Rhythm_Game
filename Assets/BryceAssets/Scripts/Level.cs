@@ -12,6 +12,7 @@ public class Level : MonoBehaviour
     double startTime;
     int comboLength;
     double score;
+    double maxScore;
     int goodHits, perfectHits, greatHits, badHits, misses;
     int goodRelease, perfectRelease, greatRelease, badRelease, missRelease;
     int maxCombo;
@@ -26,7 +27,9 @@ public class Level : MonoBehaviour
     void Start()
     {
         noteList = song.CompileToNoteList();
-        startTime = AudioSettings.dspTime + 1;
+        maxScore = ComputeMaxScore();
+        // Lead-in must exceed the latency shift, or audio gets scheduled in the past and starts immediately (desync).
+        startTime = AudioSettings.dspTime + 1 + Math.Max(0, Game.Instance.GetLatency());
         song.StartPlayback(startTime);
     }
 
@@ -120,6 +123,7 @@ public class Level : MonoBehaviour
 
     public void HitNote(LoadSong.Note n, double basePoints=1.0, double? time=null)
     {
+        if (n.hit) return;
         n.hit = true;
         JudgeSettings windows = JudgeSettings.Current;
         double hitOffset = Math.Abs((time ?? SongTime) - n.startTime);
@@ -215,57 +219,79 @@ public class Level : MonoBehaviour
         }
     }
 
+    double ComputeMaxScore()
+    {
+        var events = new List<(double time, bool isRelease)>();
+        foreach (var n in noteList)
+        {
+            events.Add((n.startTime, false));
+            if (n.holdTime >= 0.5f) events.Add((n.startTime + n.holdTime, true));
+        }
+        events.Sort((a, b) => a.time.CompareTo(b.time));
+
+        double total = 0;
+        int combo = 0;
+        foreach (var e in events)
+        {
+            double mult = combo > 16 ? 8 : combo > 8 ? 4 : combo > 4 ? 2 : 1;
+            if (e.isRelease) total += 3 * mult;
+            else { total += 5 * mult; combo++; }
+        }
+        return total;
+}
+
+
     public void FailLevel()
     {
         Game.Instance.lastLevelScene = SceneManager.GetActiveScene().name;
         double totalNotes = perfectHits + greatHits + goodHits + badHits + misses;
-        LevelResults.ShowResults(results, score, GetRank(totalNotes), false, () =>
+        LevelResults.ShowResults(results, score, GetRank(false), HitsSummary(), ReleasesSummary(), maxCombo, false, () =>
         {
             Game.Instance.SetLevel(null);
             SceneManager.LoadScene("Failed");
         });
     }
 
-    double Accuracy(double totalNotes)
+    public string GetRank(bool passed)
     {
-        double score = perfectHits * 1.0 + greatHits * 0.8 + goodHits * 0.5 + badHits * 0.2;
-        return score / totalNotes;
-    }
-
-
-    public string GetRank(double totalNotes)
-    {
-        double acc = Accuracy(totalNotes);
+        if (!passed) return "F";
+        double ratio = score / maxScore;
         
-        if (acc >= 0.98 && misses == 0) return "SSS";
-        if (acc >= 0.95) return "SS";
-        if (acc >= 0.9) return "S";
-        if (acc >= 0.8) return "A";
-        if (acc >= 0.7) return "B";
-        if (acc >= 0.6) return "C";
-        if (acc >= 0.5) return "D";
+        if (ratio >= 0.9 && misses == 0 && missRelease == 0) return "SSS";
+        if (ratio >= 0.85) return "SS";
+        if (ratio >= 0.8) return "S";
+        if (ratio >= 0.7) return "A";
+        if (ratio >= 0.6) return "B";
+        if (ratio >= 0.5) return "C";
+        if (ratio >= 0.4) return "D";
         return "F";
     }
 
-    public string EndLevel()
+    string HitsSummary() =>
+        $"Perfect Hits: {perfectHits}\nGreat Hits: {greatHits}\nOK Hits: {goodHits}\nBad Hits: {badHits}\nMisses: {misses}";
+
+    string ReleasesSummary() =>
+        $"Perfect Releases: {perfectRelease}\nGreat Releases: {greatRelease}\nOK Releases: {goodRelease}\nBad Releases: {badRelease}\nMissed Releases: {missRelease}";
+
+    public void EndLevel()
     {
         double totalNotes = perfectHits + greatHits + goodHits + badHits + misses;
-        double accuracy = Accuracy(totalNotes);
+        string hits = HitsSummary();
+        string releases = ReleasesSummary();
 
-        LevelResults.ShowResults(results, score, GetRank(totalNotes), true, () =>
+        LevelResults.ShowResults(results, score, GetRank(true), hits, releases, maxCombo, true, () =>
         {
             Game.Instance.SetLevel(null);
             SceneManager.LoadScene("MainScene");
         });
 
-        return $"Perfect: {perfectHits}\nGreat: {greatHits}\nOK: {goodHits}\nBad: {badHits}\nMisses: {misses}\nAccuracy: {accuracy}\nMax Combo: {maxCombo}\nRank: {GetRank(totalNotes)}";
     }
 
     void Update()
     {
         statsScreen.text = $"Score\n{score}\n\nCombo\n{comboLength}\n\nCombo Multiplier\n{ComboMultiplier()}x";
         // // TODO reconsider missing notes simply as not having been hit.
-        // double currentTime = AudioSettings.dspTime - startTime;
+        double currentTime = AudioSettings.dspTime - startTime;
         // (List<LoadSong.Note> before, List<LoadSong.Note> after) = GetNearbyNotes(2, 0);
         // foreach(LoadSong.Note n in before)
         // {
@@ -276,15 +302,15 @@ public class Level : MonoBehaviour
         //     }
         // }
 
-        // if (!levelEnded && noteList.Count > 0)
-        // {
-        //     LoadSong.Note lastNote = noteList[noteList.Count - 1];
-        //     double songEndTime = lastNote.startTime + lastNote.holdTime;
-        //     if (currentTime >= songEndTime)
-        //     {
-        //         levelEnded = true;
-        //         EndLevel();
-        //     }
-        // }
+        if (!levelEnded && noteList.Count > 0)
+        {
+            LoadSong.Note lastNote = noteList[noteList.Count - 1];
+            double songEndTime = lastNote.startTime + lastNote.holdTime;
+            if (currentTime >= songEndTime)
+            {
+                levelEnded = true;
+                EndLevel();
+            }
+        }
     }
 }

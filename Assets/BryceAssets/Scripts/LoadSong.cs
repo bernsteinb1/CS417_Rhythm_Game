@@ -84,6 +84,9 @@ public class LoadSong : MonoBehaviour
         if (measures.Count == 0) return;
 
         playing = true;
+        // Shift all audio earlier by the calibrated latency so it is heard at chart time.
+        // Judging/visuals keep using the uncorrected startTime held by Level.
+        startTime -= Game.Instance.GetLatency();
         AudioSource song = sounds.gameObject.transform.AddComponent<AudioSource>();
         song.volume = (float)Game.Instance.GetMusicVolume();
         song.clip = Resources.Load<AudioClip>($"Songs/{songPath}");
@@ -93,7 +96,7 @@ public class LoadSong : MonoBehaviour
         {
             // we want to start somewhere in the song file
             song.timeSamples = (int) (-offset * song.clip.frequency);
-            song.PlayScheduled(startTime + offset);
+            song.PlayScheduled(startTime);
         }
         PlayMeasure(startTime);
         currentMeasure++;
