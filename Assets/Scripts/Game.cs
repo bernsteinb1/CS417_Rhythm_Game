@@ -79,8 +79,9 @@ public class Game : MonoBehaviour
         }
 
         Instance = this;
-        keyVolume = ss.GetDouble("keyVolume");
-        musicVolume = ss.GetDouble("musicVolume");
+        ss.Load(); // SaveState.Awake may not have run yet
+        keyVolume = ss.GetDouble("keyVolume", 1.0);
+        musicVolume = ss.GetDouble("musicVolume", 1.0);
 
         DontDestroyOnLoad(gameObject);
         SceneManager.LoadScene("MainScene");

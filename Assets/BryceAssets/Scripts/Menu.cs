@@ -79,7 +79,7 @@ public class Menu : MonoBehaviour
 
         keyVolume.value = (float)Game.Instance.GetKeyVolume();
         keyVolume.onValueChanged.AddListener(SetKeyVolume);
-        musicVolume.value = (float)Game.Instance.GetKeyVolume();
+        musicVolume.value = (float)Game.Instance.GetMusicVolume();
         musicVolume.onValueChanged.AddListener(SetMusicVolume);
     }
 

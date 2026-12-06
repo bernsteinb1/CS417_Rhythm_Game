@@ -20,7 +20,7 @@ public class PianoKey : MonoBehaviour
     public void Hit()
     {
         sound.Play();
-        Game.Instance.GetLevel().inputNote(LoadSong.ParseNote(note));
+        // Game.Instance.GetLevel().inputNote(LoadSong.ParseNote(note));
     }
 
     public void Hit(KeyPress press)

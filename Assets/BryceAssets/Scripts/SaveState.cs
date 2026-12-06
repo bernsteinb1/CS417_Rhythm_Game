@@ -20,6 +20,7 @@ public class SaveState : MonoBehaviour
     }
 
     SaveData data = new();
+    bool loaded;
 
     string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
 
@@ -142,8 +143,12 @@ public class SaveState : MonoBehaviour
     }
 
 
-    void Load()
+    // Safe to call multiple times; lets other scripts read settings in their own Awake
+    // without depending on script execution order.
+    public void Load()
     {
+        if (loaded) return;
+        loaded = true;
         if (!File.Exists(SavePath)) return;
 
         string json = File.ReadAllText(SavePath);

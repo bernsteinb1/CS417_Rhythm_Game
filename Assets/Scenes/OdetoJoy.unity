@@ -254,15 +254,90 @@ PrefabInstance:
       propertyPath: m_Name
       value: Piano Assembly
       objectReference: {fileID: 0}
+    - target: {fileID: 5124394417077342336, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124394417077342336, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124394417077342336, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5124394417077342336, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5751383217060770288, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5751383217060770288, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5751383217060770288, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5751383217060770288, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8128008106748180923, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
       propertyPath: 'targets.Array.data[0]'
       value: 
       objectReference: {fileID: 749242818}
+    - target: {fileID: 8171872954155506605, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8171872954155506605, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8171872954155506605, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8171872954155506605, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8509727792437107767, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8509727792437107767, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8509727792437107767, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8509727792437107767, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
+--- !u!114 &249349963 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5299374276583203479, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
+  m_PrefabInstance: {fileID: 249349962}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1001 &749242816
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -323,6 +398,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7537696425116622839, guid: e82c754f98c80a643bed1a2183288bca, type: 3}
+      propertyPath: statsScreen
+      value: 
+      objectReference: {fileID: 249349963}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
