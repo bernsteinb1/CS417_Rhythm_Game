@@ -287,13 +287,30 @@ namespace PianoMasters.Notes
                 LoadSong.Note src = pair.Value;
                 if (src.missed)
                     toMiss.Add(pair.Key);
-                else if (pair.Key.Type != NoteType.Hold && src.hit && now <= src.startTime + src.holdTime)
-                    toEnd.Add(pair.Key);
+                else if (src.hit && now <= src.startTime + src.holdTime)
+                {
+                    // Taps end on the hit; Hold / Slide / Trill latch onto the line and drain.
+                    if (NoteMotion.HasDuration(pair.Key.Type)) pair.Key.Engage();
+                    else toEnd.Add(pair.Key);
+                }
             }
             foreach (Note n in toEnd) n.End(NoteEnd.Hit);
             foreach (Note n in toMiss) n.End(NoteEnd.Missed);
             toEnd.Clear();
             toMiss.Clear();
+        }
+
+        // Demo stand-in for a player: plays the chosen notes the moment they reach the line.
+        void ApplyDemoHits()
+        {
+            foreach (Note n in demoAutoPlay)
+            {
+                if (!n.IsAlive || n.Stats.height > 0f) continue;
+                if (NoteMotion.HasDuration(n.Type)) n.Engage();
+                else toEnd.Add(n);
+            }
+            foreach (Note n in toEnd) n.End(NoteEnd.Hit);
+            toEnd.Clear();
         }
 
         /// <summary>Called by a NoteSpawner when its Spawn Timer clears.</summary>
