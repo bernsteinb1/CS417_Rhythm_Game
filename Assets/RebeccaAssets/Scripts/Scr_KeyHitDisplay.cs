@@ -6,10 +6,13 @@ namespace BrianRhythm
 {
     public class Scr_KeyHitDisplay : MonoBehaviour
     {
-        public float pressDepth = 0.015f;
+        public float pressDepth = 0.04f;
         public float pressSpeed = 20f;
         public float holdDuration = 0.1f;
         public float returnSpeed = 12f;
+
+        public ParticleSystem keyPressParticles;
+        public Vector3 particleOffset = new Vector3(0f, 0.08f, 0f);
 
         PressDetector detector;
 
@@ -43,6 +46,20 @@ namespace BrianRhythm
                 return;
 
             Transform keyTransform = press.key.key;
+
+            // Spawn particles
+            if (keyPressParticles != null)
+            {
+                ParticleSystem particles = Instantiate(
+                    keyPressParticles,
+                    keyTransform.position + particleOffset,
+                    Quaternion.identity
+                );
+
+                particles.Play();
+
+                Destroy(particles.gameObject, 2f);
+            }
 
             // Remember og position
             if (!keys.ContainsKey(keyTransform))
