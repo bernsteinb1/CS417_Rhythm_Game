@@ -47,11 +47,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 64d03cc0c0174694a046159c8d302fcf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PianoMasters.Testing.DelayedActivate
+  findLevel: 1
   targets:
   - {fileID: 0}
   smoothFrameTime: 0.05
   settleSeconds: 0.5
   delaySeconds: 3
+  maxWaitSeconds: 8
 --- !u!1001 &955417694487305766
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -225,6 +227,26 @@ PrefabInstance:
       propertyPath: keyboard
       value: 
       objectReference: {fileID: 1682535937811359114}
+    - target: {fileID: 6079611685362549017, guid: 4c0f5fb4b32b6a2499ef2343f5fe6081, type: 3}
+      propertyPath: chordPrefab
+      value: 
+      objectReference: {fileID: 1680724206384499014, guid: 2745b96bdfde462f997896bab63bb625, type: 3}
+    - target: {fileID: 6079611685362549017, guid: 4c0f5fb4b32b6a2499ef2343f5fe6081, type: 3}
+      propertyPath: slidePrefab
+      value: 
+      objectReference: {fileID: 8684503753700729430, guid: 8dd72299aaf642739066e41fa96c9439, type: 3}
+    - target: {fileID: 6079611685362549017, guid: 4c0f5fb4b32b6a2499ef2343f5fe6081, type: 3}
+      propertyPath: trillPrefab
+      value: 
+      objectReference: {fileID: 8430197661190561289, guid: 94f58f43afa24f8e821cf45e280e98b8, type: 3}
+    - target: {fileID: 6079611685362549017, guid: 4c0f5fb4b32b6a2499ef2343f5fe6081, type: 3}
+      propertyPath: tapBlackPrefab
+      value: 
+      objectReference: {fileID: 8967087695430139553, guid: 72821fb1015048bfaa0b9c1c8ef51ee7, type: 3}
+    - target: {fileID: 6079611685362549017, guid: 4c0f5fb4b32b6a2499ef2343f5fe6081, type: 3}
+      propertyPath: holdBlackPrefab
+      value: 
+      objectReference: {fileID: 5560439152196547531, guid: 9a40ab29e1a1459fa5e7eafa74d7345c, type: 3}
     - target: {fileID: 7172016487230715944, guid: 4c0f5fb4b32b6a2499ef2343f5fe6081, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

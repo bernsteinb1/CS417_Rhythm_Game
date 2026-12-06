@@ -28,6 +28,10 @@ namespace PianoMasters.Notes
         [Header("Prefabs")]
         [SerializeField] Note tapPrefab;
         [SerializeField] Note holdPrefab;
+        [Tooltip("Optional. Tap notes on black keys (narrower, darker); falls back to the Tap prefab.")]
+        [SerializeField] Note tapBlackPrefab;
+        [Tooltip("Optional. Hold notes on black keys; falls back to the Hold prefab.")]
+        [SerializeField] Note holdBlackPrefab;
         [Tooltip("Optional. Used for Chord requests; falls back to Tap.")]
         [SerializeField] Note chordPrefab;
         [Tooltip("Most keys in one chord (one per controller). Extra chart keys are dropped.")]
@@ -233,6 +237,11 @@ namespace PianoMasters.Notes
         public void Spawn(NoteSpawner spawner, SpawnRequest request, float lateBy)
         {
             Note prefab = PrefabFor(request.type);
+            if (IsBlackKey(request.keyIndex))
+            {
+                if (prefab == tapPrefab && tapBlackPrefab != null) prefab = tapBlackPrefab;
+                else if (prefab == holdPrefab && holdBlackPrefab != null) prefab = holdBlackPrefab;
+            }
             if (prefab == null)
             {
                 Debug.LogWarning("NoteSpawnerRig: no prefab assigned for " + request.type, this);
@@ -262,6 +271,16 @@ namespace PianoMasters.Notes
             }
 
             NoteSpawned?.Invoke(note);
+        }
+
+        static readonly bool[] BlackInOctave = { false, true, false, true, false, false, true, false, true, false, true, false };
+
+        /// <summary>True if the key is a black key: from KeyboardRegions when available, else assuming key 0 is a C.</summary>
+        public bool IsBlackKey(int key)
+        {
+            KeyRegion region = keyboard != null ? keyboard.Note(key) : null;
+            if (region != null) return region.black;
+            return key >= 0 && BlackInOctave[key % 12];
         }
 
         Note PrefabFor(NoteType type)
