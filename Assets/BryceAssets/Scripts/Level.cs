@@ -20,6 +20,14 @@ public class Level : MonoBehaviour
     public TextMeshProUGUI statsScreen;
     public LevelResults results;
     bool recovered = false;
+
+    [Tooltip("Play Song File as soon as the level starts. Off for scenes that start charts themselves (the tutorial uses AppendChart).")]
+    public bool autoStart = true;
+    [Tooltip("Misses never fail the level (tutorial).")]
+    public bool noFail = false;
+    [Tooltip("Finishing this level can earn unlocks (judge presets, mods). Off for the tutorial.")]
+    public bool countsForUnlocks = true;
+
     bool levelEnded = false;
     public bool failed = false;
 
@@ -31,14 +39,62 @@ public class Level : MonoBehaviour
 
     /// <summary>Seconds since the chart started (negative during the lead-in).</summary>
     public double SongTime => AudioSettings.dspTime - startTime;
+    /// <summary>True once Start has run and SongTime is valid.</summary>
+    public bool Started { get; private set; }
+    public int Combo => comboLength;
+    public int MaxCombo => maxCombo;
+    public double Score => score;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        noteList = song.CompileToNoteList();
-        maxScore = ComputeMaxScore();
         // Lead-in must exceed the latency shift, or audio gets scheduled in the past and starts immediately (desync).
         startTime = AudioSettings.dspTime + 1 + Math.Max(0, Game.Instance.GetLatency());
-        song.StartPlayback(startTime);
+        if (autoStart && song.SongFile != null)
+        {
+            noteList = song.CompileToNoteList();
+            song.StartPlayback(startTime);
+        }
+        else noteList = new();
+        maxScore = ComputeMaxScore(noteList);
+        Started = true;
+    }
+
+    /// <summary>
+    /// Loads a chart and schedules it after everything already queued, without restarting the
+    /// song clock (so the judge and note spawner carry on unchanged).
+    /// </summary>
+    /// <param name="leadIn">Seconds from now (or from the end of the last queued note) before the chart starts.</param>
+    /// <param name="notes">The chart's notes, in song time.</param>
+    /// <returns>The song time at which the chart starts.</returns>
+    public double AppendChart(TextAsset chart, out List<LoadSong.Note> notes, double leadIn = 1.0)
+    {
+        double chartStart = SongTime;
+        if (noteList.Count > 0)
+        {
+            LoadSong.Note last = noteList[noteList.Count - 1];
+            chartStart = Math.Max(chartStart, last.startTime + last.holdTime);
+        }
+        chartStart += leadIn;
+
+        song.Load(chart);
+        notes = song.CompileToNoteList();
+        foreach (LoadSong.Note n in notes) n.startTime += chartStart;
+        noteList.AddRange(notes);
+        maxScore += ComputeMaxScore(notes);
+        song.StartPlayback(startTime + chartStart);
+        return chartStart;
+    }
+
+    /// <summary>Clears score, combo, hit counts and health (e.g. before the tutorial's final song).</summary>
+    public void ResetStats()
+    {
+        score = 0;
+        maxScore = 0;
+        comboLength = maxCombo = 0;
+        goodHits = perfectHits = greatHits = badHits = misses = 0;
+        goodRelease = perfectRelease = greatRelease = badRelease = missRelease = 0;
+        health = 5;
     }
 
     public void ResetStartTime(double pauseDuration)
@@ -221,17 +277,18 @@ public class Level : MonoBehaviour
             misses += 1;
         }
         health -= 1;
-        if (health <= 1 + 1e-6) recovered = true;
+        if (noFail) health = Math.Max(health, 1);
+        if (!noFail && health <= 1 + 1e-6) recovered = true;
         if (health <= 0)
         {
             FailLevel();
         }
     }
 
-    double ComputeMaxScore()
+    static double ComputeMaxScore(List<LoadSong.Note> notes)
     {
         var events = new List<(double time, bool isRelease)>();
-        foreach (var n in noteList)
+        foreach (var n in notes)
         {
             events.Add((n.startTime, false));
             if (n.holdTime >= 0.5f) events.Add((n.startTime + n.holdTime, true));
@@ -268,7 +325,7 @@ public class Level : MonoBehaviour
     public string GetRank(bool passed)
     {
         if (!passed) return "F";
-        double ratio = score / maxScore;
+        double ratio = maxScore > 0 ? score / maxScore : 0;
         
         if (ratio >= 0.9 && misses == 0 && missRelease == 0) return "V";
         if (ratio >= 0.85) return "SS";
@@ -306,7 +363,8 @@ public class Level : MonoBehaviour
 
     void Update()
     {
-        statsScreen.text = $"Score\n{score}\n\nCombo\n{comboLength}\n\nCombo Multiplier\n{ComboMultiplier()}x\n\nHealth\n{health:F1}";
+        if (statsScreen != null)
+            statsScreen.text = $"Score\n{score}\n\nCombo\n{comboLength}\n\nCombo Multiplier\n{ComboMultiplier()}x\n\nHealth\n{health:F1}";
         // // TODO reconsider missing notes simply as not having been hit.
         double currentTime = AudioSettings.dspTime - startTime;
         // (List<LoadSong.Note> before, List<LoadSong.Note> after) = GetNearbyNotes(2, 0);
@@ -319,7 +377,8 @@ public class Level : MonoBehaviour
         //     }
         // }
 
-        if (!levelEnded && noteList.Count > 0)
+        // Only auto-end levels that play a single chart; the tutorial appends charts and calls EndLevel itself.
+        if (autoStart && !levelEnded && noteList.Count > 0)
         {
             LoadSong.Note lastNote = noteList[noteList.Count - 1];
             double songEndTime = lastNote.startTime + lastNote.holdTime;

@@ -213,7 +213,7 @@ namespace BrianRhythm
             if (!Finished && notes.TrueForAll(n => n.judged && !n.holding) && level.GetUpcomingNotes(1e6).Count == 0)
             {
                 Finished = true;
-                Results = Unlocks.SongFinished(new SongResult
+                if (level.countsForUnlocks) Results = Unlocks.SongFinished(new SongResult
                 {
                     judge = JudgeSettings.Preset,
                     hidden = Unlocks.ModOn("Hidden"),

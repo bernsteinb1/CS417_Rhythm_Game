@@ -16,7 +16,7 @@ namespace PianoMasters.Notes
 
     /// <summary>
     /// Root component on every note prefab: holds the note's type and stats.
-    /// Falling, stat gain, death and collisions are handled by separate scripts.
+    /// Falling, stat gain and death are in NoteMotion; collisions use NoteHitbox and MissPlane.
     /// </summary>
     [DisallowMultipleComponent]
     public class Note : MonoBehaviour
@@ -25,6 +25,19 @@ namespace PianoMasters.Notes
         public event Action<Note, NoteEnd> Ended;
 
         public bool IsAlive { get; private set; } = true;
+
+        /// <summary>
+        /// Hold, Slide and Trill: true once the player has started the note (judged as hit on the line).
+        /// An engaged note stays on the line and drains; one that isn't engaged when its Hit Window runs
+        /// out drops through the line to the Miss Plane.
+        /// </summary>
+        public bool Engaged { get; private set; }
+
+        /// <summary>Marks a duration note as started. Ignored once the note has ended.</summary>
+        public void Engage()
+        {
+            if (IsAlive) Engaged = true;
+        }
 
         /// <summary>Death: removes the note from play and destroys it.</summary>
         public void End(NoteEnd reason, float destroyDelay = 0f)

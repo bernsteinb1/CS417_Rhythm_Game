@@ -14,6 +14,9 @@ namespace PianoMasters.Notes
     /// Lanes: each spawner sits on the hit line, directly above its key (the key's top centre,
     /// from KeyboardRegions, projected onto the hit line's local X axis). Notes fall along the
     /// hit line's -Y axis. Without KeyboardRegions, evenly spaced fallback lanes are used.
+    ///
+    /// Miss Plane: placed under the lanes where a falling note's Hit Window runs out
+    /// (Hit Window x Fall Speed below the line) and as wide as the lanes, so missed notes fall into it.
     /// </summary>
     public class NoteSpawnerRig : MonoBehaviour
     {
@@ -28,6 +31,28 @@ namespace PianoMasters.Notes
         [Header("Prefabs")]
         [SerializeField] Note tapPrefab;
         [SerializeField] Note holdPrefab;
+        [Tooltip("Optional. Tap notes on black keys (narrower, darker); falls back to the Tap prefab.")]
+        [SerializeField] Note tapBlackPrefab;
+        [Tooltip("Optional. Hold notes on black keys; falls back to the Hold prefab.")]
+        [SerializeField] Note holdBlackPrefab;
+        [Tooltip("Optional. Used for Chord requests; falls back to Tap.")]
+        [SerializeField] Note chordPrefab;
+        [Tooltip("Most keys in one chord (one per controller). Extra chart keys are dropped.")]
+        [SerializeField, Min(1)] int maxChordKeys = 2;
+        [Tooltip("Optional. Used for Slide (glissando) requests; falls back to Hold.")]
+        [SerializeField] Note slidePrefab;
+        [Tooltip("Optional. Used for Trill requests; falls back to Hold.")]
+        [SerializeField] Note trillPrefab;
+
+        [Header("Miss Plane")]
+        [Tooltip("Catches missed notes. Found in the scene, or created if left empty.")]
+        [SerializeField] MissPlane missPlane;
+        [Tooltip("Move and size the Miss Plane to sit under the lanes where the Hit Window runs out.")]
+        [SerializeField] bool fitMissPlane = true;
+        [Tooltip("Extra width past the outer lanes on each side, in metres.")]
+        [SerializeField, Min(0f)] float missPlaneMargin = 0.03f;
+        [Tooltip("Chart notes caught by the Miss Plane call Level.MissNote() (costs health). Leave off until hits reach Level.HitNote, or every note counts as a miss.")]
+        [SerializeField] bool missesCostHealth = false;
 
         [Header("Timing")]
         [Tooltip("Metres above the hit line where notes appear.")]
@@ -53,6 +78,8 @@ namespace PianoMasters.Notes
         [SerializeField, Min(1)] int demoHoldEvery = 4;
         [Tooltip("How many keys (from the lowest) the demo scale runs over. 0 = every key.")]
         [SerializeField, Min(0)] int demoKeys = 0;
+        [Tooltip("Share of demo notes played automatically (taps hit, holds started on the line). The rest fall into the Miss Plane.")]
+        [SerializeField, Range(0f, 1f)] float demoHitRate = 0.75f;
 
         /// <summary>Raised whenever a note is spawned.</summary>
         public event Action<Note> NoteSpawned;
@@ -60,11 +87,13 @@ namespace PianoMasters.Notes
         public float LeadTime => spawnHeight / fallSpeed;
         public double SongTime => level != null ? level.SongTime : Time.timeAsDouble - demoStart;
         public IReadOnlyList<NoteSpawner> Spawners => spawners;
+        public MissPlane MissPlane => missPlane;
 
         readonly List<NoteSpawner> spawners = new List<NoteSpawner>();
         readonly HashSet<LoadSong.Note> queued = new HashSet<LoadSong.Note>();
         readonly Dictionary<Note, LoadSong.Note> live = new Dictionary<Note, LoadSong.Note>();
         readonly List<Note> toEnd = new List<Note>();
+        readonly HashSet<Note> demoAutoPlay = new HashSet<Note>();
         readonly List<Note> toMiss = new List<Note>();
         Transform lanes;
         double demoStart;
@@ -85,6 +114,8 @@ namespace PianoMasters.Notes
             }
 
             BuildLanes();
+            SetUpMissPlane();
+            missPlane.NoteCaught += OnNoteCaught;
             demoStart = Time.timeAsDouble + 1.0; // same 1 s lead-in Level uses
         }
 
@@ -116,6 +147,46 @@ namespace PianoMasters.Notes
             }
         }
 
+        void SetUpMissPlane()
+        {
+            if (missPlane == null) missPlane = FindAnyObjectByType<MissPlane>();
+            if (missPlane == null)
+            {
+                missPlane = new GameObject("Miss Plane").AddComponent<MissPlane>();
+                fitMissPlane = true;
+            }
+            if (!fitMissPlane || spawners.Count == 0) return;
+
+            float minX = float.MaxValue, maxX = float.MinValue;
+            foreach (NoteSpawner s in spawners)
+            {
+                float x = s.transform.localPosition.x;
+                minX = Mathf.Min(minX, x);
+                maxX = Mathf.Max(maxX, x);
+            }
+
+            // In lane space: centred under the lanes, at the depth a note reaches when its Hit Window closes.
+            // With a Level, that's the judge's Bad window, so a note can't be caught while it can still be hit.
+            float window = level != null ? Mathf.Max(hitWindow, JudgeSettings.Current.badWindow) : hitWindow;
+            Transform t = missPlane.transform;
+            t.SetParent(lanes, false);
+            t.localPosition = new Vector3((minX + maxX) * 0.5f, -window * fallSpeed, 0f);
+            t.localRotation = Quaternion.identity;
+            t.localScale = Vector3.one;
+            missPlane.Fit(maxX - minX + 2f * missPlaneMargin);
+        }
+
+        void OnDestroy()
+        {
+            if (missPlane != null) missPlane.NoteCaught -= OnNoteCaught;
+        }
+
+        void OnNoteCaught(MissPlane plane, Note note)
+        {
+            if (missesCostHealth && level != null && live.ContainsKey(note))
+                level.MissNote();
+        }
+
         // Lane i = semitone i from the lowest key, the same index as Piano.keys and the chart's audioIdx.
         bool TryKeyPosition(int index, out Vector3 world)
         {
@@ -141,6 +212,7 @@ namespace PianoMasters.Notes
             else if (demoWhenNoLevel)
             {
                 FeedDemo();
+                ApplyDemoHits();
             }
         }
 
@@ -202,6 +274,7 @@ namespace PianoMasters.Notes
                     holdSeconds = hold ? demoInterval * 2 : 0,
                     type = hold ? NoteType.Hold : NoteType.Tap,
                     keyIndex = key,
+                    demoAutoPlay = UnityEngine.Random.value < demoHitRate,
                 });
                 demoCount++;
             }
@@ -215,9 +288,18 @@ namespace PianoMasters.Notes
             {
                 LoadSong.Note src = pair.Value;
                 if (src.missed)
-                    toMiss.Add(pair.Key);
-                else if (pair.Key.Type != NoteType.Hold && src.hit && now <= src.startTime + src.holdTime)
-                    toEnd.Add(pair.Key);
+                {
+                    // Let missed notes fall into the Miss Plane instead of vanishing where they are
+                    // (holds would otherwise die sitting on the hit line).
+                    if (MissPlane.AnyActive) pair.Key.GetComponent<NoteMotion>()?.Drop();
+                    else toMiss.Add(pair.Key);
+                }
+                else if (src.hit && now <= src.startTime + src.holdTime)
+                {
+                    // Taps end on the hit; Hold / Slide / Trill latch onto the line and drain.
+                    if (NoteMotion.HasDuration(pair.Key.Type)) pair.Key.Engage();
+                    else toEnd.Add(pair.Key);
+                }
             }
             foreach (Note n in toEnd) n.End(NoteEnd.Hit);
             foreach (Note n in toMiss) n.End(NoteEnd.Missed);
@@ -225,10 +307,28 @@ namespace PianoMasters.Notes
             toMiss.Clear();
         }
 
+        // Demo stand-in for a player: plays the chosen notes the moment they reach the line.
+        void ApplyDemoHits()
+        {
+            foreach (Note n in demoAutoPlay)
+            {
+                if (!n.IsAlive || n.Stats.height > 0f) continue;
+                if (NoteMotion.HasDuration(n.Type)) n.Engage();
+                else toEnd.Add(n);
+            }
+            foreach (Note n in toEnd) n.End(NoteEnd.Hit);
+            toEnd.Clear();
+        }
+
         /// <summary>Called by a NoteSpawner when its Spawn Timer clears.</summary>
         public void Spawn(NoteSpawner spawner, SpawnRequest request, float lateBy)
         {
-            Note prefab = request.type == NoteType.Hold && holdPrefab != null ? holdPrefab : tapPrefab;
+            Note prefab = PrefabFor(request.type);
+            if (IsBlackKey(request.keyIndex))
+            {
+                if (prefab == tapPrefab && tapBlackPrefab != null) prefab = tapBlackPrefab;
+                else if (prefab == holdPrefab && holdBlackPrefab != null) prefab = holdBlackPrefab;
+            }
             if (prefab == null)
             {
                 Debug.LogWarning("NoteSpawnerRig: no prefab assigned for " + request.type, this);
@@ -240,26 +340,53 @@ namespace PianoMasters.Notes
             stats.height = spawnHeight - lateBy * fallSpeed;
             stats.hitWindow = level != null ? Mathf.Max(hitWindow, JudgeSettings.Current.badWindow) : hitWindow;
             stats.targetKey = request.keyIndex;
-            stats.holdRemaining = prefab.Type == NoteType.Hold ? (float)request.holdSeconds : 0f;
+            stats.holdRemaining = NoteMotion.HasDuration(prefab.Type) ? (float)request.holdSeconds : 0f;
+            if (request.otherKeys != null) stats.otherKeys = (int[])request.otherKeys.Clone();
+            if (prefab.Type == NoteType.Chord && stats.otherKeys.Length > maxChordKeys - 1)
+                Array.Resize(ref stats.otherKeys, maxChordKeys - 1); // Initialize() sets Keys Remaining from this
 
             Note note = Instantiate(prefab, spawner.transform);
             note.transform.localPosition = new Vector3(0f, stats.height, 0f);
             note.transform.localRotation = Quaternion.identity;
             note.Initialize(stats);
             if (note.GetComponent<NoteMotion>() == null) note.gameObject.AddComponent<NoteMotion>();
+            if (note.GetComponent<NoteHitbox>() == null) note.gameObject.AddComponent<NoteHitbox>();
 
             if (request.source is LoadSong.Note src)
-            {
                 live[note] = src;
-                note.Ended += OnNoteEnded;
-            }
+            if (request.demoAutoPlay)
+                demoAutoPlay.Add(note);
+            note.Ended += OnNoteEnded;
 
             NoteSpawned?.Invoke(note);
+        }
+
+        static readonly bool[] BlackInOctave = { false, true, false, true, false, false, true, false, true, false, true, false };
+
+        /// <summary>True if the key is a black key: from KeyboardRegions when available, else assuming key 0 is a C.</summary>
+        public bool IsBlackKey(int key)
+        {
+            KeyRegion region = keyboard != null ? keyboard.Note(key) : null;
+            if (region != null) return region.black;
+            return key >= 0 && BlackInOctave[key % 12];
+        }
+
+        Note PrefabFor(NoteType type)
+        {
+            switch (type)
+            {
+                case NoteType.Hold: return holdPrefab != null ? holdPrefab : tapPrefab;
+                case NoteType.Chord: return chordPrefab != null ? chordPrefab : tapPrefab;
+                case NoteType.Slide: return slidePrefab != null ? slidePrefab : PrefabFor(NoteType.Hold);
+                case NoteType.Trill: return trillPrefab != null ? trillPrefab : PrefabFor(NoteType.Hold);
+                default: return tapPrefab;
+            }
         }
 
         void OnNoteEnded(Note note, NoteEnd reason)
         {
             live.Remove(note);
+            demoAutoPlay.Remove(note);
         }
     }
 }

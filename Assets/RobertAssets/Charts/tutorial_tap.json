@@ -1,0 +1,15 @@
+{
+    "title": "Tutorial - Tap",
+    "scene": "Tutorial",
+    "length": 6,
+    "offset": 0.0,
+    "filepath": "",
+    // Eighth-note grid (subdivision 2): a note with no "hold" lasts one step (0.375 s here),
+    // under the 0.5 s hold cut-off, so it is a tap. Quarter-note steps would make it a hold.
+    "measures": [
+        // count-in: four empty beats
+        { "meta": { "tempo": 80.0, "beats": 4, "subdivision": 2 }, "notes": [] },
+        // tap on the fifth beat
+        { "notes": [ { "pitch": "C4", "start": 0 } ] }
+    ]
+}
