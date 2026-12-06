@@ -12,6 +12,7 @@ public class PianoKey : MonoBehaviour
     void Awake()
     {
         sound = GetComponent<AudioSource>();
+        sound.volume = (float)Game.Instance.GetKeyVolume();
         piano = GetComponentInParent<Piano>();
         index = Array.IndexOf(piano.keys, this);
     }
@@ -19,7 +20,7 @@ public class PianoKey : MonoBehaviour
     public void Hit()
     {
         sound.Play();
-        Game.Instance.GetLevel().inputNote(LoadSong.ParseNote(note));
+        // Game.Instance.GetLevel().inputNote(LoadSong.ParseNote(note));
     }
 
     public void Hit(KeyPress press)

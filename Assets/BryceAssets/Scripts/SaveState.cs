@@ -1,26 +1,42 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using UnityEngine;
 
 public class SaveState : MonoBehaviour
 {
     const int MaxScores = 10;
-    Dictionary<string, int[]> scoreboards = new();
+    const int NumAchievements = 13;
+    const int NumUnlocks = 7;
 
-    string SavePath => Path.Combine(Application.persistentDataPath, "scores.json");
+    class SaveData
+    {
+        public Dictionary<string, int[]> Scoreboards { get; set; } = new();
+        public bool[] Unlocks { get; set; } = new bool[NumUnlocks];
+        public bool[] Achievements { get; set; } = new bool[NumAchievements];
+        public Dictionary<string, object> Settings { get; set; } = new();
+    }
+
+    SaveData data = new();
+    bool loaded;
+
+    string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
 
     void Awake()
     {
         Load();
     }
 
+    // ---------- Scoreboards ----------
+
     public void AddScore(string levelName, int score)
     {
-        if (!scoreboards.TryGetValue(levelName, out int[] scores))
+        if (!data.Scoreboards.TryGetValue(levelName, out int[] scores))
         {
             scores = new int[MaxScores];
-            scoreboards[levelName] = scores;
+            data.Scoreboards[levelName] = scores;
         }
 
         for (int i = 0; i < scores.Length; i++)
@@ -38,21 +54,126 @@ public class SaveState : MonoBehaviour
 
     public int[] GetScores(string levelName)
     {
-        if (scoreboards.ContainsKey(levelName)) return scoreboards[levelName];
+        if (data.Scoreboards.TryGetValue(levelName, out int[] scores)) return scores;
         return new int[MaxScores];
     }
 
+    // ---------- Unlocks ----------
+
+    public bool IsUnlocked(int index)
+    {
+        return index >= 0 && index < data.Unlocks.Length && data.Unlocks[index];
+    }
+
+    public void SetUnlocked(int index, bool unlocked = true)
+    {
+        if (index < 0 || index >= data.Unlocks.Length) return;
+        data.Unlocks[index] = unlocked;
+        Save();
+    }
+
+    // ---------- Achievements ----------
+    public void UnlockAchievement(int index)
+    {
+        if (index < 0 || index >= data.Achievements.Length) return;
+        data.Achievements[index] = true;
+        Save();
+    }
+
+    public bool HasAchievement(int index)
+    {
+        return index >= 0 && index < data.Achievements.Length && data.Achievements[index];
+    }
+
+    public IReadOnlyList<bool> GetUnlocks() => data.Unlocks;
+
+    // ---------- Settings ----------
+
+    public void SetSetting(string key, int value) => SetSettingInternal(key, value);
+    public void SetSetting(string key, double value) => SetSettingInternal(key, value);
+    public void SetSetting(string key, bool value) => SetSettingInternal(key, value);
+
+    void SetSettingInternal(string key, object value)
+    {
+        data.Settings[key] = value;
+        Save();
+    }
+
+    public bool HasSetting(string key) => data.Settings.ContainsKey(key);
+
+    public int GetInt(string key, int defaultValue = 0)
+    {
+        if (data.Settings.TryGetValue(key, out object value))
+        {
+            if (value is int i) return i;
+            if (value is double d) return (int)d;
+        }
+        return defaultValue;
+    }
+
+    public double GetDouble(string key, double defaultValue = 0)
+    {
+        if (data.Settings.TryGetValue(key, out object value))
+        {
+            if (value is double d) return d;
+            if (value is int i) return i; // whole-number doubles reload as ints
+        }
+        return defaultValue;
+    }
+
+    public bool GetBool(string key, bool defaultValue = false)
+    {
+        if (data.Settings.TryGetValue(key, out object value) && value is bool b) return b;
+        return defaultValue;
+    }
+
+    // ---------- Persistence ----------
+
     void Save()
     {
-        string json = JsonSerializer.Serialize(scoreboards);
+        string json = JsonSerializer.Serialize(data);
         File.WriteAllText(SavePath, json);
     }
 
-    void Load()
+    static bool[] Resize(bool[] arr, int size)
     {
+        var result = new bool[size];
+        if (arr != null) Array.Copy(arr, result, Math.Min(arr.Length, size));
+        return result;
+    }
+
+
+    // Safe to call multiple times; lets other scripts read settings in their own Awake
+    // without depending on script execution order.
+    public void Load()
+    {
+        if (loaded) return;
+        loaded = true;
         if (!File.Exists(SavePath)) return;
 
         string json = File.ReadAllText(SavePath);
-        scoreboards = JsonSerializer.Deserialize<Dictionary<string, int[]>>(json);
+        data = JsonSerializer.Deserialize<SaveData>(json) ?? new SaveData();
+        data.Scoreboards ??= new();
+        if (data.Unlocks?.Length != NumUnlocks) data.Unlocks = Resize(data.Unlocks, NumUnlocks);
+        data.Settings ??= new();
+        if (data.Achievements?.Length != NumAchievements) data.Achievements = Resize(data.Achievements, NumAchievements);
+
+        // System.Text.Json deserializes `object` values as JsonElement; convert them back to int/double/bool.
+        var settings = new Dictionary<string, object>();
+        foreach (var pair in data.Settings)
+        {
+            if (pair.Value is not JsonElement element) continue;
+            switch (element.ValueKind)
+            {
+                case JsonValueKind.True:
+                case JsonValueKind.False:
+                    settings[pair.Key] = element.GetBoolean();
+                    break;
+                case JsonValueKind.Number:
+                    settings[pair.Key] = element.TryGetInt32(out int i) ? i : element.GetDouble();
+                    break;
+            }
+        }
+        data.Settings = settings;
     }
 }

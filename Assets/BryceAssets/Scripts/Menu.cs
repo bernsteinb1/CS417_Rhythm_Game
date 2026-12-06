@@ -76,7 +76,10 @@ public class Menu : MonoBehaviour
         threshold = playPanel.transform.Find("Threshold").GetComponent<TextMeshProUGUI>();
         addScore.onClick.AddListener(AddScore);
         LoadLevelOptions();
+
+        keyVolume.value = (float)Game.Instance.GetKeyVolume();
         keyVolume.onValueChanged.AddListener(SetKeyVolume);
+        musicVolume.value = (float)Game.Instance.GetMusicVolume();
         musicVolume.onValueChanged.AddListener(SetMusicVolume);
     }
 
