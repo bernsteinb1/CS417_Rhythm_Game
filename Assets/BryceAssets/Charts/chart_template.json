@@ -1,19 +1,21 @@
 {
     "title": "Ode to Joy", // title of chart in game
     "scene": "OdetoJoy",
-    "length": 180, // length of song in seconds
+    "length": 38, // length of song in seconds
     "offset": 0.0, // offset of start for audio file and start of level
-    "filepath": "example.wav", // where to look for audio to play
+    "filepath": "Ode to Joy", // where to look for audio to play
     "measures": [
         // a measure block begins with optional metadata. If none specified, the same from the previous measure is applied.
         // notes is a list with all notes in the measure
         {
             // metadata
             "meta": {
-                "tempo": 120.0, // speed of song measured in beats per minute
+                "tempo": 112.0, // speed of song measured in beats per minute
                 "beats": 4, // how many beats are in a single measure
                 "subdivision": 1 // how many subbeats are present for a single beat (i.e. quarter notes would be 1, eighth notes would be 2, sixteenth notes 4)
-            },
+            }
+        },
+        {
             "notes": [
                 // note 1
                 {
