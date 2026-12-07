@@ -423,11 +423,11 @@ namespace PianoMasters.Tutorial
             switch (a.result)
             {
                 case AttemptResult.Good: return "Nice!";
-                case AttemptResult.TooEarly: return $"Too early by ({a.offset * 1000:0} ms: try to hit later!)";
-                case AttemptResult.TooLate: return $"Too late by (+{a.offset * 1000:0} ms: try to hit earlier!)";
+                case AttemptResult.TooEarly: return $"Too early by {-a.offset * 1000:0} ms: try to hit later!";
+                case AttemptResult.TooLate: return $"Too late by {a.offset * 1000:0} ms: try to hit earlier!";
                 case AttemptResult.WrongNote: return "Wrong key: watch which key the note is falling toward!";
                 case AttemptResult.ReleasedEarly: return "Released too early: hold until the note tail is through!";
-                default: return "Missed";
+                default: return "Missed: hit the key as the note reaches the line!";
             }
         }
 
