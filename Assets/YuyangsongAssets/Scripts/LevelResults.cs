@@ -12,7 +12,7 @@ public class LevelResults : MonoBehaviour
     private bool finishing;
     private IDisposable anyButtonListener;
 
-    public static void ShowResults(LevelResults results, double score, string rank, string hits, string releases, int maxCombo, bool passed, Action onComplete)
+    public static void ShowResults(LevelResults results, double score, string rank, string hits, string releases, int maxCombo, bool passed, bool highScore, Action onComplete)
     {
         if (results == null)
         {
@@ -22,16 +22,16 @@ public class LevelResults : MonoBehaviour
 
         if (results.finishing) return;
         results.finishing = true;
-        results.StartCoroutine(results.ShowResultsAndFinish(score, rank, hits, releases, maxCombo, passed, onComplete));
+        results.StartCoroutine(results.ShowResultsAndFinish(score, rank, hits, releases, maxCombo, passed, highScore, onComplete));
     }
 
-    private IEnumerator ShowResultsAndFinish(double score, string rank, string hits, string releases, int maxCombo, bool passed, Action onComplete)
+    private IEnumerator ShowResultsAndFinish(double score, string rank, string hits, string releases, int maxCombo, bool passed, bool highScore, Action onComplete)
     {
-        yield return ShowResults(score, rank, hits, releases, maxCombo, passed);
+        yield return ShowResults(score, rank, hits, releases, maxCombo, passed, highScore);
         onComplete();
     }
 
-    public IEnumerator ShowResults(double score, string rank, string hits, string releases, int maxCombo, bool passed)
+    public IEnumerator ShowResults(double score, string rank, string hits, string releases, int maxCombo, bool passed, bool highScore)
     {
         yield return new WaitForSecondsRealtime(1f);
 
@@ -41,6 +41,8 @@ public class LevelResults : MonoBehaviour
         board.Find("Hits").GetComponent<TMP_Text>().text = hits;
         board.Find("Releases").GetComponent<TMP_Text>().text = releases;
         board.Find("Combo").GetComponent<TMP_Text>().SetText("Max Combo: {0}", maxCombo);
+        if (passed) board.Find("Completed").GetComponent<AudioSource>().Play();
+        if (highScore) board.Find("High Score").GetComponent<AudioSource>().PlayScheduled(AudioSettings.dspTime + 1.0);
 
         var properties = new MaterialPropertyBlock();
         properties.SetFloat("_SpawnTime", Time.time);

@@ -2,27 +2,52 @@ using UnityEngine;
 
 public class Thresholds : MonoBehaviour
 {
-    public static bool[] unlocked = new bool[7];
+    // unlocks
+    // 0: player beats tutorial
+    // 1: player beats ode to joy
+    // 2: player beats ode to joy with 10 combo
+    // 3: player beats tetris
+    // 4: player beats tetris with at least 5 perfect hits
+    // 5: player beats jingle bells
+    // 6: player beats jingle bells without falling below 3 health
+    // 7: player beats littleroot
+    // 8: player beats littleroot with B rank or better  
+
+    public static bool IsVisible(Menu.MenuEntry e)
+    {
+        if (e.index == 1) return Game.Instance.ss.IsUnlocked(0);
+        if (e.index == 2) return Game.Instance.ss.IsUnlocked(1);
+        if (e.index == 3) return Game.Instance.ss.IsUnlocked(3);
+        if (e.index == 4) return Game.Instance.ss.IsUnlocked(5);
+        if (e.index == 5) return Game.Instance.ss.IsUnlocked(7);
+        return true;
+    }
+
     public static bool Unlocked(Menu.MenuEntry e)
     {
-        // UpdateThresholds();
-        // if (e.index == 1) return unlocked[0] && unlocked[1];
-        // if (e.index == 2) return unlocked[2] && unlocked[3];
-        // if (e.index == 3) return unlocked[4] && unlocked[5] && unlocked[6];
+        if (e.index == 2) return Game.Instance.ss.IsUnlocked(2);
+        if (e.index == 3) return Game.Instance.ss.IsUnlocked(4);
+        if (e.index == 4) return Game.Instance.ss.IsUnlocked(6);
+        if (e.index == 5) return Game.Instance.ss.IsUnlocked(8);
         return true;
     }
 
     public static string ThresholdLure(Menu.MenuEntry e)
     {
-        if (e.index == 1) return $"To unlock this level you must do the following:\nComplete Ode to Joy {(unlocked[1] ? '\u2713' : 'X')}\nGet a combo of 10 {(unlocked[0] ? '\u2713' : 'X')}";
-        if (e.index == 2) return $"To unlock this level you must do the following:\nComplete Littleroot Town with a B rank {(unlocked[2] ? '\u2713' : 'X')}\nGet 10 perfect hits {(unlocked[3] ? '\u2713' : 'X')}";
-        if (e.index == 3) return $"To unlock this level you must get A on each earlier level\nOde to Joy {(unlocked[4] ? '\u2713' : 'X')}\nLittleroot Town {(unlocked[5] ? '\u2713' : 'X')}\nTetris {(unlocked[6] ? '\u2713' : 'X')}";
-        return $"Complete level {e.index - 1} to see how to unlock this level!";
+        if (e.index == 0 && !Game.Instance.ss.IsUnlocked(0)) return "Complete the tutorial to unlock the next level.";
+        if (e.index == 1 && !Game.Instance.ss.IsUnlocked(1)) return $"Complete Ode to Joy to see the next level.";
+        if (e.index == 2 && !Game.Instance.ss.IsUnlocked(2)) return $"Complete Ode to Joy with a max combo of at least 10 to unlock this level.";
+        if (e.index == 2 && !Game.Instance.ss.IsUnlocked(3)) return $"Complete Tetris to see the next level.";
+        if (e.index == 3 && !Game.Instance.ss.IsUnlocked(4)) return $"Complete Tetris with at least 5 perfect hits to unlock this level";
+        if (e.index == 3 && !Game.Instance.ss.IsUnlocked(5)) return $"Complete Jingle Bells to see the next level.";
+        if (e.index == 4 && !Game.Instance.ss.IsUnlocked(6)) return $"Complete Jingle Bells without falling below 3 health to unlock this level.";
+        if (e.index == 4 && !Game.Instance.ss.IsUnlocked(7)) return $"Complete Littleroot to see the next level.";
+        if (e.index == 5 && !Game.Instance.ss.IsUnlocked(8)) return $"Complete Littleroot with B rank or better to unlock this level.";
+        return $"";
     }
 
-    static void UpdateThresholds()
+    public static void UnlockThreshold(int index)
     {
-        if (Game.Instance.GetMaxCombo() > 0) unlocked[0] = true;
-        if (Game.Instance.ss.GetScores("Ode to Joy")[0] != 0) unlocked[1] = true;
+        Game.Instance.ss.SetUnlocked(index);
     }
 }

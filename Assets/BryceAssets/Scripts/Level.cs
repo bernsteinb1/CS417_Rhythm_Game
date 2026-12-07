@@ -17,8 +17,10 @@ public class Level : MonoBehaviour
     int goodRelease, perfectRelease, greatRelease, badRelease, missRelease;
     int maxCombo;
     double health = 5;
+    double minHealth;
     public TextMeshProUGUI statsScreen;
     public LevelResults results;
+    bool recovered = false;
 
     [Tooltip("Play Song File as soon as the level starts. Off for scenes that start charts themselves (the tutorial uses AppendChart).")]
     public bool autoStart = true;
@@ -28,12 +30,19 @@ public class Level : MonoBehaviour
     public bool countsForUnlocks = true;
 
     bool levelEnded = false;
+    public bool failed = false;
+
+    public int MaxCombo => maxCombo;
+    public bool Recovered => recovered;
+    public bool Passed => !failed;
+    public string Rank => GetRank(true);
+    public double Accuracy => score / maxScore;
+
     /// <summary>Seconds since the chart started (negative during the lead-in).</summary>
     public double SongTime => AudioSettings.dspTime - startTime;
     /// <summary>True once Start has run and SongTime is valid.</summary>
     public bool Started { get; private set; }
     public int Combo => comboLength;
-    public int MaxCombo => maxCombo;
     public double Score => score;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -49,6 +58,7 @@ public class Level : MonoBehaviour
         else noteList = new();
         maxScore = ComputeMaxScore(noteList);
         Started = true;
+        minHealth = health;
     }
 
     /// <summary>
@@ -268,7 +278,9 @@ public class Level : MonoBehaviour
             misses += 1;
         }
         health -= 1;
+        minHealth = Math.Min(health, minHealth);
         if (noFail) health = Math.Max(health, 1);
+        if (!noFail && health <= 1 + 1e-6) recovered = true;
         if (health <= 0)
         {
             FailLevel();
@@ -299,9 +311,13 @@ public class Level : MonoBehaviour
 
     public void FailLevel()
     {
+        if (perfectHits + greatHits + goodHits + badHits == 0 && !Game.Instance.ss.HasAchievement((int)Achievement.AreYouEvenTrying))
+            Game.Instance.ss.UnlockAchievement((int)Achievement.AreYouEvenTrying);
+        levelEnded = true;
+        failed = true;
         Game.Instance.lastLevelScene = SceneManager.GetActiveScene().name;
         double totalNotes = perfectHits + greatHits + goodHits + badHits + misses;
-        LevelResults.ShowResults(results, score, GetRank(false), HitsSummary(), ReleasesSummary(), maxCombo, false, () =>
+        LevelResults.ShowResults(results, score, GetRank(false), HitsSummary(), ReleasesSummary(), maxCombo, false, false, () =>
         {
             Game.Instance.SetLevel(null);
             SceneManager.LoadScene("Failed");
@@ -313,13 +329,13 @@ public class Level : MonoBehaviour
         if (!passed) return "F";
         double ratio = maxScore > 0 ? score / maxScore : 0;
         
-        if (ratio >= 0.9 && misses == 0 && missRelease == 0) return "SSS";
-        if (ratio >= 0.85) return "SS";
-        if (ratio >= 0.8) return "S";
-        if (ratio >= 0.7) return "A";
-        if (ratio >= 0.6) return "B";
-        if (ratio >= 0.5) return "C";
-        if (ratio >= 0.4) return "D";
+        if (ratio >= 0.8 && misses == 0 && missRelease == 0) return "V";
+        if (ratio >= 0.75) return "SS";
+        if (ratio >= 0.7) return "S";
+        if (ratio >= 0.6) return "A";
+        if (ratio >= 0.5) return "B";
+        if (ratio >= 0.4) return "C";
+        if (ratio >= 0.3) return "D";
         return "F";
     }
 
@@ -334,8 +350,23 @@ public class Level : MonoBehaviour
         double totalNotes = perfectHits + greatHits + goodHits + badHits + misses;
         string hits = HitsSummary();
         string releases = ReleasesSummary();
+        string rank = GetRank(true);
 
-        LevelResults.ShowResults(results, score, GetRank(true), hits, releases, maxCombo, true, () =>
+        if (SceneManager.GetActiveScene().name == "Tutorial") Thresholds.UnlockThreshold(0);
+        if (SceneManager.GetActiveScene().name == "OdetoJoy") Thresholds.UnlockThreshold(1);
+        if (SceneManager.GetActiveScene().name == "OdetoJoy" && maxCombo >= 10) Thresholds.UnlockThreshold(2);
+        if (SceneManager.GetActiveScene().name == "Tetris") Thresholds.UnlockThreshold(3);
+        if (SceneManager.GetActiveScene().name == "Tetris" && perfectHits >= 5) Thresholds.UnlockThreshold(4);
+        if (SceneManager.GetActiveScene().name == "JingleBells") Thresholds.UnlockThreshold(5);
+        if (SceneManager.GetActiveScene().name == "JingleBells" && minHealth >= 3 - 1e-6) Thresholds.UnlockThreshold(6);
+        if (SceneManager.GetActiveScene().name == "Pokemon") Thresholds.UnlockThreshold(7);
+        if (SceneManager.GetActiveScene().name == "Pokemon" && SaveState.RankValue(rank) >= SaveState.RankValue("B")) Thresholds.UnlockThreshold(8);
+        
+
+        bool highScore = Game.Instance.ss.AddScore(SceneManager.GetActiveScene().name, (int)score);
+        Game.Instance.ss.SubmitRank(SceneManager.GetActiveScene().name, rank);
+
+        LevelResults.ShowResults(results, score, rank, hits, releases, maxCombo, true, highScore, () =>
         {
             Game.Instance.SetLevel(null);
             SceneManager.LoadScene("MainScene");
@@ -346,7 +377,7 @@ public class Level : MonoBehaviour
     void Update()
     {
         if (statsScreen != null)
-            statsScreen.text = $"Score\n{score}\n\nCombo\n{comboLength}\n\nCombo Multiplier\n{ComboMultiplier()}x";
+            statsScreen.text = $"Score\n{score}\n\nCombo\n{comboLength}\n\nCombo Multiplier\n{ComboMultiplier()}x\n\nHealth\n{health:F1}";
         // // TODO reconsider missing notes simply as not having been hit.
         double currentTime = AudioSettings.dspTime - startTime;
         // (List<LoadSong.Note> before, List<LoadSong.Note> after) = GetNearbyNotes(2, 0);

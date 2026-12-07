@@ -103,7 +103,6 @@ public class LoadSong : MonoBehaviour
 
         playing = true;
         // Shift all audio earlier by the calibrated latency so it is heard at chart time.
-        // Judging/visuals keep using the uncorrected startTime held by Level.
         startTime -= Game.Instance.GetLatency();
         // Charts without an audio file (e.g. tutorial lessons) skip the music.
         AudioClip clip = string.IsNullOrEmpty(songPath) ? null : Resources.Load<AudioClip>($"Songs/{songPath}");
