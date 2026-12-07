@@ -1,0 +1,40 @@
+{
+    "title": "Special Notes - Chord, Slide and Trill",
+    "scene": "Extended Tutorial",
+    "length": 16,
+    "offset": 0.0,
+    "filepath": "",
+    // Eighth-note grid (subdivision 2), 90 bpm: one step is 0.33 s.
+    // Plain chart notes; NoteGroups turns the patterns below into single notes on screen:
+    //   two taps at the same time         -> Chord (all-black-key chords use Note_Chord_Black)
+    //   4+ taps stepping one way, 1 step apart  -> Slide (glissando)
+    //   4+ taps alternating two keys, 1 step apart -> Trill
+    // The judge scores every chart note on its own, so each key counts toward the combo.
+    "measures": [
+        // count-in: four empty beats
+        { "meta": { "tempo": 90.0, "beats": 4, "subdivision": 2 }, "notes": [] },
+        // three chords, one per beat
+        { "notes": [
+            { "pitch": "C4", "start": 0 }, { "pitch": "E4", "start": 0 },
+            { "pitch": "D4", "start": 2 }, { "pitch": "F4", "start": 2 },
+            { "pitch": "E4", "start": 4 }, { "pitch": "G4", "start": 4 } ] },
+        // slide up C4 -> G4
+        { "notes": [
+            { "pitch": "C4", "start": 0 }, { "pitch": "D4", "start": 1 }, { "pitch": "E4", "start": 2 },
+            { "pitch": "F4", "start": 3 }, { "pitch": "G4", "start": 4 } ] },
+        // trill E4 / F4
+        { "notes": [
+            { "pitch": "E4", "start": 0 }, { "pitch": "F4", "start": 1 }, { "pitch": "E4", "start": 2 },
+            { "pitch": "F4", "start": 3 }, { "pitch": "E4", "start": 4 }, { "pitch": "F4", "start": 5 } ] },
+        // slide down G4 -> C4, then a black-key chord
+        { "notes": [
+            { "pitch": "G4", "start": 0 }, { "pitch": "F4", "start": 1 }, { "pitch": "E4", "start": 2 },
+            { "pitch": "D4", "start": 3 }, { "pitch": "C4", "start": 4 },
+            { "pitch": "C#4", "start": 6 }, { "pitch": "D#4", "start": 6 } ] },
+        // closing chords: open fifth, black-key third, octave
+        { "notes": [
+            { "pitch": "C4", "start": 0 }, { "pitch": "G4", "start": 0 },
+            { "pitch": "F#4", "start": 2 }, { "pitch": "A#4", "start": 2 },
+            { "pitch": "C4", "start": 4 }, { "pitch": "C5", "start": 4 } ] }
+    ]
+}
