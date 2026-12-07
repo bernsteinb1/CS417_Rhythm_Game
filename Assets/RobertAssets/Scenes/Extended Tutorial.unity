@@ -1284,6 +1284,7 @@ MonoBehaviour:
   judge: {fileID: 0}
   tapChart: {fileID: 4900000, guid: b03625eb13ded134f99023edae8f188d, type: 3}
   holdChart: {fileID: 4900000, guid: 056f46f15c6f932439720ee68b52b738, type: 3}
+  blackKeyChart: {fileID: 4900000, guid: 15c95d37dacd4559a41e62a5de4fb6ac, type: 3}
   comboChart: {fileID: 4900000, guid: 38dea19e4ce1d084c8f1f152d0eeae39, type: 3}
   songChart: {fileID: 4900000, guid: 623d63eee27e5b14c822a65ed968b2d5, type: 3}
   chordChart: {fileID: 4900000, guid: 34918f5f1b0b4c2c9aa5813f31c5319e, type: 3}
@@ -1297,6 +1298,7 @@ MonoBehaviour:
   freePlayPresses: 10
   tapPassesNeeded: 3
   holdPassesNeeded: 2
+  blackKeyPassesNeeded: 2
   comboNeeded: 5
   specialComboNeeded: 5
   specialMaxAttempts: 3

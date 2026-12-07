@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace PianoMasters.Tutorial
 {
-    public enum TutorialStep { Welcome, Tap, Hold, Combo, Song, Chord, Slide, Trill, Special, Done }
+    public enum TutorialStep { Welcome, Tap, Hold, BlackKeys, Combo, Song, Chord, Slide, Trill, Special, Done }
 
     public enum AttemptResult
     {
@@ -42,7 +42,7 @@ namespace PianoMasters.Tutorial
     }
 
     /// <summary>
-    /// Runs the tutorial level: free play, then tap / hold / combo lessons that repeat until passed,
+    /// Runs the tutorial level: free play, then tap / hold / black-key / combo lessons that repeat until passed,
     /// then Hot Cross Buns and the results screen. With a Special Chart assigned (the Extended
     /// Tutorial scene), Chord, Slide and Trill lessons and a mixed combo lesson follow Hot Cross Buns; the
     /// shipping Tutorial scene leaves it empty and runs exactly as before. Each lesson chart is appended to the Level's
@@ -63,6 +63,8 @@ namespace PianoMasters.Tutorial
             [TutorialStep.Tap] = "Great! Now let's try playing in tempo. You will hear four clicks, then play the key indicated by the falling note as it hits the white line in front of you.",
             [TutorialStep.Hold] = "There are also different types of notes. You have just seen tap notes, but there are also hold notes, indicated by a different color and a long tail." +
                                   "This time, press down as the head of the note hits the white line and HOLD at the key until the tail of the note has passed through the white line as well. ",
+            [TutorialStep.BlackKeys] = "Notes over the black keys look a little different: they are narrower and slightly darker in color. " +
+                                       "You play them the same way. Tap the indicated black key for the short note, and hold the black key for the one with a tail.",
             [TutorialStep.Combo] = "When you get more keys right in a row, you build a combo, which gives you more points for each note you hit. " +
                                    "Your combo breaks if you miss a note.",
             [TutorialStep.Chord] = "Some notes use more than one key. A CHORD has two heads joined by a bar: " +
@@ -83,6 +85,8 @@ namespace PianoMasters.Tutorial
         [Header("Charts")]
         [SerializeField] TextAsset tapChart;
         [SerializeField] TextAsset holdChart;
+        [Tooltip("Black-key notes lesson (tutorial_black.json). Left empty, the lesson is skipped.")]
+        [SerializeField] TextAsset blackKeyChart;
         [SerializeField] TextAsset comboChart;
         [SerializeField] TextAsset songChart;
         [Header("Extended Tutorial (leave empty in the shipping Tutorial)")]
@@ -110,6 +114,8 @@ namespace PianoMasters.Tutorial
         [SerializeField, Min(1)] int tapPassesNeeded = 3;
         [Tooltip("Good-or-better holds needed to pass the hold lesson.")]
         [SerializeField, Min(1)] int holdPassesNeeded = 2;
+        [Tooltip("Good black-key notes needed to pass the black-key lesson.")]
+        [SerializeField, Min(1)] int blackKeyPassesNeeded = 2;
         [Tooltip("Good-or-better notes in a row needed to pass the combo lesson.")]
         [SerializeField, Min(1)] int comboNeeded = 6;
         [Tooltip("Good-or-better notes in a row needed to pass the special notes lesson (each key of a chord, slide or trill counts).")]
@@ -249,6 +255,8 @@ namespace PianoMasters.Tutorial
             // 2-4. Lessons, each repeated until passed
             yield return Lesson(TutorialStep.Tap, tapChart, tapPassesNeeded, streak: false);
             yield return Lesson(TutorialStep.Hold, holdChart, holdPassesNeeded, streak: false);
+            if (blackKeyChart != null)
+                yield return Lesson(TutorialStep.BlackKeys, blackKeyChart, blackKeyPassesNeeded, streak: false);
             yield return Lesson(TutorialStep.Combo, comboChart, comboNeeded, streak: true);
 
             // 5. Hot Cross Buns, scored from zero

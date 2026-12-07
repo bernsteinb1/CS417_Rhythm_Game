@@ -1,0 +1,15 @@
+{
+    "title": "Tutorial - Black Keys",
+    "scene": "Tutorial",
+    "length": 8,
+    "offset": 0.0,
+    "filepath": "",
+    // Eighth-note grid (subdivision 2), same tempo as the tap and hold lessons.
+    // Notes over black keys use the black-key prefabs (narrower, darker).
+    "measures": [
+        // count-in: four empty beats
+        { "meta": { "tempo": 80.0, "beats": 4, "subdivision": 2 }, "notes": [] },
+        // black-key tap on the fifth beat, black-key hold from the seventh to the eighth
+        { "notes": [ { "pitch": "C#4", "start": 0 }, { "pitch": "F#4", "start": 4, "hold": 2 } ] }
+    ]
+}
