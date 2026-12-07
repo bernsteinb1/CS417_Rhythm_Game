@@ -5,8 +5,8 @@ namespace PianoMasters.Notes
     /// <summary>
     /// Slide (glissando) note: a slanted ribbon from the note's own key up to an end head over
     /// Stats.otherKeys[0], as tall as the slide lasts (Hold Remaining x Fall Speed).
-    /// Once the start head reaches the line it travels along the line toward the end key as
-    /// Hold Remaining drains, so the player can follow it across the keys.
+    /// Once the start head reaches the line it travels along the line toward the end key, following
+    /// the Slide Position stat (integrated by NoteMotion), so the player can follow it across the keys.
     /// </summary>
     [ExecuteAlways]
     [RequireComponent(typeof(Note))]
@@ -32,12 +32,12 @@ namespace PianoMasters.Notes
 
         Note note;
         MaterialPropertyBlock block;
-        float totalDuration = -1f;
+        bool laidOut;
 
         void OnEnable()
         {
             note = GetComponent<Note>();
-            totalDuration = -1f;
+            laidOut = false;
             ApplyColor();
         }
 
@@ -53,10 +53,10 @@ namespace PianoMasters.Notes
                 ? NoteLanes.OffsetX(note, others[0], fallbackLaneSpacing)
                 : 4f * fallbackLaneSpacing;
 
-            // Remember the full length on the first frame so progress can be measured as it drains.
-            bool firstFrame = totalDuration < 0f;
-            if (firstFrame || !Application.isPlaying) totalDuration = Mathf.Max(s.holdRemaining, 0.0001f);
-            float progress = Application.isPlaying ? 1f - Mathf.Clamp01(s.holdRemaining / totalDuration) : 0f;
+            bool firstFrame = !laidOut;
+            laidOut = true;
+            float span = NoteMotion.SlideSpan(s);
+            float progress = Application.isPlaying && span > 0f ? Mathf.Clamp01(s.slidePosition / span) : 0f;
 
             float startX = endX * progress;
             float remainingHeight = Mathf.Max(s.holdRemaining * s.fallSpeed, 0f);

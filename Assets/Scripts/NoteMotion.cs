@@ -13,6 +13,9 @@ namespace PianoMasters.Notes
     ///   drains, so the body shrinks into the line. If the note isn't engaged (started) before its
     ///   Hit Window runs out, it drops through the line, body and all, into the Miss Plane.
     ///   An engaged note is complete and destroyed when Hold Remaining reaches 0.
+    /// - Slide: while its head is on the line, Slide Position (lanes travelled toward the end key)
+    ///   rises at a constant rate, so the head reaches the end key just as Hold Remaining runs out.
+    ///   SlideNoteLayout moves the head to match.
     /// Without an active Miss Plane, missed notes are destroyed when their Hit Window runs out.
     /// Hits are applied from outside with Note.End(NoteEnd.Hit) or Note.Engage().
     /// </summary>
@@ -23,6 +26,7 @@ namespace PianoMasters.Notes
         [SerializeField, Min(0.05f)] float maxFallBelowLine = 1f;
 
         Note note;
+        float slideRate = -1f; // lanes per second; set when a Slide's head reaches the line
 
         /// <summary>A duration note that wasn't started in time and is falling through the line.</summary>
         public bool Dropped { get; private set; }
@@ -63,6 +67,10 @@ namespace PianoMasters.Notes
         public static bool HasDuration(NoteType type) =>
             type == NoteType.Hold || type == NoteType.Slide || type == NoteType.Trill;
 
+        /// <summary>Slide: lanes from the start key to the end key (4 if the note has no end key).</summary>
+        public static float SlideSpan(NoteStats s) =>
+            s.otherKeys != null && s.otherKeys.Length > 0 ? Mathf.Abs(s.otherKeys[0] - s.targetKey) : 4f;
+
         // Single-press notes, and dropped duration notes.
         void StepFalling(NoteStats s, float dt)
         {
@@ -92,6 +100,8 @@ namespace PianoMasters.Notes
                 s.height = 0f;
             }
 
+            if (note.Type == NoteType.Slide) StepSlide(s, dt);
+
             s.holdRemaining -= dt;
             if (s.holdRemaining <= 0f)
             {
@@ -109,6 +119,15 @@ namespace PianoMasters.Notes
             s.hitWindow = 0f;
             Dropped = true;
             if (!MissPlane.AnyActive) note.End(NoteEnd.Missed);
+        }
+
+        // Slide Position: Euler step at a rate fixed when the head lands, so it covers the span in the slide's duration.
+        void StepSlide(NoteStats s, float dt)
+        {
+            float span = SlideSpan(s);
+            if (slideRate < 0f)
+                slideRate = Mathf.Max(span - s.slidePosition, 0f) / Mathf.Max(s.holdRemaining, 0.0001f);
+            s.slidePosition = Mathf.Min(span, s.slidePosition + slideRate * dt);
         }
     }
 }

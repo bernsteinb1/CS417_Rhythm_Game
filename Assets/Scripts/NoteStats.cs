@@ -5,7 +5,8 @@ namespace PianoMasters.Notes
 {
     /// <summary>
     /// Per-note stats. Values on the prefab are defaults; the spawner overwrites them
-    /// from the chart when it creates a note. (Spawn Timer, the 8th stat, lives on the spawner.)
+    /// from the chart when it creates a note. (Spawn Timer lives on the spawner, and
+    /// Miss Count / Points Lost / Hold Time Lost / Slide Lanes Lost / Trill Notes Lost on the Miss Plane.)
     /// </summary>
     [Serializable]
     public class NoteStats
@@ -33,6 +34,12 @@ namespace PianoMasters.Notes
 
         [Tooltip("Chord notes only: keys still to be struck.")]
         [Min(0)] public int keysRemaining = 1;
+
+        [Tooltip("Slide notes only: lanes the start head has travelled toward the end key. Rises on its own while the head is on the line.")]
+        [Min(0f)] public float slidePosition;
+
+        [Tooltip("Trill notes only: notes of the trill still to be played.")]
+        [Min(0)] public int trillNotes;
 
         public NoteStats Clone()
         {

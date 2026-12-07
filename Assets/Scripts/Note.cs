@@ -62,12 +62,19 @@ namespace PianoMasters.Notes
         public NoteType Type => type;
         public NoteStats Stats => stats;
 
+        /// <summary>Trill notes per second assumed when the chart doesn't say how many notes a trill has.</summary>
+        public const float DefaultTrillRate = 8f;
+
         /// <summary>Called by the spawner with the stats for this chart entry.</summary>
         public void Initialize(NoteStats chartStats)
         {
             stats = chartStats.Clone();
             if (type == NoteType.Chord)
                 stats.keysRemaining = 1 + stats.otherKeys.Length;
+            if (type == NoteType.Slide)
+                stats.slidePosition = 0f;
+            if (type == NoteType.Trill && stats.trillNotes <= 0)
+                stats.trillNotes = Mathf.Max(2, Mathf.RoundToInt(stats.holdRemaining * DefaultTrillRate));
         }
 
         /// <summary>Tints this note without creating new materials.</summary>

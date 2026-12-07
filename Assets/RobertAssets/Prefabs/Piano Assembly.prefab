@@ -1926,6 +1926,10 @@ PrefabInstance:
       propertyPath: holdBlackPrefab
       value: 
       objectReference: {fileID: 5560439152196547531, guid: 9a40ab29e1a1459fa5e7eafa74d7345c, type: 3}
+    - target: {fileID: 6079611685362549017, guid: 4c0f5fb4b32b6a2499ef2343f5fe6081, type: 3}
+      propertyPath: chordBlackPrefab
+      value: 
+      objectReference: {fileID: 5130802316138413105, guid: a08f206f50e246c2816f669721d3ecb2, type: 3}
     - target: {fileID: 7172016487230715944, guid: 4c0f5fb4b32b6a2499ef2343f5fe6081, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
