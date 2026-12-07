@@ -134,6 +134,7 @@ namespace PianoMasters.Tutorial
         readonly List<Piano> pianos = new List<Piano>();
         int freePlayCount;
         bool continued;
+        bool perfect = true; 
         string stepMessage = "", progressLine = "", feedbackLine = "";
         float feedbackUntil;
         bool ownText;
@@ -180,6 +181,7 @@ namespace PianoMasters.Tutorial
             };
             AttemptJudged += a =>
             {
+                if (!a.Success) perfect = false;
                 feedbackLine = Describe(a);
                 feedbackUntil = Time.time + 2f;
                 RefreshText();
@@ -223,6 +225,7 @@ namespace PianoMasters.Tutorial
 
             // 6. Rank and back to the menu (Level.EndLevel shows the results screen first)
             ShowStep(TutorialStep.Done);
+            if (perfect && !Game.Instance.ss.HasAchievement((int)Achievement.TutorialMaster)) Game.Instance.ss.UnlockAchievement((int)Achievement.TutorialMaster);
             level.EndLevel();
         }
 

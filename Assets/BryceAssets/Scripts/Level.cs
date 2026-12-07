@@ -17,6 +17,7 @@ public class Level : MonoBehaviour
     int goodRelease, perfectRelease, greatRelease, badRelease, missRelease;
     int maxCombo;
     double health = 5;
+    double minHealth;
     public TextMeshProUGUI statsScreen;
     public LevelResults results;
     bool recovered = false;
@@ -57,6 +58,7 @@ public class Level : MonoBehaviour
         else noteList = new();
         maxScore = ComputeMaxScore(noteList);
         Started = true;
+        minHealth = health;
     }
 
     /// <summary>
@@ -276,6 +278,7 @@ public class Level : MonoBehaviour
             misses += 1;
         }
         health -= 1;
+        minHealth = Math.Min(health, minHealth);
         if (noFail) health = Math.Max(health, 1);
         if (!noFail && health <= 1 + 1e-6) recovered = true;
         if (health <= 0)
@@ -348,6 +351,17 @@ public class Level : MonoBehaviour
         string hits = HitsSummary();
         string releases = ReleasesSummary();
         string rank = GetRank(true);
+
+        if (SceneManager.GetActiveScene().name == "Tutorial") Thresholds.UnlockThreshold(0);
+        if (SceneManager.GetActiveScene().name == "OdetoJoy") Thresholds.UnlockThreshold(1);
+        if (SceneManager.GetActiveScene().name == "OdetoJoy" && maxCombo >= 10) Thresholds.UnlockThreshold(2);
+        if (SceneManager.GetActiveScene().name == "Tetris") Thresholds.UnlockThreshold(3);
+        if (SceneManager.GetActiveScene().name == "Tetris" && perfectHits >= 5) Thresholds.UnlockThreshold(4);
+        if (SceneManager.GetActiveScene().name == "JingleBells") Thresholds.UnlockThreshold(5);
+        if (SceneManager.GetActiveScene().name == "JingleBells" && minHealth >= 3 - 1e-6) Thresholds.UnlockThreshold(6);
+        if (SceneManager.GetActiveScene().name == "Pokemon") Thresholds.UnlockThreshold(7);
+        if (SceneManager.GetActiveScene().name == "Pokemon" && SaveState.RankValue(rank) >= SaveState.RankValue("B")) Thresholds.UnlockThreshold(8);
+        
 
         bool highScore = Game.Instance.ss.AddScore(SceneManager.GetActiveScene().name, (int)score);
         Game.Instance.ss.SubmitRank(SceneManager.GetActiveScene().name, rank);

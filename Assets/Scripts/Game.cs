@@ -16,16 +16,6 @@ public class Game : MonoBehaviour
     public SaveState ss;
     [HideInInspector] public string lastLevelScene;
 
-    public int GetMaxCombo()
-    {
-        return maxCombo;
-    }
-
-    public void SetMaxCombo(int maxCombo)
-    {
-        this.maxCombo = Math.Max(maxCombo, this.maxCombo);
-    }
-
     public double GetLatency()
     {
         return latency;

@@ -101,6 +101,7 @@ namespace BrianRhythm
             foreach (string mod in Mods) store.SetSetting("mod." + mod, false);
             store.ResetAllAchievements();
             store.ResetBestRanks();
+            store.ResetUnlocks();
             if (!JudgeSettings.Unlocked(JudgeSettings.Preset)) JudgeSettings.Preset = JudgeSettings.Easy;
         }
 

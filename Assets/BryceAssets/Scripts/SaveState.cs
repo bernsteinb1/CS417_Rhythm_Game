@@ -9,7 +9,7 @@ public class SaveState : MonoBehaviour
 {
     const int MaxScores = 10;
     const int NumAchievements = 22;
-    const int NumUnlocks = 7;
+    const int NumUnlocks = 9;
 
     class SaveData
     {
@@ -34,6 +34,7 @@ public class SaveState : MonoBehaviour
 
     public bool AddScore(string levelName, int score)
     {
+        if (levelName == "Tutorial") return false;
         bool highScore = false;
         if (!data.Scoreboards.TryGetValue(levelName, out int[] scores))
         {
@@ -58,6 +59,7 @@ public class SaveState : MonoBehaviour
 
     public int[] GetScores(string levelName)
     {
+        if (levelName == "Tutorial") return null;
         if (data.Scoreboards.TryGetValue(levelName, out int[] scores)) return scores;
         return new int[MaxScores];
     }
@@ -98,6 +100,13 @@ public class SaveState : MonoBehaviour
     {
         if (index < 0 || index >= data.Unlocks.Length) return;
         data.Unlocks[index] = unlocked;
+        Save();
+    }
+
+    public void ResetUnlocks()
+    {
+        for (int index = 0; index < NumUnlocks; index++)
+        data.Unlocks[index] = false;
         Save();
     }
 

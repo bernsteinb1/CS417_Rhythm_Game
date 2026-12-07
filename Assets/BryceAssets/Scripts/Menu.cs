@@ -42,15 +42,14 @@ public class Menu : MonoBehaviour
         if (selected != null) Deselect();
         selected = m;
         m.b.image.color = new(.75f, .75f, .75f);
+        threshold.text = Thresholds.ThresholdLure(m);
         if (Thresholds.Unlocked(m)) {
             playButton.interactable = true;
-            threshold.text = "";
-            scoreboard.text = string.Join("\n", Game.Instance.ss.GetScores(m.scene)); 
+            scoreboard.text = m.scene == "Tutorial" ? "" : string.Join("\n", Game.Instance.ss.GetScores(m.scene)); 
         }
         else
         {
-            threshold.text = Thresholds.ThresholdLure(m);
-            scoreboard.text = "0\n0\n0\n0\n0\n0\n0\n0\n0\n0";
+            scoreboard.text = m.scene == "Tutorial" ? "" : "0\n0\n0\n0\n0\n0\n0\n0\n0\n0";
         }
     }
 
@@ -86,6 +85,7 @@ public class Menu : MonoBehaviour
         int r = 10;
         foreach (MenuEntry e in entries)
         {
+            if (e.scene == "Tutorial") continue;
             string bestRank = Game.Instance.ss.GetBestRank(e.scene);
             if (bestRank != null)
                 r = Math.Min(r, SaveState.RankValue(bestRank));
@@ -123,6 +123,9 @@ public class Menu : MonoBehaviour
         {
             Game.Instance.ss.UnlockAchievement((int)Achievement.Virtuoso);
         }
+
+        if (entries[1].b.gameObject.activeInHierarchy && Game.Instance.ss.GetScores(entries[1].scene)[0] == 0) threshold.text = "You completed the tutorial and unlocked Ode to Joy. Select it in the menu to play it!";
+        if (entries[2].b.gameObject.activeInHierarchy && Game.Instance.ss.GetScores(entries[1].scene)[0] != 0 && Game.Instance.ss.GetScores(entries[1].scene)[1] == 0 && Game.Instance.ss.GetScores(entries[2].scene)[0] == 0) threshold.text = "Completing a level will reveal the next one, but it may or may not unlock it. Select the level to see if it's unlocked.";
     }
 
     private void SetKeyVolume(float arg0)
@@ -151,6 +154,7 @@ public class Menu : MonoBehaviour
             e.b = button.GetComponent<Button>();
             e.b.onClick.AddListener(() => Select(e));
             e.index = i;
+            if (!Thresholds.IsVisible(e)) e.b.gameObject.SetActive(false);
             entries.Add(e);
         }
     }
