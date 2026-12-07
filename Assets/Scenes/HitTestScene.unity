@@ -1161,6 +1161,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa8423413fa248e6a64814bacadddaef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BrianRhythm.KeyHitDisplay
+  pressDepth: 0.015
+  returnSpeed: 8
 --- !u!114 &2081400010
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1194,6 +1196,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1049571527817366665, guid: 87291514f1bd0ba41a22a41938e36b12, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3651638967780585322, guid: 87291514f1bd0ba41a22a41938e36b12, type: 3}
       propertyPath: m_Name
       value: PianoBase
@@ -1236,10 +1242,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6110567307135304015, guid: 87291514f1bd0ba41a22a41938e36b12, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1049571527817366665, guid: 87291514f1bd0ba41a22a41938e36b12, type: 3}
-      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
