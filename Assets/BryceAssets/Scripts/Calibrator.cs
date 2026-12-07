@@ -31,6 +31,7 @@ public class Calibrator : MonoBehaviour
     {
         calibrateButton.action.performed += Calibrate;
         PopUp.LoadMenu("This will allow you to calibrate the delay so songs sound in sync on wireless headsets. You will hear 4 beats. After that, press A on each subsequent beat.\n\nPress A to begin.");
+        GameObject copy = Instantiate(gameObject);
     }
 
     public void Calibrate(InputAction.CallbackContext context)
@@ -39,6 +40,7 @@ public class Calibrator : MonoBehaviour
         beats = leadIn + calibrationBeats;        
         calibrateButton.action.Enable();
         calibrateButton.action.performed += UserInput;
+        offsetSum = 0.0;
         currentTime = AudioSettings.dspTime + 0.1;
         nextTime = currentTime + 60.0 / tempo;
         expectedTime = nextTime + 60.0 / tempo * leadIn; // 4 beats before calibration starts
@@ -48,7 +50,7 @@ public class Calibrator : MonoBehaviour
     void EndCalibrate()
     {
         calibrating = false;
-        double latency = offsetSum / calibrationBeats;
+        double latency = offsetSum / calibrationBeats - 0.1; //not necessarily the most precise, but controller adds consistently about 0.1 seconds of latency that should not be there. It is what it is.
         Game.Instance.SetLatency(latency);
         PopUp.LoadMenu($"Calibration complete. Latency set to {latency}.\n\nPress A to close.");
         calibrateButton.action.performed -= UserInput;

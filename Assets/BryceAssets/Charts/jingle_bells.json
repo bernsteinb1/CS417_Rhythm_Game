@@ -1,6 +1,6 @@
 {
     "title": "Jingle Bells", 
-    "scene": "Zelda",
+    "scene": "JingleBells",
     "length": 46, 
     "offset": 0,
     "filepath": "Jingle Bells", 
@@ -298,7 +298,7 @@
                     "hold": 2
                 },
                 {
-                    "pitch": "D3",
+                    "pitch": "D4",
                     "start": 2,
                     "hold": 2
                 },
@@ -413,7 +413,7 @@
         {
             "repeat": {
                 "start": 15,
-                "end": 22
+                "end": 21
             }
         },
         {

@@ -314,7 +314,7 @@ public class Level : MonoBehaviour
         failed = true;
         Game.Instance.lastLevelScene = SceneManager.GetActiveScene().name;
         double totalNotes = perfectHits + greatHits + goodHits + badHits + misses;
-        LevelResults.ShowResults(results, score, GetRank(false), HitsSummary(), ReleasesSummary(), maxCombo, false, () =>
+        LevelResults.ShowResults(results, score, GetRank(false), HitsSummary(), ReleasesSummary(), maxCombo, false, false, () =>
         {
             Game.Instance.SetLevel(null);
             SceneManager.LoadScene("Failed");
@@ -326,13 +326,13 @@ public class Level : MonoBehaviour
         if (!passed) return "F";
         double ratio = maxScore > 0 ? score / maxScore : 0;
         
-        if (ratio >= 0.9 && misses == 0 && missRelease == 0) return "V";
-        if (ratio >= 0.85) return "SS";
-        if (ratio >= 0.8) return "S";
-        if (ratio >= 0.7) return "A";
-        if (ratio >= 0.6) return "B";
-        if (ratio >= 0.5) return "C";
-        if (ratio >= 0.4) return "D";
+        if (ratio >= 0.8 && misses == 0 && missRelease == 0) return "V";
+        if (ratio >= 0.75) return "SS";
+        if (ratio >= 0.7) return "S";
+        if (ratio >= 0.6) return "A";
+        if (ratio >= 0.5) return "B";
+        if (ratio >= 0.4) return "C";
+        if (ratio >= 0.3) return "D";
         return "F";
     }
 
@@ -349,10 +349,10 @@ public class Level : MonoBehaviour
         string releases = ReleasesSummary();
         string rank = GetRank(true);
 
-        Game.Instance.ss.AddScore(SceneManager.GetActiveScene().name, (int)score);
+        bool highScore = Game.Instance.ss.AddScore(SceneManager.GetActiveScene().name, (int)score);
         Game.Instance.ss.SubmitRank(SceneManager.GetActiveScene().name, rank);
 
-        LevelResults.ShowResults(results, score, rank, hits, releases, maxCombo, true, () =>
+        LevelResults.ShowResults(results, score, rank, hits, releases, maxCombo, true, highScore, () =>
         {
             Game.Instance.SetLevel(null);
             SceneManager.LoadScene("MainScene");

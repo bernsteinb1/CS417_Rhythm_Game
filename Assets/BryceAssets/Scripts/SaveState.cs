@@ -32,8 +32,9 @@ public class SaveState : MonoBehaviour
 
     // ---------- Scoreboards ----------
 
-    public void AddScore(string levelName, int score)
+    public bool AddScore(string levelName, int score)
     {
+        bool highScore = false;
         if (!data.Scoreboards.TryGetValue(levelName, out int[] scores))
         {
             scores = new int[MaxScores];
@@ -47,10 +48,12 @@ public class SaveState : MonoBehaviour
                 for (int j = scores.Length - 1; j > i; j--)
                     scores[j] = scores[j - 1];
                 scores[i] = score;
+                if (i == 0) highScore = true;
                 break;
             }
         }
         Save();
+        return highScore;
     }
 
     public int[] GetScores(string levelName)
