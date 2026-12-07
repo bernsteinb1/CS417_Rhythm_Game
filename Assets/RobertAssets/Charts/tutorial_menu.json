@@ -1,6 +1,4 @@
 {
-    // Menu entry only: Menu reads title / length / scene. The tutorial's real charts are
-    // set on the TutorialController in the Tutorial scene.
     "title": "Tutorial",
     "scene": "Tutorial",
     "length": 120,

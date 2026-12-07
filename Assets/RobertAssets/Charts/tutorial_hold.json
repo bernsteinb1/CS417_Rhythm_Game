@@ -4,11 +4,8 @@
     "length": 6,
     "offset": 0.0,
     "filepath": "",
-    // Eighth-note grid (subdivision 2): positions and lengths count eighth notes.
     "measures": [
-        // count-in: four empty beats
         { "meta": { "tempo": 80.0, "beats": 4, "subdivision": 2 }, "notes": [] },
-        // press on the fifth beat, release on the sixth: one beat = 2 eighths (0.75 s)
         { "notes": [ { "pitch": "C4", "start": 0, "hold": 2 } ] }
     ]
 }

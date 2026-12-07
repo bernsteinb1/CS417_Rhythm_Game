@@ -4,11 +4,8 @@
     "length": 12,
     "offset": 0.0,
     "filepath": "",
-    // Eighth-note grid (subdivision 2): taps one beat apart sit on even steps.
     "measures": [
-        // count-in: four empty beats
         { "meta": { "tempo": 80.0, "beats": 4, "subdivision": 2 }, "notes": [] },
-        // eight taps in a row: up and back down the C major scale
         { "notes": [
             { "pitch": "C4", "start": 0 }, { "pitch": "D4", "start": 2 },
             { "pitch": "E4", "start": 4 }, { "pitch": "F4", "start": 6 } ] },

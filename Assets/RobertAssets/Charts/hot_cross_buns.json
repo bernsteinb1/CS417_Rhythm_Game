@@ -4,26 +4,19 @@
     "length": 14,
     "offset": 0.0,
     "filepath": "",
-    // Eighth-note grid (subdivision 2): a note with no "hold" is one eighth (a tap);
-    // the half notes are "hold": 4 (1.33 s holds).
     "measures": [
-        // count-in: four empty beats
         { "meta": { "tempo": 90.0, "beats": 4, "subdivision": 2 }, "notes": [] },
-        // Hot cross buns (E D C-)
         { "notes": [
             { "pitch": "E4", "start": 0 }, { "pitch": "D4", "start": 2 },
             { "pitch": "C4", "start": 4, "hold": 4 } ] },
-        // Hot cross buns
         { "notes": [
             { "pitch": "E4", "start": 0 }, { "pitch": "D4", "start": 2 },
             { "pitch": "C4", "start": 4, "hold": 4 } ] },
-        // One a penny, two a penny (eighth notes)
         { "notes": [
             { "pitch": "C4", "start": 0 }, { "pitch": "C4", "start": 1 },
             { "pitch": "C4", "start": 2 }, { "pitch": "C4", "start": 3 },
             { "pitch": "D4", "start": 4 }, { "pitch": "D4", "start": 5 },
             { "pitch": "D4", "start": 6 }, { "pitch": "D4", "start": 7 } ] },
-        // Hot cross buns
         { "notes": [
             { "pitch": "E4", "start": 0 }, { "pitch": "D4", "start": 2 },
             { "pitch": "C4", "start": 4, "hold": 4 } ] }
