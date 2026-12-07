@@ -212,7 +212,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1767028739128972833, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.205
+      value: 0.15
       objectReference: {fileID: 0}
     - target: {fileID: 1767028739128972833, guid: 239ad0b34fe43ca48a9ab4e3b06716de, type: 3}
       propertyPath: m_LocalPosition.z
@@ -434,10 +434,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 7537696425116622839, guid: e82c754f98c80a643bed1a2183288bca, type: 3}
-      propertyPath: results
-      value:
-      objectReference: {fileID: 775500000021}
     - target: {fileID: 1164188158762265208, guid: e82c754f98c80a643bed1a2183288bca, type: 3}
       propertyPath: m_Name
       value: Level
@@ -490,6 +486,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7537696425116622839, guid: e82c754f98c80a643bed1a2183288bca, type: 3}
+      propertyPath: results
+      value: 
+      objectReference: {fileID: 775500000021}
     - target: {fileID: 7537696425116622839, guid: e82c754f98c80a643bed1a2183288bca, type: 3}
       propertyPath: statsScreen
       value: 
@@ -917,21 +917,16 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &775500000020 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 775500000000, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
-  m_PrefabInstance: {fileID: 698875443}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &775500000021 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 775500000002, guid: 7a67dac206ce743998345bfcc9c8e35f, type: 3}
   m_PrefabInstance: {fileID: 698875443}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 775500000020}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b09a2c5179934acc8734a59ca18396bf, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelResults
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
