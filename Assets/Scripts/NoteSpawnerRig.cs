@@ -43,6 +43,8 @@ namespace PianoMasters.Notes
         [SerializeField] Note slidePrefab;
         [Tooltip("Optional. Used for Trill requests; falls back to Hold.")]
         [SerializeField] Note trillPrefab;
+        [SerializeField] ParticleSystem hitEffect;
+        [SerializeField] ParticleSystem missEffect;
 
         [Header("Miss Plane")]
         [Tooltip("Catches missed notes. Found in the scene, or created if left empty.")]
@@ -387,6 +389,17 @@ namespace PianoMasters.Notes
         {
             live.Remove(note);
             demoAutoPlay.Remove(note);
+
+            ParticleSystem effect = reason switch
+            {
+                NoteEnd.Hit => hitEffect,
+                NoteEnd.Completed when note.Type == NoteType.Hold => hitEffect,
+                NoteEnd.Missed => missEffect,
+                _ => null
+            };
+            if (effect == null) return;
+
+            Instantiate(effect, note.transform.position, effect.transform.rotation).Play();
         }
     }
 }
