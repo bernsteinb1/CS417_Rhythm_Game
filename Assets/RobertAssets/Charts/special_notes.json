@@ -4,7 +4,7 @@
     "length": 16,
     "offset": 0.0,
     "filepath": "",
-    // Eighth-note grid (subdivision 2), 90 bpm: one step is 0.33 s.
+    // Eighth-note grid (subdivision 2), 75 bpm: one step is 0.4 s.
     // Plain chart notes; NoteGroups turns the patterns below into single notes on screen:
     //   two taps at the same time         -> Chord (all-black-key chords use Note_Chord_Black)
     //   4+ taps stepping one way, 1 step apart  -> Slide (glissando)
@@ -12,7 +12,7 @@
     // The judge scores every chart note on its own, so each key counts toward the combo.
     "measures": [
         // count-in: four empty beats
-        { "meta": { "tempo": 90.0, "beats": 4, "subdivision": 2 }, "notes": [] },
+        { "meta": { "tempo": 75.0, "beats": 4, "subdivision": 2 }, "notes": [] },
         // three chords, one per beat
         { "notes": [
             { "pitch": "C4", "start": 0 }, { "pitch": "E4", "start": 0 },

@@ -1,0 +1,18 @@
+{
+    "title": "Chord Lesson",
+    "scene": "Extended Tutorial",
+    "length": 16,
+    "offset": 0.0,
+    "filepath": "",
+    // Eighth-note grid (subdivision 2), 75 bpm: one step is 0.4 s. NoteGroups turns two taps at the same time into one Chord note.
+    "measures": [
+        // count-in: four empty beats
+        { "meta": { "tempo": 75.0, "beats": 4, "subdivision": 2 }, "notes": [] },
+        // two chords, a half note apart
+        { "notes": [ { "pitch": "C4", "start": 0 }, { "pitch": "E4", "start": 0 }, { "pitch": "D4", "start": 4 }, { "pitch": "F4", "start": 4 } ] },
+        // open fifth, then a black-key chord
+        { "notes": [ { "pitch": "C4", "start": 0 }, { "pitch": "G4", "start": 0 }, { "pitch": "C#4", "start": 4 }, { "pitch": "D#4", "start": 4 } ] },
+        // octave, then a wide third
+        { "notes": [ { "pitch": "C4", "start": 0 }, { "pitch": "C5", "start": 0 }, { "pitch": "E4", "start": 4 }, { "pitch": "G4", "start": 4 } ] }
+    ]
+}

@@ -63,7 +63,7 @@ namespace PianoMasters.Notes
         public const double MinHoldSeconds = 0.5; // ComboJudge / NoteSpawnerRig hold cut-off
 
         public static List<NoteGroup> Find(IReadOnlyList<LoadSong.Note> notes, int maxChordKeys = 2,
-                                           int minRun = 4, double maxGap = 0.4)
+                                           int minRun = 4, double maxGap = 0.5)
         {
             var groups = new List<NoteGroup>();
             List<LoadSong.Note> sorted = notes.OrderBy(n => n.startTime).ToList(); // stable

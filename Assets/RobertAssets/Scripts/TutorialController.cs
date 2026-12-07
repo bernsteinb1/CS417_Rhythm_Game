@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace PianoMasters.Tutorial
 {
-    public enum TutorialStep { Welcome, Tap, Hold, Combo, Song, Special, Done }
+    public enum TutorialStep { Welcome, Tap, Hold, Combo, Song, Chord, Slide, Trill, Special, Done }
 
     public enum AttemptResult
     {
@@ -44,7 +44,7 @@ namespace PianoMasters.Tutorial
     /// <summary>
     /// Runs the tutorial level: free play, then tap / hold / combo lessons that repeat until passed,
     /// then Hot Cross Buns and the results screen. With a Special Chart assigned (the Extended
-    /// Tutorial scene), a Chord / Slide / Trill combo lesson is played after Hot Cross Buns; the
+    /// Tutorial scene), Chord, Slide and Trill lessons and a mixed combo lesson follow Hot Cross Buns; the
     /// shipping Tutorial scene leaves it empty and runs exactly as before. Each lesson chart is appended to the Level's
     /// timeline (Level.AppendChart), so the note spawner and judge run exactly as in a song.
     ///
@@ -65,9 +65,13 @@ namespace PianoMasters.Tutorial
                                   "This time, press down as the head of the note hits the white line and HOLD at the key until the tail of the note has passed through the white line as well. ",
             [TutorialStep.Combo] = "When you get more keys right in a row, you build a combo, which gives you more points for each note you hit. " +
                                    "Your combo breaks if you miss a note.",
-            [TutorialStep.Special] = "Some notes use more than one key. A CHORD has two heads joined by a bar: hit both keys at once, one with each hand. " +
-                                     "A SLIDE is a slanted ribbon: play each key in turn as its head glides across. " +
-                                     "A TRILL has two heads on one body: alternate between the two keys until the body has passed.",
+            [TutorialStep.Chord] = "Some notes use more than one key. A CHORD has two heads joined by a bar: " +
+                                   "hit both keys at the same time, one with each hand.",
+            [TutorialStep.Slide] = "A SLIDE is a slanted ribbon that sweeps across the keys. When its head reaches the white line, " +
+                                   "play each key in turn as the head glides across, like running your hand down the keyboard.",
+            [TutorialStep.Trill] = "A TRILL has two heads sharing one body. Alternate quickly between the two keys, one with each hand, " +
+                                   "until the body has passed through the white line.",
+            [TutorialStep.Special] = "Now put them together! Chords, slides and trills are mixed in this one. Every key counts toward your combo.",
             [TutorialStep.Song] = "Now let's try playing a song!",
             [TutorialStep.Done] = "Each time you clear a song, you will get a rank for how many points you got. Have fun!",
         };
@@ -81,8 +85,23 @@ namespace PianoMasters.Tutorial
         [SerializeField] TextAsset holdChart;
         [SerializeField] TextAsset comboChart;
         [SerializeField] TextAsset songChart;
-        [Tooltip("Chord / Slide / Trill lesson after Hot Cross Buns (special_notes.json; Extended Tutorial only). Left empty, the lesson is skipped.")]
+        [Header("Extended Tutorial (leave empty in the shipping Tutorial)")]
+        [Tooltip("Chord lesson after Hot Cross Buns (special_chord.json). Left empty, the lesson is skipped.")]
+        [SerializeField] TextAsset chordChart;
+        [Tooltip("Slide lesson (special_slide.json). Left empty, the lesson is skipped.")]
+        [SerializeField] TextAsset slideChart;
+        [Tooltip("Trill lesson (special_trill.json). Left empty, the lesson is skipped.")]
+        [SerializeField] TextAsset trillChart;
+        [Tooltip("Mixed Chord / Slide / Trill combo lesson (special_notes.json). Left empty, the lesson is skipped.")]
         [SerializeField] TextAsset specialChart;
+        [Tooltip("Chords to pass (both keys good) in the chord lesson.")]
+        [SerializeField, Min(1)] int chordPassesNeeded = 3;
+        [Tooltip("Slides to pass (at most one key missed) in the slide lesson.")]
+        [SerializeField, Min(1)] int slidePassesNeeded = 2;
+        [Tooltip("Trills to pass (at most one note missed) in the trill lesson.")]
+        [SerializeField, Min(1)] int trillPassesNeeded = 2;
+        [Tooltip("Tries at each chord / slide / trill lesson before the tutorial moves on anyway. 0 = repeat until passed.")]
+        [SerializeField, Min(0)] int introMaxAttempts = 3;
 
         [Header("Thresholds")]
         [Tooltip("Key presses needed in free play.")]
@@ -145,6 +164,7 @@ namespace PianoMasters.Tutorial
         readonly List<AudioSource> clicks = new List<AudioSource>();
         readonly List<Piano> pianos = new List<Piano>();
         NoteSpawnerRig rig;
+        List<NoteGroup> chartGroups = new List<NoteGroup>(); // groups of the chart last played
         int freePlayCount;
         bool continued;
         bool perfect = true; 
@@ -238,7 +258,13 @@ namespace PianoMasters.Tutorial
             ThresholdCleared?.Invoke(TutorialStep.Song);
             bool corePerfect = perfect; // the achievement only covers the shipping tutorial's steps
 
-            // 6. Extended Tutorial only: Chord, Slide and Trill notes, as a combo challenge
+            // 6. Extended Tutorial only: Chord, Slide and Trill notes one at a time, then mixed as a combo challenge
+            if (chordChart != null)
+                yield return Lesson(TutorialStep.Chord, chordChart, chordPassesNeeded, streak: false, maxAttempts: introMaxAttempts);
+            if (slideChart != null)
+                yield return Lesson(TutorialStep.Slide, slideChart, slidePassesNeeded, streak: false, maxAttempts: introMaxAttempts);
+            if (trillChart != null)
+                yield return Lesson(TutorialStep.Trill, trillChart, trillPassesNeeded, streak: false, maxAttempts: introMaxAttempts);
             if (specialChart != null)
                 yield return Lesson(TutorialStep.Special, specialChart, specialComboNeeded, streak: true, maxAttempts: specialMaxAttempts);
 
@@ -262,6 +288,7 @@ namespace PianoMasters.Tutorial
                 yield return PlayChart(step, chart, results);
 
                 if (streak) progress = Math.Max(progress, BestStreak(results));
+                else if (UsesGroups(step)) progress += GroupPasses(results);
                 else foreach (TutorialAttempt a in results) if (a.Success) progress++;
                 progress = Math.Min(progress, needed);
                 LessonProgress?.Invoke(step, progress, needed);
@@ -271,6 +298,23 @@ namespace PianoMasters.Tutorial
                 yield return new WaitForSeconds(retryPause);
             }
             ThresholdCleared?.Invoke(step);
+        }
+
+        static bool UsesGroups(TutorialStep step) =>
+            step == TutorialStep.Chord || step == TutorialStep.Slide || step == TutorialStep.Trill || step == TutorialStep.Special;
+
+        // A chord passes with every key good; a slide or trill with at most one slip.
+        int GroupPasses(List<TutorialAttempt> results)
+        {
+            var good = new HashSet<LoadSong.Note>();
+            foreach (TutorialAttempt a in results) if (a.Success) good.Add(a.note);
+            int passes = 0;
+            foreach (NoteGroup g in chartGroups)
+            {
+                int missed = g.members.FindAll(m => !good.Contains(m)).Count;
+                if (missed <= (g.type == NoteType.Chord ? 0 : 1)) passes++;
+            }
+            return passes;
         }
 
         static int BestStreak(List<TutorialAttempt> results)
@@ -289,7 +333,8 @@ namespace PianoMasters.Tutorial
             double start = level.AppendChart(chart, out List<LoadSong.Note> notes, leadIn);
             ScheduleCountIn(start, level.song.FirstBeatSeconds);
             // Same frame as AppendChart, so the rig groups the notes before it queues any of them.
-            if (step == TutorialStep.Special && rig != null) rig.RegisterGroups(NoteGroups.Find(notes));
+            chartGroups = UsesGroups(step) ? NoteGroups.Find(notes) : new List<NoteGroup>();
+            if (rig != null && chartGroups.Count > 0) rig.RegisterGroups(chartGroups);
 
             active.Clear();
             active.AddRange(notes);
