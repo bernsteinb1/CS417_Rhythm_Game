@@ -6,7 +6,8 @@ public enum Achievement
     Beautiful,         // Clear all levels with B rank or better
     Amazing,           // Clear all levels with A rank or better
     Spectacular,       // Clear all levels with S rank or better
-    Virtuoso,          // Clear all levels with SSS rank
+    SuperblySpectacular, // Clear all levels with SS rank 
+    Virtuoso,          // Clear all levels with V rank
     ComboBeginner,     // Get a 10 combo
     ComboIntermediate, // Get a 20 combo
     ComboMaster,       // Get a 30 combo
@@ -27,8 +28,8 @@ public static class AchievementInfo
 {
     public static readonly string[] Titles =
     {
-        "Minimalist", "Delightful", "Creative", "Beautiful", "Amazing", "Spectacular", "Virtuoso",
-        "Combo Beginner", "Combo Intermediate", "Combo Master", "Tutorial Master", "Are You Even Trying", "Recovery Expert",
+        "Minimalist", "Delightful", "Creative", "Beautiful", "Amazing", "Spectacular", "Superbly Spectacular", "Virtuoso",
+        "Combo Beginner", "Combo Intermediate", "Combo Master", "Tutorial Master", "Are You Even Trying?", "Recovery Expert",
         "Full Combo", "All Perfect", "Clear on Hard", "Clear on Expert", "Clear on Full Random", "Clear with Hidden", "Clear with Sudden", "On the Beat",
     };
 
@@ -40,7 +41,8 @@ public static class AchievementInfo
         "Clear all levels with B rank or better",
         "Clear all levels with A rank or better",
         "Clear all levels with S rank or better",
-        "Clear all levels with SSS rank",
+        "Clear all levels with SS rank or better",
+        "Clear all levels with V rank",
         "Get a 10 combo",
         "Get a 20 combo",
         "Get a 30 combo",

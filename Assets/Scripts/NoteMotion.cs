@@ -48,6 +48,17 @@ namespace PianoMasters.Notes
             transform.localPosition = new Vector3(p.x, s.height, p.z);
         }
 
+        /// <summary>
+        /// Gives up on the note: a Hold / Slide / Trill lets go of the line and falls into the Miss
+        /// Plane. Taps already fall on their own. Used when the judge calls the note missed.
+        /// </summary>
+        public void Drop()
+        {
+            if (!note.IsAlive || note.Engaged) return;
+            note.Stats.hitWindow = 0f;
+            Dropped = true;
+        }
+
         /// <summary>Note types that stay on the line for a duration (Hold Remaining).</summary>
         public static bool HasDuration(NoteType type) =>
             type == NoteType.Hold || type == NoteType.Slide || type == NoteType.Trill;

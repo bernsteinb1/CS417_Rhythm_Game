@@ -16,16 +16,6 @@ public class Game : MonoBehaviour
     public SaveState ss;
     [HideInInspector] public string lastLevelScene;
 
-    public int GetMaxCombo()
-    {
-        return maxCombo;
-    }
-
-    public void SetMaxCombo(int maxCombo)
-    {
-        this.maxCombo = Math.Max(maxCombo, this.maxCombo);
-    }
-
     public double GetLatency()
     {
         return latency;
@@ -82,6 +72,7 @@ public class Game : MonoBehaviour
         ss.Load(); // SaveState.Awake may not have run yet
         keyVolume = ss.GetDouble("keyVolume", 1.0);
         musicVolume = ss.GetDouble("musicVolume", 1.0);
+        latency = ss.GetDouble("latency", 0.0);
 
         DontDestroyOnLoad(gameObject);
         SceneManager.LoadScene("MainScene");

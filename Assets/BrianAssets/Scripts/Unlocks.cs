@@ -15,6 +15,9 @@ namespace BrianRhythm
         public bool hidden, sudden, fullCombo, allPerfect;
         public int hits;
         public double accuracy, meanOffset;
+        public int maxCombo;
+        public bool recovered;
+        public string rank, levelName;
     }
 
     public static class Unlocks
@@ -96,7 +99,9 @@ namespace BrianRhythm
                 store.SetSetting("revealed." + u.name, false);
             }
             foreach (string mod in Mods) store.SetSetting("mod." + mod, false);
-            for (int a = (int)Achievement.FullCombo; a <= (int)Achievement.OnTheBeat; a++) store.ResetAchievement(a);
+            store.ResetAllAchievements();
+            store.ResetBestRanks();
+            store.ResetUnlocks();
             if (!JudgeSettings.Unlocked(JudgeSettings.Preset)) JudgeSettings.Preset = JudgeSettings.Easy;
         }
 
@@ -125,6 +130,10 @@ namespace BrianRhythm
             Award(store, lines, Achievement.ClearWithHidden, r.hidden);
             Award(store, lines, Achievement.ClearWithSudden, r.sudden);
             Award(store, lines, Achievement.OnTheBeat, r.hits > 0 && Math.Abs(r.meanOffset) <= 40.0);
+            Award(store, lines, Achievement.ComboBeginner, r.maxCombo >= 10);
+            Award(store, lines, Achievement.ComboIntermediate, r.maxCombo >= 20);
+            Award(store, lines, Achievement.ComboMaster, r.maxCombo >= 30);
+            Award(store, lines, Achievement.RecoveryExpert, r.recovered);
 
             string lure = NextLure();
             if (lure != "") lines.Add("Next: " + lure);

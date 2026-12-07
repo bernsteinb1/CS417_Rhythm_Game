@@ -56,10 +56,28 @@ public class LoadSong : MonoBehaviour
     double offset;
     string songPath;
     bool playing;
-    
+    AudioSource music;
+
+    /// <summary>Seconds per beat in the chart's first measure (e.g. for a count-in).</summary>
+    public double FirstBeatSeconds => measures.Count > 0 ? 60.0 / measures[0].tempo : 1.0;
+
     void Awake()
     {
-        var config = JsonDocument.Parse(SongFile.text, options);
+        if (SongFile != null) Load(SongFile);
+    }
+
+    /// <summary>
+    /// Reads a chart, replacing any chart loaded before. Lets one Level play several charts
+    /// in a row (see Level.AppendChart).
+    /// </summary>
+    public void Load(TextAsset chart)
+    {
+        measures.Clear();
+        measureOrder.Clear();
+        currentMeasure = 0;
+        playing = false;
+
+        var config = JsonDocument.Parse(chart.text, options);
         var dict = config.RootElement;
 
         JsonElement jsonMeasures = dict.GetProperty("measures");
@@ -85,18 +103,26 @@ public class LoadSong : MonoBehaviour
 
         playing = true;
         // Shift all audio earlier by the calibrated latency so it is heard at chart time.
-        // Judging/visuals keep using the uncorrected startTime held by Level.
         startTime -= Game.Instance.GetLatency();
-        AudioSource song = sounds.gameObject.transform.AddComponent<AudioSource>();
-        song.volume = (float)Game.Instance.GetMusicVolume();
-        song.clip = Resources.Load<AudioClip>($"Songs/{songPath}");
-        if (offset >= 0)
-            song.PlayScheduled(startTime + offset);
-        else
+        // Charts without an audio file (e.g. tutorial lessons) skip the music.
+        AudioClip clip = string.IsNullOrEmpty(songPath) ? null : Resources.Load<AudioClip>($"Songs/{songPath}");
+        if (clip != null)
         {
-            // we want to start somewhere in the song file
-            song.timeSamples = (int) (-offset * song.clip.frequency);
-            song.PlayScheduled(startTime);
+            // Reuse one source so playing several charts in a row doesn't pile up AudioSources.
+            if (music == null) music = sounds.gameObject.AddComponent<AudioSource>();
+            AudioSource song = music;
+            song.Stop();
+            song.volume = (float)Game.Instance.GetMusicVolume();
+            song.clip = clip;
+            song.timeSamples = 0;
+            if (offset >= 0)
+                song.PlayScheduled(startTime + offset);
+            else
+            {
+                // we want to start somewhere in the song file
+                song.timeSamples = (int) (-offset * song.clip.frequency);
+                song.PlayScheduled(startTime);
+            }
         }
         PlayMeasure(startTime);
         currentMeasure++;
