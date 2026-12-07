@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace PianoMasters.Notes
 {
@@ -6,6 +7,10 @@ namespace PianoMasters.Notes
     /// Stretches a Hold note's body so its tail sits (Hold Remaining x Fall Speed) behind the head,
     /// and keeps the edge trails on the tail. The body shrinks on its own as Hold Remaining drains.
     /// Layout: notes fall straight down. The pivot is the note's bottom (leading) edge, so the body extends up (+Y).
+    /// With a NotePath (play mode), the body transform still describes the straight layout (so other scripts,
+    /// e.g. the Hidden/Sudden mods, can trim it), but the body is drawn as a strip bent along the path: its
+    /// local Y range is read as distance back along the path when each camera renders. The tail trails sit
+    /// on the path too.
     /// </summary>
     [ExecuteAlways]
     [RequireComponent(typeof(Note))]
@@ -29,6 +34,13 @@ namespace PianoMasters.Notes
         MaterialPropertyBlock block;
         float lastLength = -1f;
 
+        // Path Following (play mode only)
+        bool pathChecked;
+        NotePath path;
+        Renderer bodyRenderer;
+        Mesh bentMesh;
+        float[] trailZ = new float[0];
+
         public Transform Body => body;
         public TrailRenderer[] TailTrails => tailTrails;
 
@@ -48,6 +60,51 @@ namespace PianoMasters.Notes
             note = GetComponent<Note>();
             lastLength = -1f;
             ApplyColor();
+            if (bentMesh != null) RenderPipelineManager.beginCameraRendering += DrawBent;
+        }
+
+        void OnDisable()
+        {
+            RenderPipelineManager.beginCameraRendering -= DrawBent;
+        }
+
+        void OnDestroy()
+        {
+            if (bentMesh != null) Destroy(bentMesh);
+        }
+
+        void SetUpPath()
+        {
+            pathChecked = true;
+            var rig = GetComponentInParent<NoteSpawnerRig>();
+            path = rig != null ? rig.Path : null;
+            if (path == null || body == null) return;
+
+            var filter = body.GetComponent<MeshFilter>();
+            bodyRenderer = body.GetComponent<Renderer>();
+            if (filter != null)
+            {
+                bentMesh = new Mesh { name = "Hold body (path)" };
+                bentMesh.MarkDynamic();
+                filter.sharedMesh = bentMesh;
+                RenderPipelineManager.beginCameraRendering += DrawBent;
+            }
+
+            trailZ = new float[tailTrails.Length];
+            for (int i = 0; i < tailTrails.Length; i++)
+                if (tailTrails[i] != null) trailZ[i] = tailTrails[i].transform.localPosition.z;
+        }
+
+        // After every script (including render-time ones like the Hidden/Sudden mods) has set the body transform.
+        void DrawBent(ScriptableRenderContext context, Camera camera)
+        {
+            if (bentMesh == null || note == null || body == null) return;
+            if (bodyRenderer != null && !bodyRenderer.enabled) return;
+
+            Vector3 p = body.localPosition, sc = body.localScale;
+            Matrix4x4 noteToBody = body.worldToLocalMatrix * transform.localToWorldMatrix;
+            path.BuildStrip(bentMesh, note.Stats.height, p.y - sc.y * 0.5f, p.y + sc.y * 0.5f,
+                            p.x, p.x, sc.x * 0.5f, p.z, noteToBody);
         }
 
         void OnValidate()
@@ -60,9 +117,11 @@ namespace PianoMasters.Notes
         void LateUpdate()
         {
             if (body == null) return;
+            if (Application.isPlaying && !pathChecked) SetUpPath();
 
             float length = Length;
-            if (Mathf.Approximately(length, lastLength)) return;
+            // On a path the tail moves relative to the head as the note travels, so lay out every frame.
+            if (path == null && Mathf.Approximately(length, lastLength)) return;
 
             bool firstLayout = lastLength < 0f;
             Layout(length);
@@ -81,11 +140,14 @@ namespace PianoMasters.Notes
             var s = body.localScale;
             body.localScale = new Vector3(s.x, length, s.z);
 
-            foreach (var t in tailTrails)
+            for (int i = 0; i < tailTrails.Length; i++)
             {
+                var t = tailTrails[i];
                 if (t == null) continue;
                 var tp = t.transform.localPosition;
-                t.transform.localPosition = new Vector3(tp.x, length, tp.z);
+                t.transform.localPosition = path != null
+                    ? path.NoteLocal(note.Stats.height, length, tp.x, i < trailZ.Length ? trailZ[i] : tp.z)
+                    : new Vector3(tp.x, length, tp.z);
             }
         }
 

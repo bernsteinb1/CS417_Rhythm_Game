@@ -8,6 +8,8 @@ namespace PianoMasters.Notes
     /// Once the start head reaches the line it travels along the line toward the end key, following
     /// the Slide Position stat (integrated by NoteMotion), so the player can follow it across the keys.
     /// Slide Position counts lanes from the start key; the head is placed between the real key positions.
+    /// With a NotePath (play mode), the end head, its trails and the ribbon follow the path: the ribbon is
+    /// drawn as a strip bent along it instead of a straight quad.
     /// </summary>
     [ExecuteAlways]
     [RequireComponent(typeof(Note))]
@@ -35,6 +37,12 @@ namespace PianoMasters.Notes
         MaterialPropertyBlock block;
         bool laidOut;
 
+        // Path Following (play mode only)
+        bool pathChecked;
+        NotePath path;
+        Mesh ribbonMesh;
+        float ribbonWidth, ribbonZ, endHeadZ, leftZ, rightZ;
+
         void OnEnable()
         {
             note = GetComponent<Note>();
@@ -43,6 +51,35 @@ namespace PianoMasters.Notes
         }
 
         void OnValidate() => ApplyColor();
+
+        void OnDestroy()
+        {
+            if (ribbonMesh != null) Destroy(ribbonMesh);
+        }
+
+        void SetUpPath()
+        {
+            pathChecked = true;
+            var rig = GetComponentInParent<NoteSpawnerRig>();
+            path = rig != null ? rig.Path : null;
+            if (path == null) return;
+
+            if (endHead != null) endHeadZ = endHead.localPosition.z;
+            if (leftTrail != null) leftZ = leftTrail.transform.localPosition.z;
+            if (rightTrail != null) rightZ = rightTrail.transform.localPosition.z;
+
+            var filter = ribbon != null ? ribbon.GetComponent<MeshFilter>() : null;
+            if (filter == null) return;
+            ribbonWidth = ribbon.localScale.x;
+            ribbonZ = ribbon.localPosition.z;
+            // The strip is built in note space, so the ribbon itself sits at the pivot unscaled.
+            ribbon.localPosition = Vector3.zero;
+            ribbon.localRotation = Quaternion.identity;
+            ribbon.localScale = Vector3.one;
+            ribbonMesh = new Mesh { name = "Slide ribbon (path)" };
+            ribbonMesh.MarkDynamic();
+            filter.sharedMesh = ribbonMesh;
+        }
 
         void LateUpdate()
         {
@@ -53,6 +90,8 @@ namespace PianoMasters.Notes
             float endX = others != null && others.Length > 0
                 ? NoteLanes.OffsetX(note, others[0], fallbackLaneSpacing)
                 : 4f * fallbackLaneSpacing;
+
+            if (Application.isPlaying && !pathChecked) SetUpPath();
 
             bool firstFrame = !laidOut;
             laidOut = true;
@@ -67,11 +106,25 @@ namespace PianoMasters.Notes
 
             if (startHead != null) SetXY(startHead, a.x, startHead.localPosition.y);
             if (hitEdge != null) SetXY(hitEdge, a.x, hitEdge.localPosition.y);
-            if (endHead != null) SetXY(endHead, b.x, b.y);
 
             float half = headWidth * 0.5f;
-            if (leftTrail != null) SetXY(leftTrail.transform, b.x - half, b.y);
-            if (rightTrail != null) SetXY(rightTrail.transform, b.x + half, b.y);
+            if (path != null)
+            {
+                float h = s.height;
+                if (endHead != null)
+                {
+                    endHead.localPosition = path.NoteLocal(h, b.y, b.x, endHeadZ);
+                    endHead.localRotation = path.NoteLocalRotation(h, b.y);
+                }
+                if (leftTrail != null) leftTrail.transform.localPosition = path.NoteLocal(h, b.y, b.x - half, leftZ);
+                if (rightTrail != null) rightTrail.transform.localPosition = path.NoteLocal(h, b.y, b.x + half, rightZ);
+            }
+            else
+            {
+                if (endHead != null) SetXY(endHead, b.x, b.y);
+                if (leftTrail != null) SetXY(leftTrail.transform, b.x - half, b.y);
+                if (rightTrail != null) SetXY(rightTrail.transform, b.x + half, b.y);
+            }
             if (firstFrame && Application.isPlaying)
             {
                 // The trails just jumped from their prefab position; don't draw that jump.
@@ -79,7 +132,15 @@ namespace PianoMasters.Notes
                 if (rightTrail != null) rightTrail.Clear();
             }
 
-            if (ribbon != null)
+            if (ribbon != null && ribbonMesh != null)
+            {
+                // Keep the ribbon's width across its slant, as the straight quad does.
+                Vector3 v = b - a;
+                float slant = v.magnitude > 0.0001f ? Mathf.Max(v.y / v.magnitude, 0.2f) : 1f;
+                path.BuildStrip(ribbonMesh, s.height, a.y, b.y, a.x, b.x, ribbonWidth * 0.5f / slant, ribbonZ,
+                                ribbon.worldToLocalMatrix * transform.localToWorldMatrix);
+            }
+            else if (ribbon != null)
             {
                 Vector3 v = b - a;
                 float length = v.magnitude;

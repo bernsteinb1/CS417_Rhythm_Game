@@ -60,8 +60,12 @@ namespace PianoMasters.Notes
         [Tooltip("Chart notes caught by the Miss Plane call Level.MissNote() (costs health). Leave off until hits reach Level.HitNote, or every note counts as a miss.")]
         [SerializeField] bool missesCostHealth = false;
 
+        [Header("Path")]
+        [Tooltip("Waterfall path the notes follow (Path Following). Uses the one on this GameObject, adding one with default settings if there is none. Disable it for a straight drop.")]
+        [SerializeField] NotePath path;
+
         [Header("Timing")]
-        [Tooltip("Metres above the hit line where notes appear.")]
+        [Tooltip("Metres above the hit line where notes appear, when there is no active Note Path (with one, notes spawn at the start of the path).")]
         [SerializeField, Min(0.05f)] float spawnHeight = 0.6f;
         [Tooltip("Metres per second.")]
         [SerializeField, Min(0.01f)] float fallSpeed = 0.4f;
@@ -90,7 +94,13 @@ namespace PianoMasters.Notes
         /// <summary>Raised whenever a note is spawned.</summary>
         public event Action<Note> NoteSpawned;
 
-        public float LeadTime => spawnHeight / fallSpeed;
+        public float LeadTime => SpawnDistance / fallSpeed;
+
+        /// <summary>The active Note Path, or null when notes fall straight down.</summary>
+        public NotePath Path => path != null && path.isActiveAndEnabled ? path : null;
+
+        /// <summary>Metres a note travels from where it spawns to the hit line.</summary>
+        public float SpawnDistance => Path != null ? Path.Length : spawnHeight;
         public double SongTime => level != null ? level.SongTime : Time.timeAsDouble - demoStart;
         public IReadOnlyList<NoteSpawner> Spawners => spawners;
         public MissPlane MissPlane => missPlane;
@@ -120,6 +130,9 @@ namespace PianoMasters.Notes
                 var line = FindAnyObjectByType<HitLineCountdown>();
                 hitLine = line != null ? line.transform : transform;
             }
+
+            if (path == null) path = GetComponent<NotePath>();
+            if (path == null) path = gameObject.AddComponent<NotePath>();
 
             BuildLanes();
             SetUpMissPlane();
@@ -429,7 +442,7 @@ namespace PianoMasters.Notes
 
             NoteStats stats = prefab.Stats.Clone();
             stats.fallSpeed = fallSpeed;
-            stats.height = spawnHeight - lateBy * fallSpeed;
+            stats.height = SpawnDistance - lateBy * fallSpeed;
             stats.hitWindow = level != null ? Mathf.Max(hitWindow, JudgeSettings.Current.badWindow) : hitWindow;
             stats.targetKey = request.keyIndex;
             stats.holdRemaining = NoteMotion.HasDuration(prefab.Type) ? (float)request.holdSeconds : 0f;
@@ -442,6 +455,7 @@ namespace PianoMasters.Notes
             Note note = Instantiate(prefab, spawner.transform);
             note.transform.localPosition = new Vector3(0f, stats.height, 0f);
             note.transform.localRotation = Quaternion.identity;
+            if (Path != null) Path.Place(note.transform, stats.height);
             note.Initialize(stats);
             if (note.GetComponent<NoteMotion>() == null) note.gameObject.AddComponent<NoteMotion>();
             if (note.GetComponent<NoteHitbox>() == null) note.gameObject.AddComponent<NoteHitbox>();

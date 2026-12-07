@@ -18,6 +18,8 @@ namespace PianoMasters.Notes
     ///   SlideNoteLayout moves the head to match.
     /// Without an active Miss Plane, missed notes are destroyed when their Hit Window runs out.
     /// Hits are applied from outside with Note.End(NoteEnd.Hit) or Note.Engage().
+    /// Path Following: Height is the distance left along the rig's NotePath (the waterfall), so the
+    /// note is placed and turned by the path; without one it is simply localPosition.y.
     /// </summary>
     [RequireComponent(typeof(Note))]
     public class NoteMotion : MonoBehaviour
@@ -26,6 +28,7 @@ namespace PianoMasters.Notes
         [SerializeField, Min(0.05f)] float maxFallBelowLine = 1f;
 
         Note note;
+        NotePath path;
         float slideRate = -1f; // lanes per second; set when a Slide's head reaches the line
 
         /// <summary>Duration notes: seconds since the head reached the line (-1 before).</summary>
@@ -37,6 +40,8 @@ namespace PianoMasters.Notes
         void Awake()
         {
             note = GetComponent<Note>();
+            var rig = GetComponentInParent<NoteSpawnerRig>();
+            path = rig != null ? rig.Path : null;
         }
 
         void Update()
@@ -51,6 +56,11 @@ namespace PianoMasters.Notes
             else
                 StepFalling(s, dt);
 
+            if (path != null)
+            {
+                path.Place(transform, s.height);
+                return;
+            }
             Vector3 p = transform.localPosition;
             transform.localPosition = new Vector3(p.x, s.height, p.z);
         }
