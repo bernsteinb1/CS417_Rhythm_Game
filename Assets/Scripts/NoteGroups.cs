@@ -32,15 +32,21 @@ namespace PianoMasters.Notes
             }
         }
 
+        /// <summary>Each member's key, in time order.</summary>
+        public int[] MemberKeys() => members.Select(m => m.audioIdx).ToArray();
+
+        /// <summary>Seconds from the first member to each member.</summary>
+        public float[] MemberOffsets() => members.Select(m => (float)(m.startTime - StartTime)).ToArray();
+
         /// <summary>
-        /// How long the note stays on the line. A Slide ends as its last key comes due, so its head
-        /// reaches the end key on time; a Trill lasts until its last note is over.
+        /// How long the note stays on the line. A Slide's head reaches the end key as the last key comes
+        /// due and rests there briefly; a Trill lasts until its last note is over.
         /// </summary>
         public double Duration()
         {
             switch (type)
             {
-                case NoteType.Slide: return Last.startTime - StartTime;
+                case NoteType.Slide: return Last.startTime + Math.Min(Last.holdTime, 0.2) - StartTime;
                 case NoteType.Trill: return Last.startTime + Last.holdTime - StartTime;
                 default: return 0;
             }

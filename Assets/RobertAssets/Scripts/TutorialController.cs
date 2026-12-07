@@ -68,9 +68,9 @@ namespace PianoMasters.Tutorial
             [TutorialStep.Chord] = "Some notes use more than one key. A CHORD has two heads joined by a bar: " +
                                    "hit both keys at the same time, one with each hand.",
             [TutorialStep.Slide] = "A SLIDE is a slanted ribbon that sweeps across the keys. When its head reaches the white line, " +
-                                   "play each key in turn as the head glides across, like running your hand down the keyboard.",
-            [TutorialStep.Trill] = "A TRILL has two heads sharing one body. Alternate quickly between the two keys, one with each hand, " +
-                                   "until the body has passed through the white line.",
+                                   "keep your controller low over the keys and glide it along with the head. No need to press: just stay over each key as the head passes it.",
+            [TutorialStep.Trill] = "A TRILL has two heads sharing one body. Tap the key whose head is lit, one hand on each key, " +
+                                   "switching back and forth until the body has passed through the white line.",
             [TutorialStep.Special] = "Now put them together! Chords, slides and trills are mixed in this one. Every key counts toward your combo.",
             [TutorialStep.Song] = "Now let's try playing a song!",
             [TutorialStep.Done] = "Each time you clear a song, you will get a rank for how many points you got. Have fun!",
@@ -165,6 +165,7 @@ namespace PianoMasters.Tutorial
         readonly List<Piano> pianos = new List<Piano>();
         NoteSpawnerRig rig;
         List<NoteGroup> chartGroups = new List<NoteGroup>(); // groups of the chart last played
+        readonly HashSet<LoadSong.Note> glideNotes = new HashSet<LoadSong.Note>(); // slide keys, judged by hovering
         int freePlayCount;
         bool continued;
         bool perfect = true; 
@@ -335,6 +336,10 @@ namespace PianoMasters.Tutorial
             // Same frame as AppendChart, so the rig groups the notes before it queues any of them.
             chartGroups = UsesGroups(step) ? NoteGroups.Find(notes) : new List<NoteGroup>();
             if (rig != null && chartGroups.Count > 0) rig.RegisterGroups(chartGroups);
+            // Slide keys are judged by gliding over them (ComboJudge's Slide notes), not by presses.
+            foreach (NoteGroup g in chartGroups)
+                if (g.type == NoteType.Slide) glideNotes.UnionWith(g.members);
+            ComboJudge.SlideNotes.UnionWith(glideNotes);
 
             active.Clear();
             active.AddRange(notes);
@@ -353,6 +358,8 @@ namespace PianoMasters.Tutorial
             {
                 presses.Remove(n);
                 releases.Remove(n);
+                glideNotes.Remove(n);
+                ComboJudge.SlideNotes.Remove(n);
             }
         }
 
@@ -380,7 +387,9 @@ namespace PianoMasters.Tutorial
                 offset = p.correct ? p.correctOffset : 0,
             };
 
-            if (!p.correct)
+            if (glideNotes.Contains(n))
+                a.result = n.hit ? AttemptResult.Good : AttemptResult.NotPlayed; // the judge only hits these on time
+            else if (!p.correct)
                 a.result = p.wrongKey >= 0 ? AttemptResult.WrongNote : AttemptResult.NotPlayed;
             else if (!n.hit || Math.Abs(p.correctOffset) > S.goodWindow)
                 a.result = p.correctOffset < 0 ? AttemptResult.TooEarly : AttemptResult.TooLate;
@@ -418,6 +427,7 @@ namespace PianoMasters.Tutorial
             for (int i = 0; i < active.Count; i++)
             {
                 LoadSong.Note n = active[i];
+                if (glideNotes.Contains(n)) continue;
                 double d = Math.Abs(t - n.startTime);
                 if (d > Math.Min(pressAttribution, HalfGapAround(i))) continue;
                 bool matches = key == n.audioIdx && presses.TryGetValue(n, out PressRecord rec) && !rec.correct;

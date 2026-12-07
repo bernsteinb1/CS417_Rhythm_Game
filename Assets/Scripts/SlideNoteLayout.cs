@@ -7,6 +7,7 @@ namespace PianoMasters.Notes
     /// Stats.otherKeys[0], as tall as the slide lasts (Hold Remaining x Fall Speed).
     /// Once the start head reaches the line it travels along the line toward the end key, following
     /// the Slide Position stat (integrated by NoteMotion), so the player can follow it across the keys.
+    /// Slide Position counts lanes from the start key; the head is placed between the real key positions.
     /// </summary>
     [ExecuteAlways]
     [RequireComponent(typeof(Note))]
@@ -58,7 +59,7 @@ namespace PianoMasters.Notes
             float span = NoteMotion.SlideSpan(s);
             float progress = Application.isPlaying && span > 0f ? Mathf.Clamp01(s.slidePosition / span) : 0f;
 
-            float startX = endX * progress;
+            float startX = others != null && others.Length > 0 ? LaneX(s, others[0], s.slidePosition) : endX * progress;
             float remainingHeight = Mathf.Max(s.holdRemaining * s.fallSpeed, 0f);
 
             Vector3 a = new Vector3(startX, headCentreY, 0f);
@@ -88,6 +89,20 @@ namespace PianoMasters.Notes
                 var sc = ribbon.localScale;
                 ribbon.localScale = new Vector3(sc.x, Mathf.Max(length, 0.0001f), sc.z);
             }
+        }
+
+        // X of a fractional lane position counted from the note's own key toward the end key.
+        float LaneX(NoteStats s, int endKey, float lanes)
+        {
+            if (!Application.isPlaying) return 0f;
+            int dir = endKey >= s.targetKey ? 1 : -1;
+            lanes = Mathf.Clamp(lanes, 0f, Mathf.Abs(endKey - s.targetKey));
+            int lo = Mathf.FloorToInt(lanes);
+            float xLo = NoteLanes.OffsetX(note, s.targetKey + dir * lo, fallbackLaneSpacing);
+            float frac = lanes - lo;
+            if (frac <= 0f) return xLo;
+            float xHi = NoteLanes.OffsetX(note, s.targetKey + dir * (lo + 1), fallbackLaneSpacing);
+            return Mathf.Lerp(xLo, xHi, frac);
         }
 
         void ApplyColor()

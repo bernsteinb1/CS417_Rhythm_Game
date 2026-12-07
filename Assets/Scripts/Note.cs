@@ -62,6 +62,22 @@ namespace PianoMasters.Notes
         public NoteType Type => type;
         public NoteStats Stats => stats;
 
+        [NonSerialized] int[] memberKeys = new int[0];
+        [NonSerialized] float[] memberOffsets = new float[0];
+
+        /// <summary>Slide / Trill standing for several chart notes: each one's key, in time order. Empty otherwise.</summary>
+        public int[] MemberKeys => memberKeys;
+        /// <summary>Seconds after the head reaches the line that each member note is due (first is 0).</summary>
+        public float[] MemberOffsets => memberOffsets;
+
+        /// <summary>Called by the rig for grouped notes, so the Slide head and Trill glow follow the chart.</summary>
+        public void SetMembers(int[] keys, float[] offsets)
+        {
+            bool ok = keys != null && offsets != null && keys.Length == offsets.Length;
+            memberKeys = ok ? keys : new int[0];
+            memberOffsets = ok ? offsets : new float[0];
+        }
+
         /// <summary>Trill notes per second assumed when the chart doesn't say how many notes a trill has.</summary>
         public const float DefaultTrillRate = 8f;
 

@@ -28,6 +28,9 @@ namespace PianoMasters.Notes
         Note note;
         float slideRate = -1f; // lanes per second; set when a Slide's head reaches the line
 
+        /// <summary>Duration notes: seconds since the head reached the line (-1 before).</summary>
+        public float TimeOnLine { get; private set; } = -1f;
+
         /// <summary>A duration note that wasn't started in time and is falling through the line.</summary>
         public bool Dropped { get; private set; }
 
@@ -100,6 +103,7 @@ namespace PianoMasters.Notes
                 s.height = 0f;
             }
 
+            TimeOnLine = Mathf.Max(TimeOnLine, 0f) + dt;
             if (note.Type == NoteType.Slide) StepSlide(s, dt);
 
             s.holdRemaining -= dt;
@@ -121,10 +125,22 @@ namespace PianoMasters.Notes
             if (!MissPlane.AnyActive) note.End(NoteEnd.Missed);
         }
 
-        // Slide Position: Euler step at a rate fixed when the head lands, so it covers the span in the slide's duration.
+        // Slide Position: Euler step. With the chart's member notes, the rate between two of them is the one
+        // that reaches the next key just as it is due; otherwise it is constant over the slide's duration.
         void StepSlide(NoteStats s, float dt)
         {
             float span = SlideSpan(s);
+            int[] keys = note.MemberKeys;
+            float[] offsets = note.MemberOffsets;
+            if (keys.Length >= 2)
+            {
+                int k = 0;
+                while (k < keys.Length - 2 && TimeOnLine >= offsets[k + 1]) k++;
+                float from = Mathf.Abs(keys[k] - s.targetKey), to = Mathf.Abs(keys[k + 1] - s.targetKey);
+                float rate = (to - from) / Mathf.Max(offsets[k + 1] - offsets[k], 0.0001f);
+                s.slidePosition = Mathf.Min(span, Mathf.Clamp(s.slidePosition + rate * dt, from, to));
+                return;
+            }
             if (slideRate < 0f)
                 slideRate = Mathf.Max(span - s.slidePosition, 0f) / Mathf.Max(s.holdRemaining, 0.0001f);
             s.slidePosition = Mathf.Min(span, s.slidePosition + slideRate * dt);

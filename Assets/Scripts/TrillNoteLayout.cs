@@ -5,7 +5,9 @@ namespace PianoMasters.Notes
     /// <summary>
     /// Trill note: two heads (the note's own key and Stats.otherKeys[0]) sharing one body that
     /// lasts the trill's duration, like a wide Hold. The heads take turns glowing brighter to show
-    /// the back-and-forth. The body's length is handled by HoldNoteBody; this sets the widths.
+    /// the back-and-forth: for a trill from a chart, the head of the next note to play is the bright
+    /// one, switching as each note comes due; otherwise they swap at a fixed rate.
+    /// The body's length is handled by HoldNoteBody; this sets the widths.
     /// Runs after NoteApproachGlow so the alternation sits on top of the approach glow.
     /// </summary>
     [ExecuteAlways]
@@ -28,19 +30,23 @@ namespace PianoMasters.Notes
         [SerializeField, Min(0.001f)] float fallbackLaneSpacing = NoteLanes.DefaultSpacing;
 
         [Header("Alternation")]
-        [Tooltip("Back-and-forth cycles per second.")]
+        [Tooltip("Back-and-forth cycles per second, for trills without chart notes.")]
         [SerializeField, Min(0f)] float alternationsPerSecond = 4f;
         [Tooltip("How far each head's glow swings above and below the approach glow (0-1).")]
         [SerializeField, Range(0f, 1f)] float alternationStrength = 0.6f;
+        [Tooltip("Chart trills: seconds after a note is due before the glow moves to the next one.")]
+        [SerializeField, Min(0f)] float switchAfter = 0.1f;
 
         Note note;
         NoteApproachGlow glow;
+        NoteMotion motion;
         MaterialPropertyBlock block;
 
         void OnEnable()
         {
             note = GetComponent<Note>();
             glow = GetComponent<NoteApproachGlow>();
+            motion = GetComponent<NoteMotion>();
         }
 
         void LateUpdate()
@@ -68,7 +74,16 @@ namespace PianoMasters.Notes
         {
             if (mainHead == null || alternateHead == null) return;
             float baseEmission = glow != null ? glow.CurrentEmission : 2f;
-            float wave = Mathf.Sin((Application.isPlaying ? Time.time : 0f) * alternationsPerSecond * 2f * Mathf.PI);
+            float wave;
+            int[] keys = note.MemberKeys;
+            if (Application.isPlaying && keys.Length > 0)
+            {
+                float t = motion != null ? motion.TimeOnLine : -1f;
+                int k = 0;
+                while (k < keys.Length - 1 && t > note.MemberOffsets[k] + switchAfter) k++;
+                wave = keys[k] == note.Stats.targetKey ? 1f : -1f;
+            }
+            else wave = Mathf.Sin((Application.isPlaying ? Time.time : 0f) * alternationsPerSecond * 2f * Mathf.PI);
             SetEmission(mainHead, baseEmission * (1f + alternationStrength * wave));
             SetEmission(alternateHead, baseEmission * (1f - alternationStrength * wave));
         }

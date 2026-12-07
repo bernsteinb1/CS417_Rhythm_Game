@@ -446,6 +446,9 @@ namespace PianoMasters.Notes
             if (note.GetComponent<NoteMotion>() == null) note.gameObject.AddComponent<NoteMotion>();
             if (note.GetComponent<NoteHitbox>() == null) note.gameObject.AddComponent<NoteHitbox>();
 
+            if (request.source is NoteGroup members && (prefab.Type == NoteType.Slide || prefab.Type == NoteType.Trill))
+                note.SetMembers(members.MemberKeys(), members.MemberOffsets());
+
             if (request.source is LoadSong.Note src)
                 live[note] = src;
             else if (request.source is NoteGroup group)
