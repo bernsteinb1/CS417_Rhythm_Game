@@ -50,6 +50,8 @@ MonoBehaviour:
   hitLine: {fileID: 0}
   tapPrefab: {fileID: 837457544369884116, guid: 087351b3e0154f38be60896ced4422e8, type: 3}
   holdPrefab: {fileID: 3963388410632170007, guid: a624a8b6078648498ba9ef761ae67b01, type: 3}
+  hitEffect: {fileID: 3967780485825945475, guid: f3f1aa522b9ab684ea057ab0539a45f2, type: 3}
+  missEffect: {fileID: 7373644630128741146, guid: ea9d1dffb3fb0fe48869009ae8ea5a00, type: 3}
   spawnHeight: 0.6
   fallSpeed: 0.4
   hitWindow: 0.15

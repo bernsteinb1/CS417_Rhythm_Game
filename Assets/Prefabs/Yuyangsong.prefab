@@ -1103,6 +1103,27 @@ MonoBehaviour:
   testScore: 98450
   testRank: S
   testPass: 1
+  testMaxCombo: 0
+  testHits: 'Perfect Hits: 0
+
+    Great Hits: 0
+
+    OK Hits: 0
+
+    Bad Hits: 0
+
+    Misses:
+    0'
+  testReleases: 'Perfect Releases: 0
+
+    Great Releases: 0
+
+    OK Releases: 0
+
+    Bad
+    Releases: 0
+
+    Missed Releases: 0'
 --- !u!1 &341438289017178945
 GameObject:
   m_ObjectHideFlags: 0
@@ -3924,7 +3945,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 70, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 0, y: 1.2}
   m_SizeDelta: {x: 2000, y: 500}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!223 &2343124531079869439
