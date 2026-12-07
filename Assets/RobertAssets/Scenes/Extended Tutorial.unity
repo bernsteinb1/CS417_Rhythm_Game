@@ -553,7 +553,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 16e5936b084799941adc70362c356278, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1290,6 +1290,10 @@ MonoBehaviour:
   slideChart: {fileID: 4900000, guid: 205e7a4e6e074bd8a5e3bd6278dcbe39, type: 3}
   trillChart: {fileID: 4900000, guid: eb5d01c8c731412a82981d73f0d1d8db, type: 3}
   specialChart: {fileID: 4900000, guid: 1898326e01fd451fa7db2f198d206a38, type: 3}
+  chordPassesNeeded: 3
+  slidePassesNeeded: 2
+  trillPassesNeeded: 2
+  introMaxAttempts: 3
   freePlayPresses: 10
   tapPassesNeeded: 3
   holdPassesNeeded: 2
