@@ -56,10 +56,10 @@ namespace PianoMasters.Tutorial
         public static readonly Dictionary<TutorialStep, string> DefaultMessages = new Dictionary<TutorialStep, string>
         {
             [TutorialStep.Welcome] = "Welcome to Piano Masters! You are a pianist playing some of the world's most difficult repertoire. " +
-                                     "First let's learn to play the piano. Move your controllers into the keys to play a note. Try playing some notes.",
-            [TutorialStep.Tap] = "Great! Now let's try playing in beat. You will hear four beats, then hit the indicated key when the fifth beat would be.",
-            [TutorialStep.Hold] = "There are also different types of notes. You have just seen tap notes, but there are also hold notes. " +
-                                  "This time, press down on the fifth beat and then lift up on the sixth beat.",
+                                     "First let's learn to play the piano. Tap the piano keys with your controllers to play a note. Try playing some notes!",
+            [TutorialStep.Tap] = "Great! Now let's try playing in tempo. You will hear four clicks, then play the key indicated by the falling note as it hits the white line in front of you.",
+            [TutorialStep.Hold] = "There are also different types of notes. You have just seen tap notes, but there are also hold notes, indicated by a different color and a long tail." +
+                                  "This time, press down as the head of the note hits the white line and HOLD at the key until the tail of the note has passed through the white line as well. ",
             [TutorialStep.Combo] = "When you get more keys right in a row, you build a combo, which gives you more points for each note you hit. " +
                                    "Your combo breaks if you miss a note.",
             [TutorialStep.Song] = "Now let's try playing a song!",
