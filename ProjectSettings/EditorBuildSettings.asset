@@ -39,7 +39,7 @@ EditorBuildSettings:
     path: Assets/Scenes/JingleBells.unity
     guid: 777f4c314ffcc2d4ea6ebbf3bdc52664
   - enabled: 1
-    path: Assets/Scenes/Extended Tutorial.unity
+    path: Assets/RobertAssets/Scenes/Extended Tutorial.unity
     guid: 107aae02aee340e0b47bacfff2e7c3fe
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: 71b401662e72a47a4ac0846904d243c3, type: 2}

@@ -85,7 +85,7 @@ public class Menu : MonoBehaviour
         int r = 10;
         foreach (MenuEntry e in entries)
         {
-            if (e.scene == "Tutorial") continue;
+            if (e.scene == "Tutorial" || e.scene == "Extended Tutorial") continue; // demo scene: not ranked for achievements
             string bestRank = Game.Instance.ss.GetBestRank(e.scene);
             if (bestRank != null)
                 r = Math.Min(r, SaveState.RankValue(bestRank));
