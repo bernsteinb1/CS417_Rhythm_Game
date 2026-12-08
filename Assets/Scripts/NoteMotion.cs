@@ -76,6 +76,18 @@ namespace PianoMasters.Notes
             SetDropped();
         }
 
+        /// <summary>
+        /// An engaged Hold the player let go of too early: it leaves the line and falls into the
+        /// Miss Plane with the rest of its body (counted as Hold Time Lost). Used by NoteSpawnerRig.
+        /// </summary>
+        public void LetGo()
+        {
+            if (!note.IsAlive || !note.Engaged || Dropped) return;
+            note.Disengage();
+            note.Stats.hitWindow = 0f;
+            SetDropped();
+        }
+
         // Sets the Dropped flag and announces it (Note.FlagThrown) so NoteFlagCue can show it.
         void SetDropped()
         {

@@ -53,6 +53,9 @@ namespace PianoMasters.Notes
             ThrowFlag(FlagEngaged);
         }
 
+        /// <summary>Clears Engaged when the player lets go of a Hold too early. Use NoteMotion.LetGo(), which also drops it.</summary>
+        public void Disengage() => Engaged = false;
+
         /// <summary>Death: removes the note from play and destroys it.</summary>
         public void End(NoteEnd reason, float destroyDelay = 0f)
         {

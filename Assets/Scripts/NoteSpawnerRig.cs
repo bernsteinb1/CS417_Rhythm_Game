@@ -59,6 +59,8 @@ namespace PianoMasters.Notes
         [SerializeField, Min(0f)] float missPlaneMargin = 0.03f;
         [Tooltip("Chart notes caught by the Miss Plane call Level.MissNote() (costs health). Leave off until hits reach Level.HitNote, or every note counts as a miss.")]
         [SerializeField] bool missesCostHealth = false;
+        [Tooltip("A Hold released too early (a Missed Release) lets go of the line and falls into the Miss Plane.")]
+        [SerializeField] bool dropOnEarlyRelease = true;
 
         [Header("Path")]
         [Tooltip("Waterfall path the notes follow (Path Following). Uses the one on this GameObject, adding one with default settings if there is none. Disable it for a straight drop.")]
@@ -366,8 +368,10 @@ namespace PianoMasters.Notes
                 else if (src.hit && now <= src.startTime + src.holdTime)
                 {
                     // Taps end on the hit; Hold / Slide / Trill latch onto the line and drain.
-                    if (NoteMotion.HasDuration(pair.Key.Type)) pair.Key.Engage();
-                    else toEnd.Add(pair.Key);
+                    if (!NoteMotion.HasDuration(pair.Key.Type)) toEnd.Add(pair.Key);
+                    else if (!src.released) pair.Key.Engage();
+                    else if (dropOnEarlyRelease && MissPlane.AnyActive && ReleasedTooEarly(src, now))
+                        pair.Key.GetComponent<NoteMotion>()?.LetGo();
                 }
             }
             foreach (var pair in liveGroups) ApplyGroupHits(pair.Key, pair.Value, now);
@@ -375,6 +379,15 @@ namespace PianoMasters.Notes
             foreach (Note n in toMiss) n.End(NoteEnd.Missed);
             toEnd.Clear();
             toMiss.Clear();
+        }
+
+        // Same test as ComboJudge's Missed Release. The judge reports a release Hold Grace after the
+        // hand left the key, so add that back to estimate when it actually let go.
+        static bool ReleasedTooEarly(LoadSong.Note src, double now)
+        {
+            JudgeSettings j = JudgeSettings.Current;
+            double early = src.startTime + src.holdTime - now + j.holdGrace - j.holdReleaseWindow;
+            return early > j.badWindow;
         }
 
         // Chord: Keys Remaining counts the unstruck keys; all struck = hit, any key missed = the chord falls.
