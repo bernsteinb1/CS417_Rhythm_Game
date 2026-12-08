@@ -12,6 +12,8 @@ namespace BrianRhythm
         public Button[] judges;
         public Button[] mods;
         public TextMeshProUGUI hint;
+        public Slider noteSpeed;
+        public TextMeshProUGUI noteSpeedValue;
         public Button achievements;
 
         public GameObject mainPage, achievementsPage;
@@ -24,6 +26,7 @@ namespace BrianRhythm
 
         int page;
         Unlock shown;
+        float changedAt = -1f;
 
         void Start()
         {
@@ -45,6 +48,15 @@ namespace BrianRhythm
                     Refresh();
                 });
             }
+            noteSpeed.minValue = 1f;
+            noteSpeed.maxValue = 3f;
+            noteSpeed.SetValueWithoutNotify(JudgeSettings.Current.noteSpeed);
+            noteSpeed.onValueChanged.AddListener(v =>
+            {
+                JudgeSettings.Current.noteSpeed = Mathf.Round(v * 20f) / 20f;
+                changedAt = Time.time;
+                Refresh();
+            });
             achievements.onClick.AddListener(() => ShowAchievements(true));
             back.onClick.AddListener(() => ShowAchievements(false));
             previous.onClick.AddListener(() => ShowPage(page - 1));
@@ -71,8 +83,23 @@ namespace BrianRhythm
                 mods[i].interactable = Unlocks.IsUnlocked(Unlocks.Mods[i]);
                 mods[i].image.color = Unlocks.ModOn(Unlocks.Mods[i]) ? selected : Color.white;
             }
+            noteSpeedValue.text = $"{JudgeSettings.Current.noteSpeed:0.00}×";
             string lure = Unlocks.NextLure();
             hint.text = lure == "" ? "" : "Next: " + lure;
+        }
+
+        void Update()
+        {
+            if (changedAt >= 0f && Time.time - changedAt > 0.5f)
+            {
+                JudgeSettings.Save();
+                changedAt = -1f;
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (changedAt >= 0f) JudgeSettings.Save();
         }
 
         void ShowAchievements(bool show)

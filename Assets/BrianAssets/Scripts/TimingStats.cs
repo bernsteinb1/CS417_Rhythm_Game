@@ -12,10 +12,11 @@ namespace BrianRhythm
         void Start()
         {
             judge = transform.root.GetComponentInChildren<ComboJudge>();
+            if (judge == null) judge = FindAnyObjectByType<ComboJudge>();
             text = GetComponentInChildren<TextMeshProUGUI>();
             judgeLine = JudgeSettings.JudgeNames[JudgeSettings.Preset];
             foreach (string mod in Unlocks.Mods)
-                if (Unlocks.ModOn(mod)) judgeLine += " + " + mod;
+                if (Unlocks.ModOn(mod) && (judge == null || judge.Lanes || !Unlocks.IsLaneMod(mod))) judgeLine += " + " + mod;
         }
 
         void Update()

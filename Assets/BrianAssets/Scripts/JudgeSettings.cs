@@ -14,6 +14,11 @@ namespace BrianRhythm
         public float holdReleaseWindow = 0.25f;
         public float holdGrace = 0.15f;
         public float slideWindow = 0.1f;
+        public float slideLaneAllowance = 0.5f;
+        public float noteSpeed = 1f;
+        public float tapHue = 37f;
+        public float holdHue = 192f;
+        public float slideHue = 280f;
         public float pressAngle = 50f;
         public float minPressSpeed = 0.4f;
         public bool neighbourLeniency = true;
@@ -103,6 +108,7 @@ namespace BrianRhythm
             }
             for (int i = 0; i < customWindows.Length; i++)
                 customWindows[i] = (float)store.GetDouble("judge.custom." + i, customWindows[i]);
+            current.noteSpeed = Math.Max(1f, Math.Min(3f, current.noteSpeed));
             preset = store.GetInt("judge.preset", Easy);
             if (preset < Easy || preset > Custom || !Unlocked(preset)) preset = Easy;
             ApplyPreset();

@@ -28,6 +28,8 @@ namespace PianoMasters.Notes
         [Tooltip("Thin bar on the note's leading edge: the part that should be on the line when you hit.")]
         [SerializeField] Renderer hitEdge;
 
+        public Color tint = Color.white;
+
         [Tooltip("The glow starts ramping up this many seconds before the note reaches the line.")]
         [SerializeField, Min(0.01f)] float rampSeconds = 0.75f;
 
@@ -116,7 +118,7 @@ namespace PianoMasters.Notes
             if (hitEdge != null)
             {
                 hitEdge.GetPropertyBlock(block);
-                block.SetColor(BaseColorId, Color.Lerp(edgeFarColor, edgeAtLineColor, p));
+                block.SetColor(BaseColorId, Color.Lerp(edgeFarColor, edgeAtLineColor, p) * tint);
                 hitEdge.SetPropertyBlock(block);
             }
         }
@@ -125,7 +127,7 @@ namespace PianoMasters.Notes
         {
             Transform best = null;
             float bestDist = float.MaxValue;
-            foreach (var line in FindObjectsByType<HitLineCountdown>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            foreach (var line in FindObjectsByType<HitLineCountdown>(FindObjectsInactive.Exclude))
             {
                 float d = (line.transform.position - transform.position).sqrMagnitude;
                 if (d < bestDist) { bestDist = d; best = line.transform; }
