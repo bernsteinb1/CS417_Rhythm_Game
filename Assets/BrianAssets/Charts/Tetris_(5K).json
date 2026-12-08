@@ -1,0 +1,1651 @@
+{
+  "title": "Tetris (5K)",
+  "song": "Tetris",
+  "bpm": 149.295,
+  "offset": 0,
+  "beatsPerBar": 4,
+  "lanes": 5,
+  "notes": [
+    {
+      "beat": 0,
+      "lane": 0,
+      "type": "tap",
+      "sound": "E4"
+    },
+    {
+      "beat": 0,
+      "lane": 4,
+      "type": "hold",
+      "length": 3.75,
+      "sound": "E4"
+    },
+    {
+      "beat": 1,
+      "lane": 1,
+      "type": "slide",
+      "sound": "B3"
+    },
+    {
+      "beat": 1.5,
+      "lane": 2,
+      "type": "slide",
+      "sound": "C4"
+    },
+    {
+      "beat": 2,
+      "lane": 3,
+      "type": "slide",
+      "sound": "D4"
+    },
+    {
+      "beat": 3,
+      "lane": 2,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 3.5,
+      "lane": 1,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 4,
+      "lane": 0,
+      "type": "hold",
+      "length": 3.75,
+      "sound": "A3"
+    },
+    {
+      "beat": 4,
+      "lane": 4,
+      "type": "tap",
+      "sound": "A3"
+    },
+    {
+      "beat": 5,
+      "lane": 3,
+      "type": "slide",
+      "sound": "A3"
+    },
+    {
+      "beat": 5.5,
+      "lane": 2,
+      "type": "slide",
+      "sound": "C4"
+    },
+    {
+      "beat": 6,
+      "lane": 1,
+      "type": "slide",
+      "sound": "E4"
+    },
+    {
+      "beat": 7,
+      "lane": 2,
+      "type": "tap",
+      "sound": "D4"
+    },
+    {
+      "beat": 7.5,
+      "lane": 3,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 8,
+      "lane": 0,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "B3"
+    },
+    {
+      "beat": 8,
+      "lane": 4,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "B3"
+    },
+    {
+      "beat": 9,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "beat": 9,
+      "lane": 2,
+      "type": "tap"
+    },
+    {
+      "beat": 9.5,
+      "lane": 1,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 9.5,
+      "lane": 3,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 10,
+      "lane": 2,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "D4"
+    },
+    {
+      "beat": 10,
+      "lane": 4,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "D4"
+    },
+    {
+      "beat": 11,
+      "lane": 1,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "E4"
+    },
+    {
+      "beat": 11,
+      "lane": 3,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "E4"
+    },
+    {
+      "beat": 12,
+      "lane": 0,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "C4"
+    },
+    {
+      "beat": 12,
+      "lane": 4,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "C4"
+    },
+    {
+      "beat": 13,
+      "lane": 1,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "A3"
+    },
+    {
+      "beat": 13,
+      "lane": 3,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "A3"
+    },
+    {
+      "beat": 14,
+      "lane": 2,
+      "type": "tap",
+      "sound": "A3"
+    },
+    {
+      "beat": 14.5,
+      "lane": 2,
+      "type": "tap",
+      "sound": "A3"
+    },
+    {
+      "beat": 15,
+      "lane": 2,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 15.5,
+      "lane": 2,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 16.5,
+      "lane": 0,
+      "type": "tap",
+      "sound": "D4"
+    },
+    {
+      "beat": 17,
+      "lane": 0,
+      "type": "tap",
+      "sound": "D4"
+    },
+    {
+      "beat": 17.5,
+      "lane": 0,
+      "type": "tap",
+      "sound": "F4"
+    },
+    {
+      "beat": 18,
+      "lane": 0,
+      "type": "tap",
+      "sound": "A4"
+    },
+    {
+      "beat": 18.5,
+      "lane": 3,
+      "type": "tap",
+      "sound": "A4"
+    },
+    {
+      "beat": 18.75,
+      "lane": 3,
+      "type": "tap",
+      "sound": "A4"
+    },
+    {
+      "beat": 19,
+      "lane": 2,
+      "type": "tap",
+      "sound": "G4"
+    },
+    {
+      "beat": 19.5,
+      "lane": 1,
+      "type": "tap",
+      "sound": "F4"
+    },
+    {
+      "beat": 20,
+      "lane": 4,
+      "type": "hold",
+      "length": 1.25,
+      "sound": "E4"
+    },
+    {
+      "beat": 21.5,
+      "lane": 4,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 22,
+      "lane": 4,
+      "type": "tap",
+      "sound": "E4"
+    },
+    {
+      "beat": 22.5,
+      "lane": 1,
+      "type": "tap",
+      "sound": "E4"
+    },
+    {
+      "beat": 22.75,
+      "lane": 1,
+      "type": "tap",
+      "sound": "E4"
+    },
+    {
+      "beat": 23,
+      "lane": 2,
+      "type": "tap",
+      "sound": "D4"
+    },
+    {
+      "beat": 23.5,
+      "lane": 3,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 24,
+      "lane": 0,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 24,
+      "lane": 2,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 24.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "beat": 24.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "beat": 25,
+      "lane": 0,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 25,
+      "lane": 2,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 25.5,
+      "lane": 1,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 25.5,
+      "lane": 3,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 26,
+      "lane": 2,
+      "type": "tap",
+      "sound": "D4"
+    },
+    {
+      "beat": 26,
+      "lane": 4,
+      "type": "tap",
+      "sound": "D4"
+    },
+    {
+      "beat": 26.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "beat": 26.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "beat": 27,
+      "lane": 2,
+      "type": "tap",
+      "sound": "E4"
+    },
+    {
+      "beat": 27,
+      "lane": 4,
+      "type": "tap",
+      "sound": "E4"
+    },
+    {
+      "beat": 27.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "beat": 27.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "beat": 28,
+      "lane": 0,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "C4"
+    },
+    {
+      "beat": 28,
+      "lane": 4,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "C4"
+    },
+    {
+      "beat": 29,
+      "lane": 0,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "A3"
+    },
+    {
+      "beat": 29,
+      "lane": 4,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "A3"
+    },
+    {
+      "beat": 30,
+      "lane": 0,
+      "type": "hold",
+      "length": 1.75,
+      "sound": "A3"
+    },
+    {
+      "beat": 30,
+      "lane": 4,
+      "type": "hold",
+      "length": 1.75,
+      "sound": "A3"
+    },
+    {
+      "beat": 32,
+      "lane": 0,
+      "type": "tap",
+      "sound": "E4"
+    },
+    {
+      "beat": 32,
+      "lane": 4,
+      "type": "hold",
+      "length": 2.75,
+      "sound": "E4"
+    },
+    {
+      "beat": 33,
+      "lane": 1,
+      "type": "slide",
+      "sound": "B3"
+    },
+    {
+      "beat": 33.5,
+      "lane": 2,
+      "type": "slide",
+      "sound": "C4"
+    },
+    {
+      "beat": 34,
+      "lane": 3,
+      "type": "slide",
+      "sound": "D4"
+    },
+    {
+      "beat": 34.5,
+      "lane": 2,
+      "type": "slide",
+      "sound": "E4"
+    },
+    {
+      "beat": 34.75,
+      "lane": 1,
+      "type": "slide",
+      "sound": "D4"
+    },
+    {
+      "beat": 35,
+      "lane": 4,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 35.5,
+      "lane": 4,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 36,
+      "lane": 0,
+      "type": "hold",
+      "length": 3.75,
+      "sound": "A3"
+    },
+    {
+      "beat": 36,
+      "lane": 4,
+      "type": "tap",
+      "sound": "A3"
+    },
+    {
+      "beat": 37,
+      "lane": 3,
+      "type": "slide",
+      "sound": "A3"
+    },
+    {
+      "beat": 37.5,
+      "lane": 2,
+      "type": "slide",
+      "sound": "C4"
+    },
+    {
+      "beat": 38,
+      "lane": 1,
+      "type": "slide",
+      "sound": "E4"
+    },
+    {
+      "beat": 39,
+      "lane": 2,
+      "type": "tap",
+      "sound": "D4"
+    },
+    {
+      "beat": 39.5,
+      "lane": 3,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 40,
+      "lane": 0,
+      "type": "tap",
+      "sound": "Ab3"
+    },
+    {
+      "beat": 40,
+      "lane": 4,
+      "type": "hold",
+      "length": 0.5,
+      "sound": "B3"
+    },
+    {
+      "beat": 40.5,
+      "lane": 2,
+      "type": "tap",
+      "sound": "E3"
+    },
+    {
+      "beat": 41,
+      "lane": 0,
+      "type": "tap",
+      "sound": "Ab3"
+    },
+    {
+      "beat": 41.5,
+      "lane": 2,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 41.5,
+      "lane": 4,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 42,
+      "lane": 0,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 42,
+      "lane": 4,
+      "type": "hold",
+      "length": 0.5,
+      "sound": "D4"
+    },
+    {
+      "beat": 42.5,
+      "lane": 2,
+      "type": "tap",
+      "sound": "Ab3"
+    },
+    {
+      "beat": 43,
+      "lane": 0,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 43,
+      "lane": 3,
+      "type": "hold",
+      "length": 0.5,
+      "sound": "E4"
+    },
+    {
+      "beat": 43.5,
+      "lane": 2,
+      "type": "tap",
+      "sound": "Ab3"
+    },
+    {
+      "beat": 44,
+      "lane": 0,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "C4"
+    },
+    {
+      "beat": 44,
+      "lane": 4,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "C4"
+    },
+    {
+      "beat": 45,
+      "lane": 1,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "A3"
+    },
+    {
+      "beat": 45,
+      "lane": 3,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "A3"
+    },
+    {
+      "beat": 46,
+      "lane": 2,
+      "type": "tap",
+      "sound": "A3"
+    },
+    {
+      "beat": 46.5,
+      "lane": 1,
+      "type": "tap",
+      "sound": "A3"
+    },
+    {
+      "beat": 47,
+      "lane": 2,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 47.5,
+      "lane": 3,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 48.5,
+      "lane": 0,
+      "type": "tap",
+      "sound": "D4"
+    },
+    {
+      "beat": 49,
+      "lane": 1,
+      "type": "tap",
+      "sound": "D4"
+    },
+    {
+      "beat": 49.5,
+      "lane": 2,
+      "type": "tap",
+      "sound": "F4"
+    },
+    {
+      "beat": 50,
+      "lane": 3,
+      "type": "tap",
+      "sound": "A4"
+    },
+    {
+      "beat": 50.5,
+      "lane": 4,
+      "type": "slide",
+      "sound": "A4"
+    },
+    {
+      "beat": 50.75,
+      "lane": 3,
+      "type": "slide",
+      "sound": "A4"
+    },
+    {
+      "beat": 51,
+      "lane": 2,
+      "type": "slide",
+      "sound": "G4"
+    },
+    {
+      "beat": 51.5,
+      "lane": 1,
+      "type": "slide",
+      "sound": "F4"
+    },
+    {
+      "beat": 52,
+      "lane": 4,
+      "type": "hold",
+      "length": 1.25,
+      "sound": "E4"
+    },
+    {
+      "beat": 53.5,
+      "lane": 2,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 54,
+      "lane": 1,
+      "type": "tap",
+      "sound": "E4"
+    },
+    {
+      "beat": 54.5,
+      "lane": 0,
+      "type": "slide",
+      "sound": "E4"
+    },
+    {
+      "beat": 54.75,
+      "lane": 1,
+      "type": "slide",
+      "sound": "E4"
+    },
+    {
+      "beat": 55,
+      "lane": 2,
+      "type": "slide",
+      "sound": "D4"
+    },
+    {
+      "beat": 55.5,
+      "lane": 3,
+      "type": "slide",
+      "sound": "B3"
+    },
+    {
+      "beat": 56,
+      "lane": 2,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 56,
+      "lane": 4,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 56.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "beat": 56.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "beat": 57,
+      "lane": 2,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 57,
+      "lane": 4,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 57.5,
+      "lane": 1,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 57.5,
+      "lane": 3,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 58,
+      "lane": 0,
+      "type": "tap",
+      "sound": "D4"
+    },
+    {
+      "beat": 58,
+      "lane": 2,
+      "type": "tap",
+      "sound": "D4"
+    },
+    {
+      "beat": 58.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "beat": 58.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "beat": 59,
+      "lane": 0,
+      "type": "tap",
+      "sound": "E4"
+    },
+    {
+      "beat": 59,
+      "lane": 2,
+      "type": "tap",
+      "sound": "E4"
+    },
+    {
+      "beat": 59.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "beat": 59.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "beat": 60,
+      "lane": 0,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "C4"
+    },
+    {
+      "beat": 60,
+      "lane": 4,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "C4"
+    },
+    {
+      "beat": 61,
+      "lane": 0,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "A3"
+    },
+    {
+      "beat": 61,
+      "lane": 4,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "A3"
+    },
+    {
+      "beat": 62,
+      "lane": 0,
+      "type": "hold",
+      "length": 1.75,
+      "sound": "A3"
+    },
+    {
+      "beat": 62,
+      "lane": 4,
+      "type": "hold",
+      "length": 1.75,
+      "sound": "A3"
+    },
+    {
+      "beat": 64,
+      "lane": 2,
+      "type": "hold",
+      "length": 3.75,
+      "sound": "E4"
+    },
+    {
+      "beat": 64,
+      "lane": 4,
+      "type": "tap",
+      "sound": "E4"
+    },
+    {
+      "beat": 64.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "beat": 65,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "beat": 65.5,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "beat": 66,
+      "lane": 4,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 66.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "beat": 67,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "beat": 67.5,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "beat": 68,
+      "lane": 0,
+      "type": "tap",
+      "sound": "D4"
+    },
+    {
+      "beat": 68,
+      "lane": 2,
+      "type": "hold",
+      "length": 3.75,
+      "sound": "D4"
+    },
+    {
+      "beat": 68.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "beat": 69,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "beat": 69.5,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "beat": 70,
+      "lane": 0,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 70.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "beat": 71,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "beat": 71.5,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "beat": 72,
+      "lane": 2,
+      "type": "hold",
+      "length": 1.5,
+      "sound": "C4"
+    },
+    {
+      "beat": 72,
+      "lane": 4,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 72.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "beat": 73,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "beat": 73.5,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "beat": 74,
+      "lane": 0,
+      "type": "tap",
+      "sound": "A3"
+    },
+    {
+      "beat": 74,
+      "lane": 2,
+      "type": "hold",
+      "length": 1.5,
+      "sound": "A3"
+    },
+    {
+      "beat": 74.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "beat": 75,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "beat": 75.5,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "beat": 76,
+      "lane": 0,
+      "type": "hold",
+      "length": 1.75,
+      "sound": "Ab3"
+    },
+    {
+      "beat": 76,
+      "lane": 4,
+      "type": "hold",
+      "length": 1.75,
+      "sound": "Ab3"
+    },
+    {
+      "beat": 78,
+      "lane": 2,
+      "type": "hold",
+      "length": 1,
+      "sound": "B3"
+    },
+    {
+      "beat": 80,
+      "lane": 2,
+      "type": "hold",
+      "length": 3.75,
+      "sound": "E4"
+    },
+    {
+      "beat": 80,
+      "lane": 4,
+      "type": "tap",
+      "sound": "E4"
+    },
+    {
+      "beat": 80.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "beat": 81,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "beat": 81.5,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "beat": 82,
+      "lane": 4,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 82.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "beat": 83,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "beat": 83.5,
+      "lane": 0,
+      "type": "tap"
+    },
+    {
+      "beat": 84,
+      "lane": 0,
+      "type": "tap",
+      "sound": "D4"
+    },
+    {
+      "beat": 84,
+      "lane": 2,
+      "type": "hold",
+      "length": 3.75,
+      "sound": "D4"
+    },
+    {
+      "beat": 84.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "beat": 85,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "beat": 85.5,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "beat": 86,
+      "lane": 0,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 86.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "beat": 87,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "beat": 87.5,
+      "lane": 4,
+      "type": "tap"
+    },
+    {
+      "beat": 88,
+      "lane": 0,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "C4"
+    },
+    {
+      "beat": 89,
+      "lane": 2,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "E4"
+    },
+    {
+      "beat": 90,
+      "lane": 4,
+      "type": "hold",
+      "length": 1.75,
+      "sound": "A4"
+    },
+    {
+      "beat": 92,
+      "lane": 0,
+      "type": "slide",
+      "sound": "Ab4"
+    },
+    {
+      "beat": 92.5,
+      "lane": 1,
+      "type": "slide"
+    },
+    {
+      "beat": 93,
+      "lane": 2,
+      "type": "slide"
+    },
+    {
+      "beat": 93.5,
+      "lane": 3,
+      "type": "slide"
+    },
+    {
+      "beat": 94,
+      "lane": 4,
+      "type": "slide"
+    },
+    {
+      "beat": 96,
+      "lane": 0,
+      "type": "tap",
+      "sound": "E4"
+    },
+    {
+      "beat": 96,
+      "lane": 4,
+      "type": "hold",
+      "length": 2.75,
+      "sound": "E4"
+    },
+    {
+      "beat": 97,
+      "lane": 1,
+      "type": "slide",
+      "sound": "B3"
+    },
+    {
+      "beat": 97.5,
+      "lane": 2,
+      "type": "slide",
+      "sound": "C4"
+    },
+    {
+      "beat": 98,
+      "lane": 3,
+      "type": "slide",
+      "sound": "D4"
+    },
+    {
+      "beat": 98.5,
+      "lane": 2,
+      "type": "slide",
+      "sound": "E4"
+    },
+    {
+      "beat": 98.75,
+      "lane": 1,
+      "type": "slide",
+      "sound": "D4"
+    },
+    {
+      "beat": 99,
+      "lane": 4,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 99.5,
+      "lane": 4,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 100,
+      "lane": 0,
+      "type": "hold",
+      "length": 3.75,
+      "sound": "A3"
+    },
+    {
+      "beat": 100,
+      "lane": 4,
+      "type": "tap",
+      "sound": "A3"
+    },
+    {
+      "beat": 101,
+      "lane": 3,
+      "type": "slide",
+      "sound": "A3"
+    },
+    {
+      "beat": 101.5,
+      "lane": 2,
+      "type": "slide",
+      "sound": "C4"
+    },
+    {
+      "beat": 102,
+      "lane": 1,
+      "type": "slide",
+      "sound": "E4"
+    },
+    {
+      "beat": 103,
+      "lane": 2,
+      "type": "tap",
+      "sound": "D4"
+    },
+    {
+      "beat": 103.5,
+      "lane": 3,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 104,
+      "lane": 0,
+      "type": "tap",
+      "sound": "Ab3"
+    },
+    {
+      "beat": 104,
+      "lane": 4,
+      "type": "hold",
+      "length": 0.5,
+      "sound": "B3"
+    },
+    {
+      "beat": 104.5,
+      "lane": 2,
+      "type": "tap",
+      "sound": "E3"
+    },
+    {
+      "beat": 105,
+      "lane": 0,
+      "type": "tap",
+      "sound": "Ab3"
+    },
+    {
+      "beat": 105.5,
+      "lane": 2,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 105.5,
+      "lane": 4,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 106,
+      "lane": 0,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 106,
+      "lane": 4,
+      "type": "hold",
+      "length": 0.5,
+      "sound": "D4"
+    },
+    {
+      "beat": 106.5,
+      "lane": 2,
+      "type": "tap",
+      "sound": "Ab3"
+    },
+    {
+      "beat": 107,
+      "lane": 0,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 107,
+      "lane": 3,
+      "type": "hold",
+      "length": 0.5,
+      "sound": "E4"
+    },
+    {
+      "beat": 107.5,
+      "lane": 2,
+      "type": "tap",
+      "sound": "Ab3"
+    },
+    {
+      "beat": 108,
+      "lane": 0,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "C4"
+    },
+    {
+      "beat": 108,
+      "lane": 4,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "C4"
+    },
+    {
+      "beat": 109,
+      "lane": 1,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "A3"
+    },
+    {
+      "beat": 109,
+      "lane": 3,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "A3"
+    },
+    {
+      "beat": 110,
+      "lane": 2,
+      "type": "tap",
+      "sound": "A3"
+    },
+    {
+      "beat": 110.5,
+      "lane": 1,
+      "type": "tap",
+      "sound": "A3"
+    },
+    {
+      "beat": 111,
+      "lane": 2,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 111.5,
+      "lane": 3,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 112.5,
+      "lane": 0,
+      "type": "tap",
+      "sound": "D4"
+    },
+    {
+      "beat": 113,
+      "lane": 1,
+      "type": "tap",
+      "sound": "D4"
+    },
+    {
+      "beat": 113.5,
+      "lane": 2,
+      "type": "tap",
+      "sound": "F4"
+    },
+    {
+      "beat": 114,
+      "lane": 3,
+      "type": "tap",
+      "sound": "A4"
+    },
+    {
+      "beat": 114.5,
+      "lane": 4,
+      "type": "slide",
+      "sound": "A4"
+    },
+    {
+      "beat": 114.75,
+      "lane": 3,
+      "type": "slide",
+      "sound": "A4"
+    },
+    {
+      "beat": 115,
+      "lane": 2,
+      "type": "slide",
+      "sound": "G4"
+    },
+    {
+      "beat": 115.5,
+      "lane": 1,
+      "type": "slide",
+      "sound": "F4"
+    },
+    {
+      "beat": 116,
+      "lane": 4,
+      "type": "hold",
+      "length": 1.25,
+      "sound": "E4"
+    },
+    {
+      "beat": 117.5,
+      "lane": 2,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 118,
+      "lane": 1,
+      "type": "tap",
+      "sound": "E4"
+    },
+    {
+      "beat": 118.5,
+      "lane": 0,
+      "type": "slide",
+      "sound": "E4"
+    },
+    {
+      "beat": 118.75,
+      "lane": 1,
+      "type": "slide",
+      "sound": "E4"
+    },
+    {
+      "beat": 119,
+      "lane": 2,
+      "type": "slide",
+      "sound": "D4"
+    },
+    {
+      "beat": 119.5,
+      "lane": 3,
+      "type": "slide",
+      "sound": "B3"
+    },
+    {
+      "beat": 120,
+      "lane": 2,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 120,
+      "lane": 4,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 120.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "beat": 120.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "beat": 121,
+      "lane": 2,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 121,
+      "lane": 4,
+      "type": "tap",
+      "sound": "B3"
+    },
+    {
+      "beat": 121.5,
+      "lane": 1,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 121.5,
+      "lane": 3,
+      "type": "tap",
+      "sound": "C4"
+    },
+    {
+      "beat": 122,
+      "lane": 0,
+      "type": "tap",
+      "sound": "D4"
+    },
+    {
+      "beat": 122,
+      "lane": 2,
+      "type": "tap",
+      "sound": "D4"
+    },
+    {
+      "beat": 122.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "beat": 122.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "beat": 123,
+      "lane": 0,
+      "type": "tap",
+      "sound": "E4"
+    },
+    {
+      "beat": 123,
+      "lane": 2,
+      "type": "tap",
+      "sound": "E4"
+    },
+    {
+      "beat": 123.5,
+      "lane": 1,
+      "type": "tap"
+    },
+    {
+      "beat": 123.5,
+      "lane": 3,
+      "type": "tap"
+    },
+    {
+      "beat": 124,
+      "lane": 0,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "C4"
+    },
+    {
+      "beat": 124,
+      "lane": 4,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "C4"
+    },
+    {
+      "beat": 125,
+      "lane": 0,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "A3"
+    },
+    {
+      "beat": 125,
+      "lane": 4,
+      "type": "hold",
+      "length": 0.75,
+      "sound": "A3"
+    },
+    {
+      "beat": 126,
+      "lane": 0,
+      "type": "hold",
+      "length": 1.75,
+      "sound": "A3"
+    },
+    {
+      "beat": 126,
+      "lane": 4,
+      "type": "hold",
+      "length": 1.75,
+      "sound": "A3"
+    }
+  ]
+}

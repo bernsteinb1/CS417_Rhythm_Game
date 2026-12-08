@@ -26,9 +26,13 @@ public class Piano : MonoBehaviour
     }
 
     readonly List<Voice> voices = new List<Voice>();
+    KeyboardRegions keyboard;
 
     void Start()
     {
+        keyboard = transform.root.GetComponentInChildren<KeyboardRegions>();
+        if (keyboard == null) keyboard = FindAnyObjectByType<KeyboardRegions>();
+
         foreach (PianoKey key in keys)
             if (key.GetSound() != null && key.GetSound().clip != null) key.GetSound().clip.LoadAudioData();
 
@@ -38,11 +42,19 @@ public class Piano : MonoBehaviour
             go.transform.SetParent(transform, false);
             AudioSource source = go.AddComponent<AudioSource>();
             source.playOnAwake = false;
+            source.spatialBlend = 1f;
+            source.spatialize = true;
+            source.dopplerLevel = 0f;
+            source.rolloffMode = AudioRolloffMode.Logarithmic;
+            source.minDistance = 1f;
+            source.maxDistance = 20f;
             voices.Add(new Voice { source = source });
         }
     }
 
-    public void Play(int note, Transform hand)
+    public void Play(int note, Transform hand) => PlayAt(note, hand, null);
+
+    public void PlayAt(int note, Transform hand, Vector3? at)
     {
         if (note < 0 || note >= keys.Length || voices.Count == 0) return;
         AudioSource sample = keys[note].GetSound();
@@ -67,7 +79,10 @@ public class Piano : MonoBehaviour
 
         voice.source.Stop();
         voice.source.clip = sample.clip;
-        voice.source.spatialBlend = sample.spatialBlend;
+        KeyRegion key = at == null && keyboard != null ? keyboard.Note(note) : null;
+        voice.source.transform.position = at ?? (key != null
+            ? keyboard.ToWorld(new Vector3(key.center, key.top, (key.front + key.back) / 2f))
+            : transform.position);
         voice.volume = sample.volume;
         voice.source.volume = sample.volume;
         voice.source.Play();

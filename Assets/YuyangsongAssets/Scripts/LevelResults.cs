@@ -50,7 +50,7 @@ public class LevelResults : MonoBehaviour
 
         yield return new WaitForSecondsRealtime(1f);
 
-        foreach (AudienceExpression member in audience.Audience)
+        if (audience != null) foreach (AudienceExpression member in audience.Audience)
         {
             if (passed)
             {

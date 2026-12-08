@@ -14,7 +14,7 @@ namespace BrianRhythm
         public event Action<KeyPress> Pressed;
         public event Action<Transform, KeyRegion> Swept;
 
-        public KeyRegion lastKey;
+        public KeyRegion lastKey { get; private set; }
         public float lastSpeed, lastAngle, lastRepeat;
 
         class HandState
@@ -43,7 +43,7 @@ namespace BrianRhythm
         public List<KeyRegion> Span(KeyRegion key)
         {
             var span = new List<KeyRegion> { key };
-            if (settings.neighbourLeniency)
+            if (settings.neighbourLeniency && !keyboard.lanes)
             {
                 if (key.lower != null) span.Add(key.lower);
                 if (key.upper != null) span.Add(key.upper);
@@ -68,6 +68,19 @@ namespace BrianRhythm
             KeyRegion key = KeyUnder(hand);
             return key != null && Span(key).Exists(k => k.note == note);
         }
+
+        public bool IsNear(Transform hand, int note, float lanes)
+        {
+            KeyRegion key = keyboard.Note(note);
+            if (key == null) return false;
+            Vector3 p = keyboard.ToLocal(TipOf(hand));
+            float reach = (key.right - key.left) * lanes;
+            return p.x >= key.left - reach && p.x <= key.right + reach
+                && p.z >= key.front - settings.edgePadding && p.z <= key.back + settings.edgePadding
+                && p.y >= key.top - settings.slideHeight && p.y <= key.top + settings.slideHeight;
+        }
+
+        public bool Lanes => keyboard != null && keyboard.lanes;
 
         void Update()
         {

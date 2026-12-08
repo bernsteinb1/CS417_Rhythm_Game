@@ -13,6 +13,7 @@ namespace BrianRhythm
 
         public bool judged;
         public bool holding;
+        public bool reached;
         public double leftAt = -1;
         public KeyPress press;
     }

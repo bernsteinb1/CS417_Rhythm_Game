@@ -1,7 +1,9 @@
 using System;
+using System.Collections;
 using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.XR;
 
 public class Game : MonoBehaviour
 {
@@ -78,4 +80,13 @@ public class Game : MonoBehaviour
         SceneManager.LoadScene("MainScene");
     }
 
+    IEnumerator Start()
+    {
+        if (rig == null || !ss.HasSetting("eyeOffset")) yield break;
+        float until = Time.time + 5f;
+        while ((rig.CurrentTrackingOriginMode & (TrackingOriginModeFlags.Floor | TrackingOriginModeFlags.Device)) == 0 && Time.time < until) yield return null;
+        yield return null;
+        Transform offset = rig.CameraFloorOffsetObject.transform;
+        offset.localPosition = new Vector3(offset.localPosition.x, (float)ss.GetDouble("eyeOffset"), offset.localPosition.z);
+    }
 }
