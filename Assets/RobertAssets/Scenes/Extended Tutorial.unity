@@ -1294,14 +1294,14 @@ MonoBehaviour:
   chordPassesNeeded: 3
   slidePassesNeeded: 2
   trillPassesNeeded: 2
-  introMaxAttempts: 3
+  introMaxAttempts: 0
   freePlayPresses: 10
   tapPassesNeeded: 3
   holdPassesNeeded: 2
   blackKeyPassesNeeded: 2
   comboNeeded: 5
   specialComboNeeded: 5
-  specialMaxAttempts: 3
+  specialMaxAttempts: 0
   messageText: {fileID: 0}
   fallbackText: 1
   messageSeconds: 6

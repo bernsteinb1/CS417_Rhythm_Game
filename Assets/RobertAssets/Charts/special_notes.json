@@ -1,5 +1,5 @@
 {
-    "title": "Tutorial+?",
+    "title": "Tutorial?",
     "scene": "Extended Tutorial",
     "length": 16,
     "offset": 0.0,
@@ -18,11 +18,12 @@
             { "pitch": "F4", "start": 3 }, { "pitch": "E4", "start": 4 }, { "pitch": "F4", "start": 5 } ] },
         { "notes": [
             { "pitch": "G4", "start": 0 }, { "pitch": "F4", "start": 1 }, { "pitch": "E4", "start": 2 },
-            { "pitch": "D4", "start": 3 }, { "pitch": "C4", "start": 4 },
-            { "pitch": "C#4", "start": 6 }, { "pitch": "D#4", "start": 6 } ] },
+            { "pitch": "D4", "start": 3 }, { "pitch": "C4", "start": 4 } ] },
         { "notes": [
-            { "pitch": "C4", "start": 0 }, { "pitch": "G4", "start": 0 },
-            { "pitch": "F#4", "start": 2 }, { "pitch": "A#4", "start": 2 },
-            { "pitch": "C4", "start": 4 }, { "pitch": "C5", "start": 4 } ] }
+            { "pitch": "C4", "start": 0 ,"hold": 2}, { "pitch": "E4", "start": 0,"hold": 2},
+            { "pitch": "B4", "start": 2,"hold": 2}, { "pitch": "D4", "start": 2,"hold": 2 }] },
+        { "notes": [
+            { "pitch": "G3", "start": 0, "hold": 4 }, { "pitch": "C4", "start": 0, "hold": 4 } 
+        ]}
     ]
 }

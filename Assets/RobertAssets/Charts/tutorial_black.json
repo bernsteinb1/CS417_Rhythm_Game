@@ -6,6 +6,6 @@
     "filepath": "",
     "measures": [
         { "meta": { "tempo": 80.0, "beats": 4, "subdivision": 2 }, "notes": [] },
-        { "notes": [ { "pitch": "C#4", "start": 0 }, { "pitch": "F#4", "start": 4, "hold": 2 } ] }
+        { "notes": [ { "pitch": "C#4", "start": 0 }, { "pitch": "D#4", "start": 4, "hold": 2 } ] }
     ]
 }

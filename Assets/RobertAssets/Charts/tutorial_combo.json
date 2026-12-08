@@ -11,6 +11,8 @@
             { "pitch": "E4", "start": 4 }, { "pitch": "F4", "start": 6 } ] },
         { "notes": [
             { "pitch": "G4", "start": 0 }, { "pitch": "F4", "start": 2 },
-            { "pitch": "E4", "start": 4 }, { "pitch": "D4", "start": 6 } ] }
+            { "pitch": "E4", "start": 4 }, { "pitch": "D4", "start": 6 } ] },
+        { "notes": [
+            { "pitch": "C4", "start": 0, "hold": 2 } ]}
     ]
 }
