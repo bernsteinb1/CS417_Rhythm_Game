@@ -24,6 +24,7 @@ namespace BrianRhythm
     public class KeyboardRegions : MonoBehaviour
     {
         public Transform piano;
+        public bool lanes;
 
         public readonly List<KeyRegion> keys = new List<KeyRegion>();
         public float whiteTop, blackTop;
@@ -71,6 +72,11 @@ namespace BrianRhythm
 
         void Build()
         {
+            if (lanes)
+            {
+                BuildLanes();
+                return;
+            }
             var whites = new List<BoxCollider>();
             var blacks = new List<BoxCollider>();
             foreach (BoxCollider c in piano.GetComponentsInChildren<BoxCollider>())
@@ -114,6 +120,50 @@ namespace BrianRhythm
             keys.AddRange(whiteRow);
             keys.AddRange(blackRow);
             keys.Sort((a, b) => a.note.CompareTo(b.note));
+        }
+
+        void BuildLanes()
+        {
+            var colliders = new List<BoxCollider>();
+            foreach (BoxCollider c in piano.GetComponentsInChildren<BoxCollider>())
+                if (c.transform.parent != null && c.transform.parent.name == "Lanes") colliders.Add(c);
+            if (colliders.Count == 0) return;
+
+            axisUp = piano.up;
+            axisRight = piano.right;
+            axisBack = piano.forward;
+            colliders.Sort((a, b) => Vector3.Dot(Center(a), axisRight).CompareTo(Vector3.Dot(Center(b), axisRight)));
+            origin = Center(colliders[0]);
+
+            Vector3 size = Size(colliders[0]);
+            Vector3 first = ToLocal(Center(colliders[0]));
+            whiteTop = blackTop = first.y + size.y / 2f;
+
+            keys.Clear();
+            for (int i = 0; i < colliders.Count; i++)
+            {
+                Vector3 c = ToLocal(Center(colliders[i]));
+                Vector3 s = Size(colliders[i]);
+                keys.Add(new KeyRegion
+                {
+                    note = i,
+                    key = colliders[i].transform,
+                    center = c.x,
+                    width = s.x,
+                    far = c.z + s.z / 2f,
+                    front = c.z - s.z / 2f,
+                    back = c.z + s.z / 2f,
+                    top = whiteTop,
+                });
+            }
+            for (int i = 0; i < keys.Count; i++)
+            {
+                KeyRegion k = keys[i];
+                k.lower = i > 0 ? keys[i - 1] : null;
+                k.upper = i < keys.Count - 1 ? keys[i + 1] : null;
+                k.left = k.lower != null ? (k.lower.center + k.center) / 2f : k.center - k.width / 2f;
+                k.right = k.upper != null ? (k.center + k.upper.center) / 2f : k.center + k.width / 2f;
+            }
         }
 
         List<KeyRegion> MakeRow(List<BoxCollider> colliders, int[] steps, int perOctave, bool black,

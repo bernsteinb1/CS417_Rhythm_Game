@@ -18,5 +18,6 @@ public class HeightCalibration : MonoBehaviour
 
         float offset = targetEyeHeight.localPosition.y - rig.CameraInOriginSpaceHeight;
         rig.CameraFloorOffsetObject.transform.localPosition += Vector3.up * offset;
+        if (Game.Instance != null) Game.Instance.ss.SetSetting("eyeOffset", (double)rig.CameraFloorOffsetObject.transform.localPosition.y);
     }
 }

@@ -14,6 +14,7 @@ namespace BrianRhythm
         public int earlyCount, lateCount;
         public double meanOffset;
         public bool HasLevel => level != null;
+        public bool Lanes => GetComponent<KeyboardRegions>() is KeyboardRegions k && k.lanes;
 
         public event Action<KeyPress, double> NoteHit;
         public event Action<KeyPress, double> HoldReleased;
@@ -28,7 +29,9 @@ namespace BrianRhythm
         }
 
         PressDetector detector;
+        KeyboardRegions keyboard;
         Piano piano;
+        bool lanes;
         Level level;
         int levelActiveFrame = -1;
         int misses;
@@ -48,15 +51,17 @@ namespace BrianRhythm
         void Start()
         {
             detector = GetComponent<PressDetector>();
+            keyboard = GetComponent<KeyboardRegions>();
+            lanes = keyboard != null && keyboard.lanes;
             level = FindAnyObjectByType<Level>(FindObjectsInactive.Include);
             piano = PianoInput.FindPiano(transform);
-            if (piano != null) piano.Pressed += OnPianoPress;
+            if (piano != null && !lanes) piano.Pressed += OnPianoPress;
             else detector.Pressed += OnPress;
         }
 
         void OnDestroy()
         {
-            if (piano != null) piano.Pressed -= OnPianoPress;
+            if (piano != null && !lanes) piano.Pressed -= OnPianoPress;
             else if (detector != null) detector.Pressed -= OnPress;
         }
 
@@ -87,9 +92,11 @@ namespace BrianRhythm
                     note = n.audioIdx,
                     time = n.startTime,
                     length = n.holdTime,
-                    kind = SlideNotes.Contains(n) ? NoteKind.Slide : n.holdTime >= minHold ? NoteKind.Hold : NoteKind.Tap,
+                    kind = SlideNotes.Contains(n) || n.kind == "slide" ? NoteKind.Slide
+                        : n.kind == "hold" ? NoteKind.Hold : n.kind == "tap" ? NoteKind.Tap
+                        : n.holdTime >= minHold ? NoteKind.Hold : NoteKind.Tap,
                 };
-                foreach (JudgeNote other in notes)
+                if (j.kind != NoteKind.Slide) foreach (JudgeNote other in notes)
                 {
                     if (other.kind == NoteKind.Slide || other.note == j.note || Math.Abs(other.time - j.time) > chordGap) continue;
                     if (other.chord < 0) other.chord = chords++;
@@ -180,6 +187,7 @@ namespace BrianRhythm
 
             n.holding = n.kind == NoteKind.Hold;
             level.HitNote(n.source, time: t);
+            Sound(n, press.hand, !n.holding);
             NoteHit?.Invoke(press, offset);
             hits++;
             meanOffset += (offset * 1000.0 - meanOffset) / hits;
@@ -201,6 +209,7 @@ namespace BrianRhythm
         {
             n.holding = false;
             level.ReleaseNote(n.source, time: time);
+            if (lanes && !string.IsNullOrEmpty(n.source.sound) && piano != null) piano.Release(LoadSong.ParseNote(n.source.sound), n.press.hand);
             double early = n.source.startTime + n.source.holdTime - time - S.holdReleaseWindow;
             if (early > 0) allPerfect = false;
             if (early > S.badWindow) misses++;
@@ -221,10 +230,12 @@ namespace BrianRhythm
                     judge = JudgeSettings.Preset,
                     hidden = Unlocks.ModOn("Hidden"),
                     sudden = Unlocks.ModOn("Sudden"),
+                    lanes = lanes,
+                    fullRandom = Unlocks.ModOn("Full Random"),
                     fullCombo = misses == 0,
                     allPerfect = allPerfect && misses == 0,
                     hits = hits,
-                    accuracy = Unlocks.AccuracyPlaceholder(this),
+                    accuracy = level.Accuracy,
                     meanOffset = meanOffset,
                     maxCombo = level.MaxCombo,
                     recovered = level.Recovered,
@@ -250,10 +261,17 @@ namespace BrianRhythm
 
                 if (!n.judged && n.kind == NoteKind.Slide)
                 {
-                    if (t >= n.time - S.slideWindow && AnyHandOver(n.note))
+                    Transform hand = t >= n.time - S.slideWindow ? HandOver(n.note) : null;
+                    if (hand != null && !n.reached)
+                    {
+                        n.reached = true;
+                        n.press = new KeyPress { hand = hand };
+                    }
+                    if (n.reached && t >= n.time)
                     {
                         n.judged = true;
                         level.HitNote(n.source, time: n.time);
+                        Sound(n, n.press.hand, true);
                     }
                     else if (t > n.time + S.slideWindow) Miss(n);
                 }
@@ -263,11 +281,21 @@ namespace BrianRhythm
             }
         }
 
-        bool AnyHandOver(int note)
+        Transform HandOver(int note)
         {
             foreach (Transform hand in detector.hands)
-                if (detector.IsOver(hand, note)) return true;
-            return false;
+                if (lanes ? detector.IsNear(hand, note, S.slideLaneAllowance) : detector.IsOver(hand, note)) return hand;
+            return null;
+        }
+
+        void Sound(JudgeNote n, Transform hand, bool release)
+        {
+            if (!lanes || piano == null || string.IsNullOrEmpty(n.source.sound)) return;
+            KeyRegion key = keyboard.Note(n.note);
+            if (key == null) return;
+            int sample = LoadSong.ParseNote(n.source.sound);
+            piano.PlayAt(sample, hand, keyboard.ToWorld(new Vector3(key.center, key.top, (key.front + key.back) / 2f)));
+            if (release) piano.Release(sample, hand);
         }
     }
 }

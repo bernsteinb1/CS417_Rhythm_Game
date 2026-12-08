@@ -21,7 +21,7 @@ namespace BrianRhythm
         public static Piano FindPiano(Transform from)
         {
             Piano own = from.root.GetComponentInChildren<Piano>();
-            return own != null ? own : FindAnyObjectByType<Piano>();
+            return own != null ? own : FindAnyObjectByType<Piano>(FindObjectsInactive.Include);
         }
 
         void OnDestroy()
@@ -33,6 +33,7 @@ namespace BrianRhythm
 
         void OnPressed(KeyPress press)
         {
+            if (GetComponent<KeyboardRegions>().lanes) return;
             if (piano == null || press.key.note >= piano.keys.Length) return;
             piano.keys[press.key.note].Hit(press);
             sounding.Add((press.hand, press.key.note));
@@ -40,6 +41,7 @@ namespace BrianRhythm
 
         void OnSwept(Transform hand, KeyRegion key)
         {
+            if (GetComponent<KeyboardRegions>().lanes) return;
             if (piano == null) return;
             piano.Play(key.note, hand);
             sounding.Add((hand, key.note));

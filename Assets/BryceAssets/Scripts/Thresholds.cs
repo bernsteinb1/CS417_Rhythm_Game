@@ -20,6 +20,7 @@ public class Thresholds : MonoBehaviour
         if (e.index == 3) return Game.Instance.ss.IsUnlocked(3);
         if (e.index == 4) return Game.Instance.ss.IsUnlocked(5);
         if (e.index == 5) return Game.Instance.ss.IsUnlocked(7);
+        if (e.index == 6) return Game.Instance.ss.IsUnlocked(3);
         return true;
     }
 

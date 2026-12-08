@@ -96,7 +96,8 @@ namespace PianoMasters.Notes
         /// <summary>Raised whenever a note is spawned.</summary>
         public event Action<Note> NoteSpawned;
 
-        public float LeadTime => SpawnDistance / fallSpeed;
+        float Speed => fallSpeed * JudgeSettings.Current.noteSpeed;
+        public float LeadTime => SpawnDistance / Speed;
 
         /// <summary>The active Note Path, or null when notes fall straight down.</summary>
         public NotePath Path => path != null && path.isActiveAndEnabled ? path : null;
@@ -105,6 +106,7 @@ namespace PianoMasters.Notes
         public float SpawnDistance => Path != null ? Path.Length : spawnHeight;
         public double SongTime => level != null ? level.SongTime : Time.timeAsDouble - demoStart;
         public IReadOnlyList<NoteSpawner> Spawners => spawners;
+        public LoadSong.Note SourceOf(Note note) => live.TryGetValue(note, out LoadSong.Note src) ? src : null;
         public MissPlane MissPlane => missPlane;
 
         readonly List<NoteSpawner> spawners = new List<NoteSpawner>();
@@ -150,8 +152,8 @@ namespace PianoMasters.Notes
             lanes.SetPositionAndRotation(hitLine.position, hitLine.rotation);
 
             int count;
-            if (piano != null && piano.keys != null && piano.keys.Length > 0) count = piano.keys.Length;
-            else if (keyboard != null && keyboard.keys.Count > 0) count = keyboard.keys.Count;
+            if (keyboard != null && keyboard.keys.Count > 0) count = keyboard.keys.Count;
+            else if (piano != null && piano.keys != null && piano.keys.Length > 0) count = piano.keys.Length;
             else count = fallbackLanes;
 
             for (int i = 0; i < count; i++)
@@ -193,7 +195,7 @@ namespace PianoMasters.Notes
             float window = level != null ? Mathf.Max(hitWindow, JudgeSettings.Current.badWindow) : hitWindow;
             Transform t = missPlane.transform;
             t.SetParent(lanes, false);
-            t.localPosition = new Vector3((minX + maxX) * 0.5f, -window * fallSpeed, 0f);
+            t.localPosition = new Vector3((minX + maxX) * 0.5f, -window * Speed, 0f);
             t.localRotation = Quaternion.identity;
             t.localScale = Vector3.one;
             missPlane.Fit(maxX - minX + 2f * missPlaneMargin);
@@ -295,7 +297,8 @@ namespace PianoMasters.Notes
                 {
                     hitTime = n.startTime,
                     holdSeconds = n.holdTime,
-                    type = n.holdTime >= minHoldSeconds ? NoteType.Hold : NoteType.Tap,
+                    type = n.kind == "hold" ? NoteType.Hold : n.kind == "tap" || n.kind == "slide" ? NoteType.Tap
+                        : n.holdTime >= minHoldSeconds ? NoteType.Hold : NoteType.Tap,
                     keyIndex = n.audioIdx,
                     source = n,
                 });
@@ -365,7 +368,7 @@ namespace PianoMasters.Notes
                     if (MissPlane.AnyActive) pair.Key.GetComponent<NoteMotion>()?.Drop();
                     else toMiss.Add(pair.Key);
                 }
-                else if (src.hit && now <= src.startTime + src.holdTime)
+                else if (src.hit)
                 {
                     // Taps end on the hit; Hold / Slide / Trill latch onto the line and drain.
                     if (!NoteMotion.HasDuration(pair.Key.Type)) toEnd.Add(pair.Key);
@@ -454,8 +457,8 @@ namespace PianoMasters.Notes
             }
 
             NoteStats stats = prefab.Stats.Clone();
-            stats.fallSpeed = fallSpeed;
-            stats.height = SpawnDistance - lateBy * fallSpeed;
+            stats.fallSpeed = Speed;
+            stats.height = SpawnDistance - lateBy * Speed;
             stats.hitWindow = level != null ? Mathf.Max(hitWindow, JudgeSettings.Current.badWindow) : hitWindow;
             stats.targetKey = request.keyIndex;
             stats.holdRemaining = NoteMotion.HasDuration(prefab.Type) ? (float)request.holdSeconds : 0f;

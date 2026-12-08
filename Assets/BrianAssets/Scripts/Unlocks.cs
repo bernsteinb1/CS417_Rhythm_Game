@@ -12,7 +12,7 @@ namespace BrianRhythm
     public class SongResult
     {
         public int judge;
-        public bool hidden, sudden, fullCombo, allPerfect;
+        public bool hidden, sudden, fullCombo, allPerfect, lanes, fullRandom;
         public int hits;
         public double accuracy, meanOffset;
         public int maxCombo;
@@ -24,26 +24,50 @@ namespace BrianRhythm
     {
         public static readonly Unlock[] All =
         {
-            Judge(JudgeSettings.Normal, "Score 80% on Easy", r => r.judge >= JudgeSettings.Easy && r.accuracy >= 0.8),
-            Judge(JudgeSettings.Hard, "Score 90% on Normal", r => r.judge >= JudgeSettings.Normal && r.accuracy >= 0.9),
-            Judge(JudgeSettings.Expert, "Score 90% on Hard", r => r.judge >= JudgeSettings.Hard && r.accuracy >= 0.9),
+            Judge(JudgeSettings.Normal, "Get an A rank on Easy", r => r.judge >= JudgeSettings.Easy && Ranked(r, "A")),
+            Judge(JudgeSettings.Hard, "Get an S rank on Normal", r => r.judge >= JudgeSettings.Normal && Ranked(r, "S")),
+            Judge(JudgeSettings.Expert, "Get an SS rank on Hard", r => r.judge >= JudgeSettings.Hard && Ranked(r, "SS")),
             new Unlock
             {
                 name = "Hidden",
-                condition = "Score 85% on Normal",
+                condition = "Get an A rank on Normal",
                 reveal = "Notes vanish before they reach the keys",
-                met = r => r.judge >= JudgeSettings.Normal && r.accuracy >= 0.85,
+                met = r => r.judge >= JudgeSettings.Normal && Ranked(r, "A"),
             },
             new Unlock
             {
                 name = "Sudden",
-                condition = "Score 85% on Normal with Hidden",
+                condition = "Get an A rank on Normal with Hidden",
                 reveal = "Notes appear partway down",
-                met = r => r.judge >= JudgeSettings.Normal && r.hidden && r.accuracy >= 0.85,
+                met = r => r.judge >= JudgeSettings.Normal && r.hidden && Ranked(r, "A"),
+            },
+            new Unlock
+            {
+                name = "Mirror",
+                condition = "Pass a 5K song",
+                reveal = "The lanes are flipped left to right (5K songs)",
+                met = r => r.lanes && Ranked(r, "D"),
+            },
+            new Unlock
+            {
+                name = "Random",
+                condition = "Pass a 5K song",
+                reveal = "The lanes swap places (5K songs)",
+                met = r => r.lanes && Ranked(r, "D"),
+            },
+            new Unlock
+            {
+                name = "Full Random",
+                condition = "Pass a 5K song",
+                reveal = "Every note lands on a random lane (5K songs)",
+                met = r => r.lanes && Ranked(r, "D"),
             },
         };
 
-        public static readonly string[] Mods = { "Hidden", "Sudden" };
+        public static readonly string[] Mods = { "Hidden", "Sudden", "Mirror", "Random", "Full Random" };
+        static readonly string[] laneMods = { "Mirror", "Random", "Full Random" };
+
+        public static bool IsLaneMod(string mod) => Array.IndexOf(laneMods, mod) >= 0;
 
         static Unlock Judge(int judge, string condition, Func<SongResult, bool> met) => new Unlock
         {
@@ -55,7 +79,7 @@ namespace BrianRhythm
 
         static SaveState Store => Game.Instance != null ? Game.Instance.ss : null;
 
-        public static double AccuracyPlaceholder(ComboJudge judge) => 1.0;
+        static bool Ranked(SongResult r, string rank) => SaveState.RankValue(r.rank) >= SaveState.RankValue(rank);
 
         public static bool IsUnlocked(string name)
         {
@@ -69,7 +93,14 @@ namespace BrianRhythm
             return store != null && IsUnlocked(mod) && store.GetBool("mod." + mod);
         }
 
-        public static void SetMod(string mod, bool on) => Store?.SetSetting("mod." + mod, on);
+        public static void SetMod(string mod, bool on)
+        {
+            SaveState store = Store;
+            if (store == null) return;
+            if (on && Array.IndexOf(laneMods, mod) >= 0)
+                foreach (string other in laneMods) store.SetSetting("mod." + other, false);
+            store.SetSetting("mod." + mod, on);
+        }
 
         public static string NextLure()
         {
@@ -129,6 +160,7 @@ namespace BrianRhythm
             Award(store, lines, Achievement.ClearOnExpert, r.judge >= JudgeSettings.Expert);
             Award(store, lines, Achievement.ClearWithHidden, r.hidden);
             Award(store, lines, Achievement.ClearWithSudden, r.sudden);
+            Award(store, lines, Achievement.ClearOnFullRandom, r.lanes && r.fullRandom);
             Award(store, lines, Achievement.OnTheBeat, r.hits > 0 && Math.Abs(r.meanOffset) <= 40.0);
             Award(store, lines, Achievement.ComboBeginner, r.maxCombo >= 10);
             Award(store, lines, Achievement.ComboIntermediate, r.maxCombo >= 20);

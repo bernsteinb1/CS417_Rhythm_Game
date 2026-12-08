@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5K Chart Editor</title>
+<style>
+  :root {
+    --bg: #15171b; --panel: #1d2026; --line: #2c3038; --text: #d8dce4; --muted: #8b93a3;
+    --accent: #9fb8ff; --tap: #f0a35a; --hold: #6aa7f0; --slide: #b48af0; --sel: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.4 system-ui, sans-serif; }
+  body { display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; }
+  header { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header .group { display: flex; gap: 6px; align-items: center; }
+  label { color: var(--muted); }
+  input, select, button { background: #262a32; color: var(--text); border: 1px solid #363b45; border-radius: 4px; padding: 4px 7px; font: inherit; }
+  input[type=number] { width: 78px; }
+  input[type=text] { width: 130px; }
+  button { cursor: pointer; }
+  button:hover { border-color: #4a5160; }
+  button.on { background: #33405c; border-color: var(--accent); color: #fff; }
+  main { display: grid; grid-template-columns: 1fr 250px; min-height: 0; }
+  #stage { position: relative; min-height: 0; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  aside { background: var(--panel); border-left: 1px solid var(--line); padding: 12px; overflow-y: auto; }
+  aside h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  aside section { margin-bottom: 18px; }
+  aside .row { display: flex; justify-content: space-between; align-items: center; margin: 5px 0; gap: 8px; }
+  aside select, aside input { width: 120px; }
+  .keys { color: var(--muted); font-size: 12px; line-height: 1.7; }
+  .keys b { color: var(--text); font-weight: 600; }
+  footer { display: flex; gap: 18px; padding: 5px 12px; background: var(--panel); border-top: 1px solid var(--line); color: var(--muted); font-variant-numeric: tabular-nums; }
+  footer span b { color: var(--text); font-weight: 500; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="group">
+    <button id="newChart" title="Start an empty chart">New</button>
+    <button id="openChart" title="Open a chart .json">Open chart</button>
+    <button id="saveChart" title="Save the chart as .json (Ctrl+S)">Save chart</button>
+    <input id="chartFile" type="file" accept=".json,application/json" class="hidden">
+  </div>
+  <div class="group">
+    <button id="openAudio" title="Load the song's audio file">Load song audio</button>
+    <input id="audioFile" type="file" accept="audio/*" class="hidden">
+    <button id="openSamples" title="Pick the folder with the piano samples (Assets/Resources/PianoKeys)">Load piano samples</button>
+    <input id="sampleDir" type="file" webkitdirectory multiple class="hidden">
+  </div>
+  <div class="group">
+    <label for="title">Title</label><input id="title" type="text">
+    <label for="song">Song</label><input id="song" type="text" title="Audio file name in Assets/Resources/Songs, without extension">
+    <label for="bpm">BPM</label><input id="bpm" type="number" step="0.01" min="1">
+    <label for="offset">Offset (s)</label><input id="offset" type="number" step="0.001">
+    <label for="measure">Beats/bar</label><input id="measure" type="number" step="1" min="1" style="width:52px">
+  </div>
+</header>
+
+<main>
+  <div id="stage"><canvas id="view"></canvas></div>
+  <aside>
+    <section>
+      <h3>Tool</h3>
+      <div class="row" style="justify-content:flex-start;flex-wrap:wrap">
+        <button data-tool="tap" class="tool">Tap</button>
+        <button data-tool="hold" class="tool">Hold</button>
+        <button data-tool="slide" class="tool">Slide</button>
+        <button data-tool="select" class="tool">Select</button>
+      </div>
+      <div class="row"><label for="snap">Grid</label>
+        <select id="snap">
+          <option value="1">1 beat</option><option value="2">1/2</option><option value="3">1/3</option>
+          <option value="4">1/4</option><option value="6">1/6</option><option value="8">1/8</option>
+        </select></div>
+      <div class="row"><label for="newSound">Sound for new notes</label><select id="newSound"></select></div>
+    </section>
+
+    <section>
+      <h3>Selection</h3>
+      <div id="selInfo" class="keys">Nothing selected</div>
+      <div id="selEdit" class="hidden">
+        <div class="row"><label for="selSound">Sound</label><select id="selSound"></select></div>
+        <div class="row"><label for="selType">Type</label>
+          <select id="selType"><option value="tap">Tap</option><option value="hold">Hold</option><option value="slide">Slide</option></select></div>
+        <div class="row" id="selLengthRow"><label for="selLength">Length (beats)</label><input id="selLength" type="number" step="0.125" min="0.125"></div>
+      </div>
+    </section>
+
+    <section>
+      <h3>Playback</h3>
+      <div class="row"><button id="play" style="width:100%">Play (Space)</button></div>
+      <div class="row"><label for="rate">Speed</label>
+        <select id="rate"><option>0.25</option><option>0.5</option><option>0.75</option><option selected>1</option></select></div>
+      <div class="row"><label for="zoom">Zoom</label><input id="zoom" type="range" min="40" max="600" step="10"></div>
+      <div class="row"><label for="musicVol">Music volume</label><input id="musicVol" type="range" min="0" max="1" step="0.05" value="0.8"></div>
+      <div class="row"><label for="noteVol">Note sounds</label><input id="noteVol" type="range" min="0" max="1" step="0.05" value="0.8"></div>
+      <div class="row"><label for="metro">Metronome</label><input id="metro" type="checkbox" style="width:auto"></div>
+    </section>
+
+    <section>
+      <h3>Keys</h3>
+      <div class="keys">
+        <b>1 2 3 4</b> tap / hold / slide / select<br>
+        <b>Click</b> place · <b>drag</b> hold length<br>
+        <b>Right-click</b> delete note<br>
+        <b>Space</b> play / pause<br>
+        <b>Wheel</b> scroll · <b>Ctrl+wheel</b> zoom<br>
+        <b>↑ ↓</b> one grid step · <b>PgUp PgDn</b> one bar<br>
+        <b>[ ]</b> grid finer / coarser · <b>Home</b> start<br>
+        <b>Del</b> delete selection · <b>Ctrl+A</b> all<br>
+        <b>Ctrl+C / Ctrl+V</b> copy / paste at the line<br>
+        <b>Ctrl+Z / Ctrl+Y</b> undo / redo · <b>Ctrl+S</b> save<br>
+        <b>M</b> metronome
+      </div>
+    </section>
+  </aside>
+</main>
+
+<footer>
+  <span>Time <b id="stTime">0:00.000</b></span>
+  <span>Bar <b id="stBar">1.1</b></span>
+  <span>Beat <b id="stBeat">0</b></span>
+  <span>Notes <b id="stNotes">0</b></span>
+  <span id="stMsg"></span>
+</footer>
+
+<script>
+(() => {
+  const LANES = 5;
+  const SOUNDS = ['C3','Db3','D3','Eb3','E3','F3','Gb3','G3','Ab3','A3','Bb3','B3',
+                  'C4','Db4','D4','Eb4','E4','F4','Gb4','G4','Ab4','A4','Bb4','B4','C5'];
+  const COLORS = { tap: '#f0a35a', hold: '#6aa7f0', slide: '#b48af0' };
+  const DRAFT_KEY = 'chartEditor.draft';
+
+  const $ = id => document.getElementById(id);
+  const canvas = $('view'), ctx = canvas.getContext('2d');
+
+  let chart = blankChart();
+  let nextId = 1;
+  let tool = 'tap';
+  let snap = 4;
+  let pxPerBeat = 160;
+  let viewBeat = 0;
+  let selected = new Set();
+  let clipboard = [];
+  let undoStack = [], redoStack = [];
+  let drag = null;
+  let hover = null;
+
+  const audio = new Audio();
+  audio.preservesPitch = true;
+  let audioReady = false;
+  let waveform = null;
+  let actx = null;
+  const samples = {};
+  let playing = false;
+  let clockStart = 0, clockTime = 0;
+  let lastBeat = 0;
+
+  function blankChart() {
+    return { title: 'Tetris (5K)', song: 'Tetris', bpm: 149.295, offset: 0, beatsPerBar: 4, notes: [] };
+  }
+
+  function ensureAudioContext() {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+
+  const timeOf = beat => chart.offset + beat * 60 / chart.bpm;
+  const beatOf = time => (time - chart.offset) * chart.bpm / 60;
+  const step = () => 1 / snap;
+  const snapBeat = b => Math.round(b * snap) / snap;
+  const fmtBeat = b => +b.toFixed(4);
+
+  function message(text) {
+    $('stMsg').textContent = text;
+    clearTimeout(message.t);
+    message.t = setTimeout(() => $('stMsg').textContent = '', 3000);
+  }
+
+  function snapshot() {
+    undoStack.push(JSON.stringify(chart));
+    if (undoStack.length > 300) undoStack.shift();
+    redoStack = [];
+  }
+
+  function changed() {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(chart)); } catch (e) {}
+    refreshSelection();
+    draw();
+  }
+
+  function restore(json) {
+    chart = JSON.parse(json);
+    chart.notes.forEach(n => n.id = nextId++);
+    selected.clear();
+    syncFields();
+    changed();
+  }
+
+  function undo() { if (!undoStack.length) return; redoStack.push(JSON.stringify(chart)); restore(undoStack.pop()); }
+  function redo() { if (!redoStack.length) return; undoStack.push(JSON.stringify(chart)); restore(redoStack.pop()); }
+
+  function layout() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const laneW = Math.max(56, Math.min(110, (w - 260) / LANES));
+    const lanesW = laneW * LANES;
+    const lanesX = Math.max(150, (w - lanesW) / 2);
+    return { w, h, laneW, lanesX, lanesW, waveX: lanesX - 130, waveW: 110, lineY: h - 110 };
+  }
+
+  const yOf = (beat, L) => L.lineY - (beat - viewBeat) * pxPerBeat;
+  const beatAtY = (y, L) => viewBeat + (L.lineY - y) / pxPerBeat;
+
+  function laneAtX(x, L) {
+    const lane = Math.floor((x - L.lanesX) / L.laneW);
+    return lane >= 0 && lane < LANES ? lane : -1;
+  }
+
+  function noteRect(n, L) {
+    const x = L.lanesX + n.lane * L.laneW + 4;
+    const yHead = yOf(n.beat, L);
+    const yEnd = n.type === 'hold' ? yOf(n.beat + n.length, L) : yHead;
+    return { x, w: L.laneW - 8, yHead, yEnd };
+  }
+
+  function noteAt(x, y, L) {
+    for (let i = chart.notes.length - 1; i >= 0; i--) {
+      const n = chart.notes[i], r = noteRect(n, L);
+      if (x < r.x || x > r.x + r.w) continue;
+      if (y <= r.yHead + 8 && y >= r.yEnd - 8) return n;
+    }
+    return null;
+  }
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(canvas.clientWidth * dpr);
+    canvas.height = Math.round(canvas.clientHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function draw() {
+    const L = layout();
+    ctx.clearRect(0, 0, L.w, L.h);
+    ctx.fillStyle = '#15171b';
+    ctx.fillRect(0, 0, L.w, L.h);
+
+    ctx.fillStyle = '#1a1d22';
+    ctx.fillRect(L.lanesX, 0, L.lanesW, L.h);
+    for (let i = 0; i <= LANES; i++) {
+      ctx.fillStyle = '#2a2e36';
+      ctx.fillRect(L.lanesX + i * L.laneW - 0.5, 0, 1, L.h);
+    }
+
+    drawWaveform(L);
+
+    const bottomBeat = beatAtY(L.h, L), topBeat = beatAtY(0, L);
+    const first = Math.ceil(bottomBeat * snap) / snap;
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.textBaseline = 'middle';
+    for (let b = first; b <= topBeat; b += step()) {
+      const beat = fmtBeat(b);
+      const y = Math.round(yOf(beat, L)) + 0.5;
+      const isBeat = Math.abs(beat - Math.round(beat)) < 1e-6;
+      const isBar = isBeat && Math.round(beat) % chart.beatsPerBar === 0;
+      ctx.strokeStyle = isBar ? '#6b7385' : isBeat ? '#3d434f' : '#262a31';
+      ctx.lineWidth = isBar ? 1.5 : 1;
+      ctx.beginPath(); ctx.moveTo(L.lanesX, y); ctx.lineTo(L.lanesX + L.lanesW, y); ctx.stroke();
+      if (isBar) {
+        ctx.fillStyle = '#8b93a3';
+        ctx.textAlign = 'left';
+        ctx.fillText(String(Math.round(beat) / chart.beatsPerBar + 1), L.lanesX + L.lanesW + 8, y);
+      }
+    }
+
+    const sorted = chart.notes.slice().sort((a, b) => a.beat - b.beat);
+    for (const n of sorted) drawNote(n, L, selected.has(n.id), 1);
+
+    if (drag && drag.kind === 'hold') drawNote({ type: 'hold', lane: drag.lane, beat: drag.beat, length: drag.length, sound: $('newSound').value }, L, false, 0.6);
+    if (drag && drag.kind === 'box') {
+      ctx.strokeStyle = '#9fb8ff'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+      ctx.strokeRect(Math.min(drag.x0, drag.x1), Math.min(drag.y0, drag.y1), Math.abs(drag.x1 - drag.x0), Math.abs(drag.y1 - drag.y0));
+      ctx.setLineDash([]);
+    }
+    if (!drag && hover && tool !== 'select' && hover.lane >= 0) {
+      const r = noteRect({ type: 'tap', lane: hover.lane, beat: hover.beat }, L);
+      ctx.strokeStyle = COLORS[tool]; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5;
+      ctx.strokeRect(r.x + 0.5, r.yHead - 6.5, r.w - 1, 12);
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.fillStyle = '#e8ecf4';
+    ctx.fillRect(L.lanesX - 6, L.lineY - 1, L.lanesW + 12, 2);
+    for (let i = 0; i < LANES; i++) {
+      ctx.fillStyle = '#8b93a3'; ctx.textAlign = 'center';
+      ctx.fillText(String(i + 1), L.lanesX + (i + 0.5) * L.laneW, L.lineY + 16);
+    }
+
+    updateStatus();
+  }
+
+  function drawNote(n, L, isSel, alpha) {
+    const r = noteRect(n, L);
+    ctx.globalAlpha = alpha;
+    const color = COLORS[n.type];
+    if (n.type === 'hold') {
+      ctx.fillStyle = color; ctx.globalAlpha = alpha * 0.35;
+      const bw = r.w * 0.5;
+      ctx.fillRect(r.x + (r.w - bw) / 2, r.yEnd, bw, r.yHead - r.yEnd);
+      ctx.globalAlpha = alpha;
+      ctx.fillRect(r.x + 2, r.yEnd - 3, r.w - 4, 4);
+    }
+    ctx.fillStyle = color;
+    if (n.type === 'slide') {
+      const cx = r.x + r.w / 2;
+      ctx.beginPath();
+      ctx.moveTo(r.x, r.yHead); ctx.lineTo(cx, r.yHead - 9); ctx.lineTo(r.x + r.w, r.yHead); ctx.lineTo(cx, r.yHead + 9);
+      ctx.closePath(); ctx.fill();
+    } else {
+      roundRect(r.x, r.yHead - 6, r.w, 12, 3); ctx.fill();
+    }
+    if (isSel) {
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+      roundRect(r.x - 2, Math.min(r.yEnd, r.yHead) - 8, r.w + 4, Math.abs(r.yHead - r.yEnd) + 16, 4); ctx.stroke();
+    }
+    if (n.sound) {
+      ctx.fillStyle = n.type === 'slide' ? '#1b1d22' : '#15171b';
+      ctx.font = '600 10px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(n.sound, r.x + r.w / 2, r.yHead + 0.5);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function roundRect(x, y, w, h, rad) {
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y); ctx.arcTo(x + w, y, x + w, y + h, rad); ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad); ctx.arcTo(x, y, x + w, y, rad); ctx.closePath();
+  }
+
+  function drawWaveform(L) {
+    ctx.fillStyle = '#191b20';
+    ctx.fillRect(L.waveX, 0, L.waveW, L.h);
+    if (!waveform) {
+      ctx.fillStyle = '#5b6372'; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('no audio', L.waveX + L.waveW / 2, L.h / 2);
+      return;
+    }
+    const mid = L.waveX + L.waveW / 2;
+    ctx.fillStyle = '#4b5568';
+    for (let y = 0; y < L.h; y++) {
+      const t = timeOf(beatAtY(y, L));
+      const i = Math.floor(t * waveform.rate);
+      if (i < 0 || i >= waveform.peaks.length) continue;
+      const half = waveform.peaks[i] * (L.waveW / 2 - 4);
+      ctx.fillRect(mid - half, y, half * 2, 1);
+    }
+  }
+
+  function currentTime() {
+    if (!playing) return timeOf(viewBeat);
+    if (audioReady && !audio.paused) return audio.currentTime;
+    return clockTime + (performance.now() - clockStart) / 1000 * Number($('rate').value);
+  }
+
+  function updateStatus() {
+    const t = timeOf(viewBeat);
+    const sign = t < 0 ? '-' : '';
+    const a = Math.abs(t);
+    $('stTime').textContent = `${sign}${Math.floor(a / 60)}:${(a % 60).toFixed(3).padStart(6, '0')}`;
+    const whole = Math.floor(viewBeat + 1e-6);
+    $('stBar').textContent = `${Math.floor(whole / chart.beatsPerBar) + 1}.${(((whole % chart.beatsPerBar) + chart.beatsPerBar) % chart.beatsPerBar) + 1}`;
+    $('stBeat').textContent = fmtBeat(viewBeat);
+    $('stNotes').textContent = chart.notes.length;
+  }
+
+  function refreshSelection() {
+    const notes = chart.notes.filter(n => selected.has(n.id));
+    if (!notes.length) {
+      $('selInfo').textContent = 'Nothing selected';
+      $('selEdit').classList.add('hidden');
+      return;
+    }
+    $('selInfo').textContent = notes.length === 1
+      ? `${notes[0].type} · lane ${notes[0].lane + 1} · beat ${fmtBeat(notes[0].beat)}`
+      : `${notes.length} notes`;
+    $('selEdit').classList.remove('hidden');
+    const same = key => notes.every(n => (n[key] ?? '') === (notes[0][key] ?? ''));
+    $('selSound').value = same('sound') ? (notes[0].sound || '') : '__mixed';
+    $('selType').value = same('type') ? notes[0].type : '';
+    const holds = notes.filter(n => n.type === 'hold');
+    $('selLengthRow').classList.toggle('hidden', !holds.length);
+    if (holds.length) $('selLength').value = holds[0].length;
+  }
+
+  function addNote(n) {
+    const clash = chart.notes.find(o => o.lane === n.lane && Math.abs(o.beat - n.beat) < 1e-6);
+    if (clash) { selected = new Set([clash.id]); refreshSelection(); draw(); return; }
+    snapshot();
+    n.id = nextId++;
+    if (!n.sound) delete n.sound;
+    chart.notes.push(n);
+    selected = new Set([n.id]);
+    preview(n.sound);
+    changed();
+  }
+
+  function deleteNotes(ids) {
+    if (!ids.size) return;
+    snapshot();
+    chart.notes = chart.notes.filter(n => !ids.has(n.id));
+    ids.forEach(id => selected.delete(id));
+    changed();
+  }
+
+  function setTool(t) {
+    tool = t;
+    document.querySelectorAll('.tool').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
+    canvas.style.cursor = t === 'select' ? 'default' : 'crosshair';
+    draw();
+  }
+
+  function setSnap(s) {
+    snap = s;
+    $('snap').value = String(s);
+    draw();
+  }
+
+  function pointer(e) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+  canvas.addEventListener('mousedown', e => {
+    ensureAudioContext();
+    const L = layout(), p = pointer(e);
+    const hit = noteAt(p.x, p.y, L);
+    if (e.button === 2) { if (hit) deleteNotes(new Set([hit.id])); return; }
+    if (e.button !== 0) return;
+
+    if (tool === 'select') {
+      if (hit) {
+        if (e.shiftKey) { selected.has(hit.id) ? selected.delete(hit.id) : selected.add(hit.id); refreshSelection(); draw(); return; }
+        if (!selected.has(hit.id)) selected = new Set([hit.id]);
+        drag = { kind: 'move', startBeat: snapBeat(beatAtY(p.y, L)), startLane: laneAtX(p.x, L), origin: JSON.stringify(chart), moved: false,
+                 base: chart.notes.filter(n => selected.has(n.id)).map(n => ({ id: n.id, beat: n.beat, lane: n.lane })) };
+      } else {
+        if (!e.shiftKey) selected.clear();
+        drag = { kind: 'box', x0: p.x, y0: p.y, x1: p.x, y1: p.y, keep: new Set(selected) };
+      }
+      refreshSelection(); draw();
+      return;
+    }
+
+    const lane = laneAtX(p.x, L);
+    if (lane < 0) return;
+    if (hit) { selected = new Set([hit.id]); refreshSelection(); draw(); return; }
+    const beat = snapBeat(beatAtY(p.y, L));
+    if (tool === 'hold') { drag = { kind: 'hold', lane, beat, length: step() }; draw(); return; }
+    addNote({ type: tool, lane, beat: fmtBeat(beat), sound: $('newSound').value });
+  });
+
+  window.addEventListener('mousemove', e => {
+    const L = layout(), p = pointer(e);
+    const inside = p.x >= 0 && p.y >= 0 && p.x <= L.w && p.y <= L.h;
+    hover = inside ? { lane: laneAtX(p.x, L), beat: snapBeat(beatAtY(p.y, L)) } : null;
+    if (!drag) { if (inside) draw(); return; }
+
+    if (drag.kind === 'hold') {
+      drag.length = Math.max(step(), snapBeat(beatAtY(p.y, L)) - drag.beat);
+    } else if (drag.kind === 'box') {
+      drag.x1 = p.x; drag.y1 = p.y;
+      selected = new Set(drag.keep);
+      const x0 = Math.min(drag.x0, drag.x1), x1 = Math.max(drag.x0, drag.x1);
+      const y0 = Math.min(drag.y0, drag.y1), y1 = Math.max(drag.y0, drag.y1);
+      for (const n of chart.notes) {
+        const r = noteRect(n, L);
+        if (r.x + r.w >= x0 && r.x <= x1 && r.yHead >= y0 && r.yHead <= y1) selected.add(n.id);
+      }
+      refreshSelection();
+    } else if (drag.kind === 'move') {
+      const db = snapBeat(beatAtY(p.y, L)) - drag.startBeat;
+      const lane = laneAtX(p.x, L);
+      const dl = lane >= 0 && drag.startLane >= 0 ? lane - drag.startLane : 0;
+      const minLane = Math.min(...drag.base.map(b => b.lane)), maxLane = Math.max(...drag.base.map(b => b.lane));
+      const dLane = Math.max(-minLane, Math.min(LANES - 1 - maxLane, dl));
+      for (const b of drag.base) {
+        const n = chart.notes.find(x => x.id === b.id);
+        n.beat = fmtBeat(b.beat + db);
+        n.lane = b.lane + dLane;
+      }
+      drag.moved = drag.moved || db !== 0 || dLane !== 0;
+    }
+    draw();
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (d.kind === 'hold') addNote({ type: 'hold', lane: d.lane, beat: fmtBeat(d.beat), length: fmtBeat(d.length), sound: $('newSound').value });
+    else if (d.kind === 'move' && d.moved) { undoStack.push(d.origin); redoStack = []; changed(); }
+    else draw();
+  });
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (e.ctrlKey) {
+      pxPerBeat = Math.max(40, Math.min(600, pxPerBeat * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));
+      $('zoom').value = pxPerBeat;
+    } else if (!playing) {
+      viewBeat = Math.max(beatOf(0) - 4, viewBeat - Math.sign(e.deltaY) * step() * (e.shiftKey ? 4 : 1));
+      viewBeat = snapBeat(viewBeat);
+    }
+    draw();
+  }, { passive: false });
+
+  window.addEventListener('keydown', e => {
+    const typing = ['INPUT', 'SELECT'].includes(document.activeElement.tagName) && document.activeElement.type !== 'range' && document.activeElement.type !== 'checkbox';
+    const ctrl = e.ctrlKey || e.metaKey;
+    if (ctrl && e.key.toLowerCase() === 's') { e.preventDefault(); save(); return; }
+    if (typing) return;
+    if (ctrl && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+    if (ctrl && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+    if (ctrl && e.key.toLowerCase() === 'a') { e.preventDefault(); selected = new Set(chart.notes.map(n => n.id)); refreshSelection(); draw(); return; }
+    if (ctrl && e.key.toLowerCase() === 'c') { copy(); return; }
+    if (ctrl && e.key.toLowerCase() === 'v') { paste(); return; }
+    switch (e.key) {
+      case '1': setTool('tap'); break;
+      case '2': setTool('hold'); break;
+      case '3': setTool('slide'); break;
+      case '4': setTool('select'); break;
+      case ' ': e.preventDefault(); togglePlay(); break;
+      case 'Delete': case 'Backspace': deleteNotes(new Set(selected)); break;
+      case 'ArrowUp': e.preventDefault(); if (!playing) { viewBeat = snapBeat(viewBeat + step()); draw(); } break;
+      case 'ArrowDown': e.preventDefault(); if (!playing) { viewBeat = snapBeat(viewBeat - step()); draw(); } break;
+      case 'PageUp': e.preventDefault(); if (!playing) { viewBeat += chart.beatsPerBar; draw(); } break;
+      case 'PageDown': e.preventDefault(); if (!playing) { viewBeat -= chart.beatsPerBar; draw(); } break;
+      case 'Home': if (!playing) { viewBeat = 0; draw(); } break;
+      case '[': setSnap(nextSnap(1)); break;
+      case ']': setSnap(nextSnap(-1)); break;
+      case 'm': case 'M': $('metro').checked = !$('metro').checked; message('Metronome ' + ($('metro').checked ? 'on' : 'off')); break;
+      case 'Escape': selected.clear(); refreshSelection(); draw(); break;
+    }
+  });
+
+  function nextSnap(dir) {
+    const list = [1, 2, 3, 4, 6, 8];
+    const i = list.indexOf(snap);
+    return list[Math.max(0, Math.min(list.length - 1, i + dir))];
+  }
+
+  function copy() {
+    const notes = chart.notes.filter(n => selected.has(n.id));
+    if (!notes.length) return;
+    const base = Math.min(...notes.map(n => n.beat));
+    clipboard = notes.map(n => ({ ...n, beat: n.beat - base }));
+    message(`Copied ${notes.length} note${notes.length > 1 ? 's' : ''}`);
+  }
+
+  function paste() {
+    if (!clipboard.length) return;
+    snapshot();
+    const at = snapBeat(viewBeat);
+    selected.clear();
+    for (const c of clipboard) {
+      const n = { ...c, beat: fmtBeat(at + c.beat), id: nextId++ };
+      if (chart.notes.some(o => o.lane === n.lane && Math.abs(o.beat - n.beat) < 1e-6)) continue;
+      chart.notes.push(n);
+      selected.add(n.id);
+    }
+    changed();
+  }
+
+  function preview(sound) {
+    if (!sound) return;
+    playSound(sound, 0);
+  }
+
+  function playSound(sound, when) {
+    const ac = ensureAudioContext();
+    const gain = ac.createGain();
+    gain.gain.value = Number($('noteVol').value);
+    gain.connect(ac.destination);
+    const t = ac.currentTime + Math.max(0, when);
+    if (samples[sound]) {
+      const src = ac.createBufferSource();
+      src.buffer = samples[sound];
+      src.connect(gain);
+      gain.gain.setValueAtTime(gain.gain.value, t + 0.6);
+      gain.gain.linearRampToValueAtTime(0, t + 0.9);
+      src.start(t);
+      src.stop(t + 1);
+      return;
+    }
+    const osc = ac.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.value = frequency(sound);
+    osc.connect(gain);
+    gain.gain.setValueAtTime(gain.gain.value * 0.5, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+    osc.start(t);
+    osc.stop(t + 0.55);
+  }
+
+  function click(strong) {
+    const ac = ensureAudioContext();
+    const osc = ac.createOscillator(), gain = ac.createGain();
+    osc.frequency.value = strong ? 1600 : 1100;
+    gain.gain.setValueAtTime(0.25, ac.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.05);
+    osc.connect(gain); gain.connect(ac.destination);
+    osc.start(); osc.stop(ac.currentTime + 0.06);
+  }
+
+  function frequency(name) {
+    const i = SOUNDS.indexOf(name);
+    return 130.81 * Math.pow(2, i / 12);
+  }
+
+  function togglePlay() {
+    ensureAudioContext();
+    if (playing) {
+      playing = false;
+      audio.pause();
+      viewBeat = snapBeat(viewBeat);
+      $('play').textContent = 'Play (Space)';
+      draw();
+      return;
+    }
+    playing = true;
+    $('play').textContent = 'Pause (Space)';
+    const t = timeOf(viewBeat);
+    lastBeat = viewBeat - 1e-6;
+    audio.playbackRate = Number($('rate').value);
+    audio.volume = Number($('musicVol').value);
+    if (audioReady && t >= 0 && t < audio.duration) {
+      audio.currentTime = t;
+      audio.play();
+    } else {
+      clockTime = t;
+      clockStart = performance.now();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function tick() {
+    if (!playing) return;
+    let t = currentTime();
+    if (audioReady && audio.paused && t >= 0 && t < audio.duration && clockTime < 0) {
+      audio.currentTime = t; audio.play();
+    }
+    if (audioReady && audio.ended) { togglePlay(); return; }
+    const beat = beatOf(t);
+    for (const n of chart.notes)
+      if (n.sound && n.beat > lastBeat && n.beat <= beat) playSound(n.sound, 0);
+    if ($('metro').checked) {
+      for (let b = Math.floor(lastBeat) + 1; b <= beat; b++) click(b % chart.beatsPerBar === 0);
+    }
+    lastBeat = beat;
+    viewBeat = beat;
+    draw();
+    requestAnimationFrame(tick);
+  }
+
+  async function loadAudio(file) {
+    audio.src = URL.createObjectURL(file);
+    audioReady = false;
+    await new Promise(r => audio.addEventListener('loadedmetadata', r, { once: true }));
+    audioReady = true;
+    try {
+      const ac = ensureAudioContext();
+      const buffer = await ac.decodeAudioData(await file.arrayBuffer());
+      const rate = 200, count = Math.ceil(buffer.duration * rate);
+      const data = buffer.getChannelData(0), per = Math.floor(buffer.sampleRate / rate);
+      const peaks = new Float32Array(count);
+      let max = 0;
+      for (let i = 0; i < count; i++) {
+        let p = 0;
+        for (let j = i * per; j < Math.min(data.length, (i + 1) * per); j += 4) p = Math.max(p, Math.abs(data[j]));
+        peaks[i] = p; max = Math.max(max, p);
+      }
+      if (max > 0) for (let i = 0; i < count; i++) peaks[i] /= max;
+      waveform = { rate, peaks };
+    } catch (e) { waveform = null; }
+    if (!$('song').value || $('song').value === 'Tetris') {
+      $('song').value = file.name.replace(/\.[^.]+$/, '');
+      chart.song = $('song').value;
+    }
+    message(`Loaded ${file.name} (${audio.duration.toFixed(1)} s)`);
+    changed();
+  }
+
+  async function loadSamples(files) {
+    const ac = ensureAudioContext();
+    let count = 0;
+    for (const f of files) {
+      const name = f.name.replace(/\.[^.]+$/, '');
+      if (!SOUNDS.includes(name) || !/^audio\/|\.wav$|\.ogg$|\.mp3$/i.test(f.type || f.name)) continue;
+      try { samples[name] = await ac.decodeAudioData(await f.arrayBuffer()); count++; } catch (e) {}
+    }
+    message(count ? `Loaded ${count} piano samples` : 'No piano samples found in that folder');
+  }
+
+  function save() {
+    const out = {
+      title: chart.title, song: chart.song, bpm: chart.bpm, offset: chart.offset, beatsPerBar: chart.beatsPerBar, lanes: LANES,
+      notes: chart.notes.slice().sort((a, b) => a.beat - b.beat || a.lane - b.lane).map(n => {
+        const o = { beat: fmtBeat(n.beat), lane: n.lane, type: n.type };
+        if (n.type === 'hold') o.length = fmtBeat(n.length);
+        if (n.sound) o.sound = n.sound;
+        return o;
+      }),
+    };
+    const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (chart.title || 'chart').replace(/[^\w\- ()]+/g, '').trim().replace(/\s+/g, '_') + '.json';
+    a.click();
+    message('Saved ' + a.download);
+  }
+
+  function openChart(text) {
+    const data = JSON.parse(text);
+    if (!Array.isArray(data.notes)) throw new Error('No notes array');
+    snapshot();
+    chart = {
+      title: data.title || '', song: data.song || '', bpm: Number(data.bpm) || 120, offset: Number(data.offset) || 0,
+      beatsPerBar: Number(data.beatsPerBar) || 4,
+      notes: data.notes.map(n => ({
+        id: nextId++, beat: Number(n.beat), lane: Math.max(0, Math.min(LANES - 1, n.lane | 0)),
+        type: ['tap', 'hold', 'slide'].includes(n.type) ? n.type : 'tap',
+        ...(n.type === 'hold' ? { length: Number(n.length) || 1 } : {}),
+        ...(n.sound ? { sound: n.sound } : {}),
+      })),
+    };
+    selected.clear();
+    viewBeat = 0;
+    syncFields();
+    changed();
+    message(`Opened chart with ${chart.notes.length} notes`);
+  }
+
+  function syncFields() {
+    $('title').value = chart.title;
+    $('song').value = chart.song;
+    $('bpm').value = chart.bpm;
+    $('offset').value = chart.offset;
+    $('measure').value = chart.beatsPerBar;
+  }
+
+  function fillSoundList(sel, withMixed) {
+    sel.innerHTML = '';
+    if (withMixed) sel.add(new Option('(mixed)', '__mixed'));
+    sel.add(new Option('none', ''));
+    for (const s of SOUNDS) sel.add(new Option(s, s));
+  }
+
+  fillSoundList($('newSound'), false);
+  fillSoundList($('selSound'), true);
+
+  $('newChart').onclick = () => {
+    if (chart.notes.length && !confirm('Start a new, empty chart? (The current one stays in undo.)')) return;
+    snapshot(); chart = blankChart(); selected.clear(); viewBeat = 0; syncFields(); changed();
+  };
+  $('openChart').onclick = () => $('chartFile').click();
+  $('chartFile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { openChart(await f.text()); } catch (err) { alert('Could not open that chart: ' + err.message); }
+    e.target.value = '';
+  };
+  $('saveChart').onclick = save;
+  $('openAudio').onclick = () => $('audioFile').click();
+  $('audioFile').onchange = e => { const f = e.target.files[0]; if (f) loadAudio(f); e.target.value = ''; };
+  $('openSamples').onclick = () => $('sampleDir').click();
+  $('sampleDir').onchange = e => { loadSamples([...e.target.files]); e.target.value = ''; };
+
+  const field = (id, key, num) => $(id).addEventListener('change', () => {
+    snapshot();
+    const v = num ? parseFloat($(id).value) : $(id).value;
+    if (!num || Number.isFinite(v)) chart[key] = v;
+    if (key === 'beatsPerBar') chart[key] = Math.max(1, Math.round(chart[key]));
+    if (key === 'bpm') chart[key] = Math.max(1, chart[key]);
+    syncFields(); changed();
+  });
+  field('title', 'title', false);
+  field('song', 'song', false);
+  field('bpm', 'bpm', true);
+  field('offset', 'offset', true);
+  field('measure', 'beatsPerBar', true);
+
+  document.querySelectorAll('.tool').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+  $('snap').onchange = () => setSnap(Number($('snap').value));
+  $('zoom').value = pxPerBeat;
+  $('zoom').oninput = () => { pxPerBeat = Number($('zoom').value); draw(); };
+  $('play').onclick = togglePlay;
+  $('rate').onchange = () => { audio.playbackRate = Number($('rate').value); if (playing && !(audioReady && !audio.paused)) { clockTime = currentTime(); clockStart = performance.now(); } };
+  $('musicVol').oninput = () => audio.volume = Number($('musicVol').value);
+
+  $('selSound').onchange = () => {
+    const v = $('selSound').value; if (v === '__mixed') return;
+    snapshot();
+    for (const n of chart.notes) if (selected.has(n.id)) { if (v) n.sound = v; else delete n.sound; }
+    preview(v);
+    changed();
+  };
+  $('selType').onchange = () => {
+    const v = $('selType').value; if (!v) return;
+    snapshot();
+    for (const n of chart.notes) if (selected.has(n.id)) {
+      n.type = v;
+      if (v === 'hold') n.length = n.length || 1; else delete n.length;
+    }
+    changed();
+  };
+  $('selLength').onchange = () => {
+    const v = Math.max(1 / 8, Number($('selLength').value) || 1);
+    snapshot();
+    for (const n of chart.notes) if (selected.has(n.id) && n.type === 'hold') n.length = fmtBeat(v);
+    changed();
+  };
+
+  window.addEventListener('resize', resize);
+
+  try {
+    const draft = localStorage.getItem(DRAFT_KEY);
+    if (draft) { chart = JSON.parse(draft); chart.notes.forEach(n => n.id = nextId++); message('Restored your last draft'); }
+  } catch (e) { chart = blankChart(); }
+  syncFields();
+  setTool('tap');
+  setSnap(4);
+  resize();
+  changed();
+})();
+</script>
+</body>
+</html>

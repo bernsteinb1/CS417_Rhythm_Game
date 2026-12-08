@@ -41,6 +41,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/RobertAssets/Scenes/Extended Tutorial.unity
     guid: 107aae02aee340e0b47bacfff2e7c3fe
+  - enabled: 1
+    path: Assets/Scenes/Lanes.unity
+    guid: 7c643b6965724aaba8e814366aeb5385
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: 71b401662e72a47a4ac0846904d243c3, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

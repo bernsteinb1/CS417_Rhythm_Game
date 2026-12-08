@@ -15,6 +15,7 @@ public class LoadSong : MonoBehaviour
         public bool hit;
         public bool released;
         public bool missed;
+        public string kind, sound;
     };
 
     public class Measure

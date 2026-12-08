@@ -42,11 +42,18 @@ namespace BrianRhythm
                     .Slider("Slide / hold height",  nameof(S.slideHeight),        2,    15,   "cm",  ShowZone)
                     .Slider("Hold release window",  nameof(S.holdReleaseWindow),  0,    500,  "ms")
                     .Slider("Hold grace",           nameof(S.holdGrace),          0,    300,  "ms")
-                    .Slider("Slide window",         nameof(S.slideWindow),        20,   300,  "ms"),
+                    .Slider("Slide window",         nameof(S.slideWindow),        20,   300,  "ms")
+                    .Slider("Slide lane allowance", nameof(S.slideLaneAllowance), 0,    1,    "lane"),
 
                 new OptionGroup("Repeats", S)
                     .Slider("Re-press lift",        nameof(S.repressLift),        1,    15,   "cm",  ShowLift)
                     .Slider("Double-press lockout", nameof(S.doublePressLockout), 0,    200,  "ms",  live: () => detector.lastRepeat),
+
+                new OptionGroup("Notes", S)
+                    .Slider("Note speed",           nameof(S.noteSpeed),          1,    3,    "×")
+                    .Slider("Tap colour",   0, 360, () => S.tapHue,   v => S.tapHue = v,   Hue)
+                    .Slider("Hold colour",  0, 360, () => S.holdHue,  v => S.holdHue = v,  Hue)
+                    .Slider("Slide colour", 0, 360, () => S.slideHue, v => S.slideHue = v, Hue),
 
                 new OptionGroup("Practice room")
                     .Button("Reset to defaults",    ResetSettings)
@@ -71,6 +78,8 @@ namespace BrianRhythm
             if (wall != null) wall.Selected?.preview?.Invoke(lines);
             lines.End();
         }
+
+        static string Hue(float v) => $"<color=#{ColorUtility.ToHtmlStringRGB(NoteColors.Of(v, 0.8f))}>{v:0}°</color>";
 
         void OnDestroy()
         {

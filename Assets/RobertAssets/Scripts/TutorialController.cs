@@ -199,7 +199,7 @@ namespace PianoMasters.Tutorial
             rig = FindAnyObjectByType<NoteSpawnerRig>();
             // Listen to every Piano: the Level prefab carries its own Piano for chart sounds,
             // while player presses arrive on the Piano Assembly's one.
-            pianos.AddRange(FindObjectsByType<Piano>(FindObjectsSortMode.None));
+            pianos.AddRange(FindObjectsByType<Piano>());
             if (level == null || pianos.Count == 0)
             {
                 Debug.LogError("TutorialController: needs a Level and a Piano in the scene.", this);

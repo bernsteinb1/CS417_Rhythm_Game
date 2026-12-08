@@ -68,6 +68,13 @@ public class Level : MonoBehaviour
     /// <param name="leadIn">Seconds from now (or from the end of the last queued note) before the chart starts.</param>
     /// <param name="notes">The chart's notes, in song time.</param>
     /// <returns>The song time at which the chart starts.</returns>
+    public void AddNotes(List<LoadSong.Note> notes)
+    {
+        noteList.AddRange(notes);
+        noteList.Sort((a, b) => a.startTime.CompareTo(b.startTime));
+        maxScore += ComputeMaxScore(notes);
+    }
+
     public double AppendChart(TextAsset chart, out List<LoadSong.Note> notes, double leadIn = 1.0)
     {
         double chartStart = SongTime;
@@ -363,8 +370,9 @@ public class Level : MonoBehaviour
         if (SceneManager.GetActiveScene().name == "Pokemon" && SaveState.RankValue(rank) >= SaveState.RankValue("B")) Thresholds.UnlockThreshold(8);
         
 
-        bool highScore = Game.Instance.ss.AddScore(SceneManager.GetActiveScene().name, (int)score);
-        Game.Instance.ss.SubmitRank(SceneManager.GetActiveScene().name, rank);
+        bool counts = JudgeSettings.Preset != JudgeSettings.Custom;
+        bool highScore = counts && Game.Instance.ss.AddScore(SceneManager.GetActiveScene().name, (int)score);
+        if (counts) Game.Instance.ss.SubmitRank(SceneManager.GetActiveScene().name, rank);
 
         LevelResults.ShowResults(results, score, rank, hits, releases, maxCombo, true, highScore, () =>
         {
