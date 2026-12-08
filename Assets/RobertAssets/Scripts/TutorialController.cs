@@ -105,7 +105,7 @@ namespace PianoMasters.Tutorial
         [Tooltip("Trills to pass (at most one note missed) in the trill lesson.")]
         [SerializeField, Min(1)] int trillPassesNeeded = 2;
         [Tooltip("Tries at each chord / slide / trill lesson before the tutorial moves on anyway. 0 = repeat until passed.")]
-        [SerializeField, Min(0)] int introMaxAttempts = 3;
+        [SerializeField, Min(0)] int introMaxAttempts = 0;
 
         [Header("Thresholds")]
         [Tooltip("Key presses needed in free play.")]
@@ -121,7 +121,7 @@ namespace PianoMasters.Tutorial
         [Tooltip("Good-or-better notes in a row needed to pass the special notes lesson (each key of a chord, slide or trill counts).")]
         [SerializeField, Min(1)] int specialComboNeeded = 8;
         [Tooltip("Tries at the special notes lesson before the tutorial moves on anyway. 0 = repeat until passed.")]
-        [SerializeField, Min(0)] int specialMaxAttempts = 3;
+        [SerializeField, Min(0)] int specialMaxAttempts = 0;
 
         [Header("Pacing")]
         [Tooltip("Optional text that shows each step's message. Left empty, a floating text is made above the hit line (stand-in until pop-ups are hooked up).")]
