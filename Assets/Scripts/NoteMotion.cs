@@ -71,9 +71,16 @@ namespace PianoMasters.Notes
         /// </summary>
         public void Drop()
         {
-            if (!note.IsAlive || note.Engaged) return;
+            if (!note.IsAlive || note.Engaged || Dropped) return;
             note.Stats.hitWindow = 0f;
+            SetDropped();
+        }
+
+        // Sets the Dropped flag and announces it (Note.FlagThrown) so NoteFlagCue can show it.
+        void SetDropped()
+        {
             Dropped = true;
+            note.ThrowFlag(Note.FlagDropped);
         }
 
         /// <summary>Note types that stay on the line for a duration (Hold Remaining).</summary>
@@ -131,7 +138,7 @@ namespace PianoMasters.Notes
 
             // Not started in time: let go of the line and fall into the Miss Plane.
             s.hitWindow = 0f;
-            Dropped = true;
+            SetDropped();
             if (!MissPlane.AnyActive) note.End(NoteEnd.Missed);
         }
 

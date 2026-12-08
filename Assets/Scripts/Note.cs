@@ -26,6 +26,18 @@ namespace PianoMasters.Notes
 
         public bool IsAlive { get; private set; } = true;
 
+        /// <summary>Flag names passed to FlagThrown.</summary>
+        public const string FlagEngaged = "Engaged", FlagDropped = "Dropped";
+
+        /// <summary>
+        /// Raised once when one of the note's flags is set by the player's actions:
+        /// FlagEngaged (Note.Engaged) or FlagDropped (NoteMotion.Dropped). NoteFlagCue shows it.
+        /// </summary>
+        public event Action<Note, string> FlagThrown;
+
+        /// <summary>Raises FlagThrown. Called by Engage() and by NoteMotion when the note is dropped.</summary>
+        public void ThrowFlag(string flag) => FlagThrown?.Invoke(this, flag);
+
         /// <summary>
         /// Hold, Slide and Trill: true once the player has started the note (judged as hit on the line).
         /// An engaged note stays on the line and drains; one that isn't engaged when its Hit Window runs
@@ -36,7 +48,9 @@ namespace PianoMasters.Notes
         /// <summary>Marks a duration note as started. Ignored once the note has ended.</summary>
         public void Engage()
         {
-            if (IsAlive) Engaged = true;
+            if (!IsAlive || Engaged) return;
+            Engaged = true;
+            ThrowFlag(FlagEngaged);
         }
 
         /// <summary>Death: removes the note from play and destroys it.</summary>

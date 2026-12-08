@@ -459,6 +459,7 @@ namespace PianoMasters.Notes
             note.Initialize(stats);
             if (note.GetComponent<NoteMotion>() == null) note.gameObject.AddComponent<NoteMotion>();
             if (note.GetComponent<NoteHitbox>() == null) note.gameObject.AddComponent<NoteHitbox>();
+            if (note.GetComponent<NoteFlagCue>() == null) note.gameObject.AddComponent<NoteFlagCue>();
 
             if (request.source is NoteGroup members && (prefab.Type == NoteType.Slide || prefab.Type == NoteType.Trill))
                 note.SetMembers(members.MemberKeys(), members.MemberOffsets());
