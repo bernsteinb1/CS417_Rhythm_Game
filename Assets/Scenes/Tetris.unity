@@ -2337,7 +2337,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83118f355fa02ce4fbccf51e2ddc7c59, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MovePlayer
-  targetLocation: {x: 5, y: 1.4, z: -6.9}
+  floorLevel: 0.3618539
 --- !u!4 &1248602040
 Transform:
   m_ObjectHideFlags: 0
