@@ -10,6 +10,8 @@ namespace PianoMasters.Notes
     ///
     /// Chart source: Bryce's Level (GetUpcomingNotes + SongTime). If the scene has no Level,
     /// a looping demo pattern is played instead so the notes can be tested on their own.
+    /// Chart notes are Taps or Holds unless RegisterGroups() has grouped them into a Chord, Slide
+    /// or Trill (see NoteGroups); a group spawns one note and follows its members' hits and misses.
     ///
     /// Lanes: each spawner sits on the hit line, directly above its key (the key's top centre,
     /// from KeyboardRegions, projected onto the hit line's local X axis). Notes fall along the
@@ -37,6 +39,8 @@ namespace PianoMasters.Notes
         [SerializeField] Note holdBlackPrefab;
         [Tooltip("Optional. Used for Chord requests; falls back to Tap.")]
         [SerializeField] Note chordPrefab;
+        [Tooltip("Optional. Chords whose keys are all black keys (narrower, darker); falls back to the Chord prefab.")]
+        [SerializeField] Note chordBlackPrefab;
         [Tooltip("Most keys in one chord (one per controller). Extra chart keys are dropped.")]
         [SerializeField, Min(1)] int maxChordKeys = 2;
         [Tooltip("Optional. Used for Slide (glissando) requests; falls back to Hold.")]
@@ -55,9 +59,15 @@ namespace PianoMasters.Notes
         [SerializeField, Min(0f)] float missPlaneMargin = 0.03f;
         [Tooltip("Chart notes caught by the Miss Plane call Level.MissNote() (costs health). Leave off until hits reach Level.HitNote, or every note counts as a miss.")]
         [SerializeField] bool missesCostHealth = false;
+        [Tooltip("A Hold released too early (a Missed Release) lets go of the line and falls into the Miss Plane.")]
+        [SerializeField] bool dropOnEarlyRelease = true;
+
+        [Header("Path")]
+        [Tooltip("Waterfall path the notes follow (Path Following). Uses the one on this GameObject, adding one with default settings if there is none. Disable it for a straight drop.")]
+        [SerializeField] NotePath path;
 
         [Header("Timing")]
-        [Tooltip("Metres above the hit line where notes appear.")]
+        [Tooltip("Metres above the hit line where notes appear, when there is no active Note Path (with one, notes spawn at the start of the path).")]
         [SerializeField, Min(0.05f)] float spawnHeight = 0.6f;
         [Tooltip("Metres per second.")]
         [SerializeField, Min(0.01f)] float fallSpeed = 0.4f;
@@ -87,7 +97,13 @@ namespace PianoMasters.Notes
         public event Action<Note> NoteSpawned;
 
         float Speed => fallSpeed * JudgeSettings.Current.noteSpeed;
-        public float LeadTime => spawnHeight / Speed;
+        public float LeadTime => SpawnDistance / Speed;
+
+        /// <summary>The active Note Path, or null when notes fall straight down.</summary>
+        public NotePath Path => path != null && path.isActiveAndEnabled ? path : null;
+
+        /// <summary>Metres a note travels from where it spawns to the hit line.</summary>
+        public float SpawnDistance => Path != null ? Path.Length : spawnHeight;
         public double SongTime => level != null ? level.SongTime : Time.timeAsDouble - demoStart;
         public IReadOnlyList<NoteSpawner> Spawners => spawners;
         public LoadSong.Note SourceOf(Note note) => live.TryGetValue(note, out LoadSong.Note src) ? src : null;
@@ -96,6 +112,8 @@ namespace PianoMasters.Notes
         readonly List<NoteSpawner> spawners = new List<NoteSpawner>();
         readonly HashSet<LoadSong.Note> queued = new HashSet<LoadSong.Note>();
         readonly Dictionary<Note, LoadSong.Note> live = new Dictionary<Note, LoadSong.Note>();
+        readonly Dictionary<LoadSong.Note, NoteGroup> groupOf = new Dictionary<LoadSong.Note, NoteGroup>();
+        readonly Dictionary<Note, NoteGroup> liveGroups = new Dictionary<Note, NoteGroup>();
         readonly List<Note> toEnd = new List<Note>();
         readonly HashSet<Note> demoAutoPlay = new HashSet<Note>();
         readonly List<Note> toMiss = new List<Note>();
@@ -116,6 +134,9 @@ namespace PianoMasters.Notes
                 var line = FindAnyObjectByType<HitLineCountdown>();
                 hitLine = line != null ? line.transform : transform;
             }
+
+            if (path == null) path = GetComponent<NotePath>();
+            if (path == null) path = gameObject.AddComponent<NotePath>();
 
             BuildLanes();
             SetUpMissPlane();
@@ -187,8 +208,26 @@ namespace PianoMasters.Notes
 
         void OnNoteCaught(MissPlane plane, Note note)
         {
-            if (missesCostHealth && level != null && live.ContainsKey(note))
+            if (missesCostHealth && level != null && (live.ContainsKey(note) || liveGroups.ContainsKey(note)))
                 level.MissNote();
+        }
+
+        /// <summary>
+        /// Shows each group's chart notes as one Chord, Slide or Trill note. Call in the same frame
+        /// the notes are added to the Level (e.g. right after Level.AppendChart), before they are queued.
+        /// </summary>
+        public void RegisterGroups(IEnumerable<NoteGroup> groups)
+        {
+            foreach (NoteGroup g in groups)
+            {
+                if (g == null || g.members.Count < 2) continue;
+                if (g.members.Exists(m => queued.Contains(m) || groupOf.ContainsKey(m)))
+                {
+                    Debug.LogWarning($"NoteSpawnerRig: a {g.type} group was registered after its notes were queued; showing them separately.", this);
+                    continue;
+                }
+                foreach (LoadSong.Note m in g.members) groupOf[m] = g;
+            }
         }
 
         // Lane i = semitone i from the lowest key, the same index as Piano.keys and the chart's audioIdx.
@@ -239,6 +278,13 @@ namespace PianoMasters.Notes
             {
                 if (!queued.Add(n)) continue;
 
+                // Grouped notes: the leader spawns the group's note, the rest spawn nothing.
+                if (groupOf.TryGetValue(n, out NoteGroup group))
+                {
+                    if (n == group.Leader) EnqueueGroup(group);
+                    continue;
+                }
+
                 if (n.audioIdx < 0 || n.audioIdx >= spawners.Count)
                 {
                     if (!warnedKeyRange)
@@ -257,6 +303,29 @@ namespace PianoMasters.Notes
                     source = n,
                 });
             }
+        }
+
+        void EnqueueGroup(NoteGroup g)
+        {
+            int key = g.Leader.audioIdx;
+            int[] others = g.OtherKeys();
+            if (key < 0 || key >= spawners.Count || Array.Exists(others, k => k < 0 || k >= spawners.Count))
+            {
+                if (!warnedKeyRange)
+                    Debug.LogWarning($"NoteSpawnerRig: a {g.type} group uses a key with no spawner ({spawners.Count} lanes).", this);
+                warnedKeyRange = true;
+                return;
+            }
+
+            spawners[key].Enqueue(new SpawnRequest
+            {
+                hitTime = g.StartTime,
+                holdSeconds = g.Duration(),
+                type = g.type,
+                keyIndex = key,
+                otherKeys = others,
+                source = g,
+            });
         }
 
         // Up-and-down scale over the first demoKeys lanes (all by default); every Nth note is a hold.
@@ -302,14 +371,60 @@ namespace PianoMasters.Notes
                 else if (src.hit)
                 {
                     // Taps end on the hit; Hold / Slide / Trill latch onto the line and drain.
-                    if (NoteMotion.HasDuration(pair.Key.Type)) pair.Key.Engage();
-                    else toEnd.Add(pair.Key);
+                    if (!NoteMotion.HasDuration(pair.Key.Type)) toEnd.Add(pair.Key);
+                    else if (!src.released) pair.Key.Engage();
+                    else if (dropOnEarlyRelease && MissPlane.AnyActive && ReleasedTooEarly(src, now))
+                        pair.Key.GetComponent<NoteMotion>()?.LetGo();
                 }
             }
+            foreach (var pair in liveGroups) ApplyGroupHits(pair.Key, pair.Value, now);
             foreach (Note n in toEnd) n.End(NoteEnd.Hit);
             foreach (Note n in toMiss) n.End(NoteEnd.Missed);
             toEnd.Clear();
             toMiss.Clear();
+        }
+
+        // Same test as ComboJudge's Missed Release. The judge reports a release Hold Grace after the
+        // hand left the key, so add that back to estimate when it actually let go.
+        static bool ReleasedTooEarly(LoadSong.Note src, double now)
+        {
+            JudgeSettings j = JudgeSettings.Current;
+            double early = src.startTime + src.holdTime - now + j.holdGrace - j.holdReleaseWindow;
+            return early > j.badWindow;
+        }
+
+        // Chord: Keys Remaining counts the unstruck keys; all struck = hit, any key missed = the chord falls.
+        // Slide / Trill: the first note starts it (it latches onto the line and drains); missing the
+        // first note drops it. Trill Notes counts the trill notes not yet played.
+        void ApplyGroupHits(Note note, NoteGroup g, double now)
+        {
+            if (!note.IsAlive) return;
+            NoteStats s = note.Stats;
+            int unplayed = g.members.FindAll(m => !m.hit).Count;
+
+            if (g.type == NoteType.Chord)
+            {
+                s.keysRemaining = Mathf.Min(unplayed, s.keysRemaining);
+                if (unplayed == 0) toEnd.Add(note);
+                else if (g.members.Exists(m => m.missed)) MissGroup(note);
+                return;
+            }
+
+            if (note.Type == NoteType.Trill) s.trillNotes = unplayed;
+
+            if (note.Engaged) return;
+            if (g.Leader.missed) MissGroup(note);
+            else if (g.Leader.hit && now <= g.EndTime)
+            {
+                if (NoteMotion.HasDuration(note.Type)) note.Engage();
+                else toEnd.Add(note);
+            }
+        }
+
+        void MissGroup(Note note)
+        {
+            if (MissPlane.AnyActive) note.GetComponent<NoteMotion>()?.Drop();
+            else toMiss.Add(note);
         }
 
         // Demo stand-in for a player: plays the chosen notes the moment they reach the line.
@@ -333,6 +448,7 @@ namespace PianoMasters.Notes
             {
                 if (prefab == tapPrefab && tapBlackPrefab != null) prefab = tapBlackPrefab;
                 else if (prefab == holdPrefab && holdBlackPrefab != null) prefab = holdBlackPrefab;
+                else if (prefab == chordPrefab && chordBlackPrefab != null && AllBlack(request.otherKeys)) prefab = chordBlackPrefab;
             }
             if (prefab == null)
             {
@@ -342,28 +458,44 @@ namespace PianoMasters.Notes
 
             NoteStats stats = prefab.Stats.Clone();
             stats.fallSpeed = Speed;
-            stats.height = spawnHeight - lateBy * Speed;
+            stats.height = SpawnDistance - lateBy * Speed;
             stats.hitWindow = level != null ? Mathf.Max(hitWindow, JudgeSettings.Current.badWindow) : hitWindow;
             stats.targetKey = request.keyIndex;
             stats.holdRemaining = NoteMotion.HasDuration(prefab.Type) ? (float)request.holdSeconds : 0f;
             if (request.otherKeys != null) stats.otherKeys = (int[])request.otherKeys.Clone();
             if (prefab.Type == NoteType.Chord && stats.otherKeys.Length > maxChordKeys - 1)
                 Array.Resize(ref stats.otherKeys, maxChordKeys - 1); // Initialize() sets Keys Remaining from this
+            if (prefab.Type == NoteType.Trill && request.source is NoteGroup trill)
+                stats.trillNotes = trill.members.Count;
 
             Note note = Instantiate(prefab, spawner.transform);
             note.transform.localPosition = new Vector3(0f, stats.height, 0f);
             note.transform.localRotation = Quaternion.identity;
+            if (Path != null) Path.Place(note.transform, stats.height);
             note.Initialize(stats);
             if (note.GetComponent<NoteMotion>() == null) note.gameObject.AddComponent<NoteMotion>();
             if (note.GetComponent<NoteHitbox>() == null) note.gameObject.AddComponent<NoteHitbox>();
+            if (note.GetComponent<NoteFlagCue>() == null) note.gameObject.AddComponent<NoteFlagCue>();
+
+            if (request.source is NoteGroup members && (prefab.Type == NoteType.Slide || prefab.Type == NoteType.Trill))
+                note.SetMembers(members.MemberKeys(), members.MemberOffsets());
 
             if (request.source is LoadSong.Note src)
                 live[note] = src;
+            else if (request.source is NoteGroup group)
+                liveGroups[note] = group;
             if (request.demoAutoPlay)
                 demoAutoPlay.Add(note);
             note.Ended += OnNoteEnded;
 
             NoteSpawned?.Invoke(note);
+        }
+
+        bool AllBlack(int[] keys)
+        {
+            if (keys == null) return true;
+            foreach (int k in keys) if (!IsBlackKey(k)) return false;
+            return true;
         }
 
         static readonly bool[] BlackInOctave = { false, true, false, true, false, false, true, false, true, false, true, false };
@@ -391,6 +523,7 @@ namespace PianoMasters.Notes
         void OnNoteEnded(Note note, NoteEnd reason)
         {
             live.Remove(note);
+            liveGroups.Remove(note); // groupOf keeps the members, so late ones of a dropped group never spawn alone
             demoAutoPlay.Remove(note);
 
             ParticleSystem effect = reason switch

@@ -39,6 +39,9 @@ EditorBuildSettings:
     path: Assets/Scenes/JingleBells.unity
     guid: 777f4c314ffcc2d4ea6ebbf3bdc52664
   - enabled: 1
+    path: Assets/RobertAssets/Scenes/Extended Tutorial.unity
+    guid: 107aae02aee340e0b47bacfff2e7c3fe
+  - enabled: 1
     path: Assets/Scenes/Lanes.unity
     guid: 7c643b6965724aaba8e814366aeb5385
   m_configObjects:

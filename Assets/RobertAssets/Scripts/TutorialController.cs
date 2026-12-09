@@ -2,12 +2,13 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using BrianRhythm;
+using PianoMasters.Notes;
 using TMPro;
 using UnityEngine;
 
 namespace PianoMasters.Tutorial
 {
-    public enum TutorialStep { Welcome, Tap, Hold, Combo, Song, Done }
+    public enum TutorialStep { Welcome, Tap, Hold, BlackKeys, Combo, Song, Chord, Slide, Trill, Special, Done }
 
     public enum AttemptResult
     {
@@ -41,8 +42,10 @@ namespace PianoMasters.Tutorial
     }
 
     /// <summary>
-    /// Runs the tutorial level: free play, then tap / hold / combo lessons that repeat until passed,
-    /// then Hot Cross Buns and the results screen. Each lesson chart is appended to the Level's
+    /// Runs the tutorial level: free play, then tap / hold / black-key / combo lessons that repeat until passed,
+    /// then Hot Cross Buns and the results screen. With a Special Chart assigned (the Extended
+    /// Tutorial scene), Chord, Slide and Trill lessons and a mixed combo lesson follow Hot Cross Buns; the
+    /// shipping Tutorial scene leaves it empty and runs exactly as before. Each lesson chart is appended to the Level's
     /// timeline (Level.AppendChart), so the note spawner and judge run exactly as in a song.
     ///
     /// Pop-ups hook in through the events: StepStarted (step messages), AttemptJudged (per-note
@@ -56,12 +59,21 @@ namespace PianoMasters.Tutorial
         public static readonly Dictionary<TutorialStep, string> DefaultMessages = new Dictionary<TutorialStep, string>
         {
             [TutorialStep.Welcome] = "Welcome to Piano Masters! You are a pianist playing some of the world's most difficult repertoire. " +
-                                     "First let's learn to play the piano. Move your controllers into the keys to play a note. Try playing some notes.",
-            [TutorialStep.Tap] = "Great! Now let's try playing in beat. You will hear four beats, then hit the indicated key when the fifth beat would be.",
-            [TutorialStep.Hold] = "There are also different types of notes. You have just seen tap notes, but there are also hold notes. " +
-                                  "This time, press down on the fifth beat and then lift up on the sixth beat.",
+                                     "First let's learn to play the piano. Tap the piano keys with your controllers to play a note. Try playing some notes!",
+            [TutorialStep.Tap] = "Great! Now let's try playing in tempo. You will hear four clicks, then play the key indicated by the falling note as it hits the white line in front of you.",
+            [TutorialStep.Hold] = "There are also different types of notes. You have just seen tap notes, but there are also hold notes, indicated by a different color and a long tail." +
+                                  "This time, press down as the head of the note hits the white line and HOLD at the key until the tail of the note has passed through the white line as well. ",
+            [TutorialStep.BlackKeys] = "Notes over the black keys look a little different: they are narrower and slightly darker in color. " +
+                                       "You play them the same way. Tap the indicated black key for the short note, and hold the black key for the one with a tail.",
             [TutorialStep.Combo] = "When you get more keys right in a row, you build a combo, which gives you more points for each note you hit. " +
                                    "Your combo breaks if you miss a note.",
+            [TutorialStep.Chord] = "Some notes use more than one key. A CHORD has two heads joined by a bar: " +
+                                   "hit both keys at the same time, one with each hand.",
+            [TutorialStep.Slide] = "A SLIDE is a slanted ribbon that sweeps across the keys. When its head reaches the white line, " +
+                                   "keep your controller low over the keys and glide it along with the head. No need to press: just stay over each key as the head passes it.",
+            [TutorialStep.Trill] = "A TRILL has two heads sharing one body. Tap the key whose head is lit, one hand on each key, " +
+                                   "switching back and forth until the body has passed through the white line.",
+            [TutorialStep.Special] = "Now put them together! Chords, slides and trills are mixed in this one. Every key counts toward your combo.",
             [TutorialStep.Song] = "Now let's try playing a song!",
             [TutorialStep.Done] = "Each time you clear a song, you will get a rank for how many points you got. Have fun!",
         };
@@ -73,8 +85,27 @@ namespace PianoMasters.Tutorial
         [Header("Charts")]
         [SerializeField] TextAsset tapChart;
         [SerializeField] TextAsset holdChart;
+        [Tooltip("Black-key notes lesson (tutorial_black.json). Left empty, the lesson is skipped.")]
+        [SerializeField] TextAsset blackKeyChart;
         [SerializeField] TextAsset comboChart;
         [SerializeField] TextAsset songChart;
+        [Header("Extended Tutorial (leave empty in the shipping Tutorial)")]
+        [Tooltip("Chord lesson after Hot Cross Buns (special_chord.json). Left empty, the lesson is skipped.")]
+        [SerializeField] TextAsset chordChart;
+        [Tooltip("Slide lesson (special_slide.json). Left empty, the lesson is skipped.")]
+        [SerializeField] TextAsset slideChart;
+        [Tooltip("Trill lesson (special_trill.json). Left empty, the lesson is skipped.")]
+        [SerializeField] TextAsset trillChart;
+        [Tooltip("Mixed Chord / Slide / Trill combo lesson (special_notes.json). Left empty, the lesson is skipped.")]
+        [SerializeField] TextAsset specialChart;
+        [Tooltip("Chords to pass (both keys good) in the chord lesson.")]
+        [SerializeField, Min(1)] int chordPassesNeeded = 3;
+        [Tooltip("Slides to pass (at most one key missed) in the slide lesson.")]
+        [SerializeField, Min(1)] int slidePassesNeeded = 2;
+        [Tooltip("Trills to pass (at most one note missed) in the trill lesson.")]
+        [SerializeField, Min(1)] int trillPassesNeeded = 2;
+        [Tooltip("Tries at each chord / slide / trill lesson before the tutorial moves on anyway. 0 = repeat until passed.")]
+        [SerializeField, Min(0)] int introMaxAttempts = 0;
 
         [Header("Thresholds")]
         [Tooltip("Key presses needed in free play.")]
@@ -83,8 +114,14 @@ namespace PianoMasters.Tutorial
         [SerializeField, Min(1)] int tapPassesNeeded = 3;
         [Tooltip("Good-or-better holds needed to pass the hold lesson.")]
         [SerializeField, Min(1)] int holdPassesNeeded = 2;
+        [Tooltip("Good black-key notes needed to pass the black-key lesson.")]
+        [SerializeField, Min(1)] int blackKeyPassesNeeded = 2;
         [Tooltip("Good-or-better notes in a row needed to pass the combo lesson.")]
         [SerializeField, Min(1)] int comboNeeded = 6;
+        [Tooltip("Good-or-better notes in a row needed to pass the special notes lesson (each key of a chord, slide or trill counts).")]
+        [SerializeField, Min(1)] int specialComboNeeded = 8;
+        [Tooltip("Tries at the special notes lesson before the tutorial moves on anyway. 0 = repeat until passed.")]
+        [SerializeField, Min(0)] int specialMaxAttempts = 0;
 
         [Header("Pacing")]
         [Tooltip("Optional text that shows each step's message. Left empty, a floating text is made above the hit line (stand-in until pop-ups are hooked up).")]
@@ -132,6 +169,9 @@ namespace PianoMasters.Tutorial
         readonly Dictionary<LoadSong.Note, double> releases = new Dictionary<LoadSong.Note, double>();
         readonly List<AudioSource> clicks = new List<AudioSource>();
         readonly List<Piano> pianos = new List<Piano>();
+        NoteSpawnerRig rig;
+        List<NoteGroup> chartGroups = new List<NoteGroup>(); // groups of the chart last played
+        readonly HashSet<LoadSong.Note> glideNotes = new HashSet<LoadSong.Note>(); // slide keys, judged by hovering
         int freePlayCount;
         bool continued;
         bool perfect = true; 
@@ -156,6 +196,7 @@ namespace PianoMasters.Tutorial
         {
             if (level == null) level = FindAnyObjectByType<Level>(FindObjectsInactive.Include);
             if (judge == null) judge = FindAnyObjectByType<ComboJudge>();
+            rig = FindAnyObjectByType<NoteSpawnerRig>();
             // Listen to every Piano: the Level prefab carries its own Piano for chart sounds,
             // while player presses arrive on the Piano Assembly's one.
             pianos.AddRange(FindObjectsByType<Piano>());
@@ -176,7 +217,7 @@ namespace PianoMasters.Tutorial
             FreePlayProgress += (n, needed) => { progressLine = $"{n} / {needed}"; RefreshText(); };
             LessonProgress += (step, n, needed) =>
             {
-                progressLine = step == TutorialStep.Combo ? $"Best streak {n} / {needed}" : $"Passed {n} / {needed}";
+                progressLine = step == TutorialStep.Combo || step == TutorialStep.Special ? $"Best streak {n} / {needed}" : $"Passed {n} / {needed}";
                 RefreshText();
             };
             AttemptJudged += a =>
@@ -214,6 +255,8 @@ namespace PianoMasters.Tutorial
             // 2-4. Lessons, each repeated until passed
             yield return Lesson(TutorialStep.Tap, tapChart, tapPassesNeeded, streak: false);
             yield return Lesson(TutorialStep.Hold, holdChart, holdPassesNeeded, streak: false);
+            if (blackKeyChart != null)
+                yield return Lesson(TutorialStep.BlackKeys, blackKeyChart, blackKeyPassesNeeded, streak: false);
             yield return Lesson(TutorialStep.Combo, comboChart, comboNeeded, streak: true);
 
             // 5. Hot Cross Buns, scored from zero
@@ -222,34 +265,65 @@ namespace PianoMasters.Tutorial
             level.ResetStats();
             yield return PlayChart(TutorialStep.Song, songChart, null);
             ThresholdCleared?.Invoke(TutorialStep.Song);
+            bool corePerfect = perfect; // the achievement only covers the shipping tutorial's steps
 
-            // 6. Rank and back to the menu (Level.EndLevel shows the results screen first)
+            // 6. Extended Tutorial only: Chord, Slide and Trill notes one at a time, then mixed as a combo challenge
+            if (chordChart != null)
+                yield return Lesson(TutorialStep.Chord, chordChart, chordPassesNeeded, streak: false, maxAttempts: introMaxAttempts);
+            if (slideChart != null)
+                yield return Lesson(TutorialStep.Slide, slideChart, slidePassesNeeded, streak: false, maxAttempts: introMaxAttempts);
+            if (trillChart != null)
+                yield return Lesson(TutorialStep.Trill, trillChart, trillPassesNeeded, streak: false, maxAttempts: introMaxAttempts);
+            if (specialChart != null)
+                yield return Lesson(TutorialStep.Special, specialChart, specialComboNeeded, streak: true, maxAttempts: specialMaxAttempts);
+
+            // 7. Rank and back to the menu (Level.EndLevel shows the results screen first)
             ShowStep(TutorialStep.Done);
-            if (perfect && !Game.Instance.ss.HasAchievement((int)Achievement.TutorialMaster)) Game.Instance.ss.UnlockAchievement((int)Achievement.TutorialMaster);
+            if (corePerfect && !Game.Instance.ss.HasAchievement((int)Achievement.TutorialMaster)) Game.Instance.ss.UnlockAchievement((int)Achievement.TutorialMaster);
             level.EndLevel();
         }
 
-        IEnumerator Lesson(TutorialStep step, TextAsset chart, int needed, bool streak)
+        IEnumerator Lesson(TutorialStep step, TextAsset chart, int needed, bool streak, int maxAttempts = 0)
         {
             ShowStep(step);
             yield return WaitForContinue();
 
-            int progress = 0;
+            int progress = 0, attempts = 0;
             var results = new List<TutorialAttempt>();
             while (true)
             {
+                attempts++;
                 results.Clear();
                 yield return PlayChart(step, chart, results);
 
                 if (streak) progress = Math.Max(progress, BestStreak(results));
+                else if (UsesGroups(step)) progress += GroupPasses(results);
                 else foreach (TutorialAttempt a in results) if (a.Success) progress++;
                 progress = Math.Min(progress, needed);
                 LessonProgress?.Invoke(step, progress, needed);
 
                 if (progress >= needed) break;
+                if (maxAttempts > 0 && attempts >= maxAttempts) yield break; // move on without clearing the threshold
                 yield return new WaitForSeconds(retryPause);
             }
             ThresholdCleared?.Invoke(step);
+        }
+
+        static bool UsesGroups(TutorialStep step) =>
+            step == TutorialStep.Chord || step == TutorialStep.Slide || step == TutorialStep.Trill || step == TutorialStep.Special;
+
+        // A chord passes with every key good; a slide or trill with at most one slip.
+        int GroupPasses(List<TutorialAttempt> results)
+        {
+            var good = new HashSet<LoadSong.Note>();
+            foreach (TutorialAttempt a in results) if (a.Success) good.Add(a.note);
+            int passes = 0;
+            foreach (NoteGroup g in chartGroups)
+            {
+                int missed = g.members.FindAll(m => !good.Contains(m)).Count;
+                if (missed <= (g.type == NoteType.Chord ? 0 : 1)) passes++;
+            }
+            return passes;
         }
 
         static int BestStreak(List<TutorialAttempt> results)
@@ -267,6 +341,13 @@ namespace PianoMasters.Tutorial
         {
             double start = level.AppendChart(chart, out List<LoadSong.Note> notes, leadIn);
             ScheduleCountIn(start, level.song.FirstBeatSeconds);
+            // Same frame as AppendChart, so the rig groups the notes before it queues any of them.
+            chartGroups = UsesGroups(step) ? NoteGroups.Find(notes) : new List<NoteGroup>();
+            if (rig != null && chartGroups.Count > 0) rig.RegisterGroups(chartGroups);
+            // Slide keys are judged by gliding over them (ComboJudge's Slide notes), not by presses.
+            foreach (NoteGroup g in chartGroups)
+                if (g.type == NoteType.Slide) glideNotes.UnionWith(g.members);
+            ComboJudge.SlideNotes.UnionWith(glideNotes);
 
             active.Clear();
             active.AddRange(notes);
@@ -285,6 +366,8 @@ namespace PianoMasters.Tutorial
             {
                 presses.Remove(n);
                 releases.Remove(n);
+                glideNotes.Remove(n);
+                ComboJudge.SlideNotes.Remove(n);
             }
         }
 
@@ -312,7 +395,9 @@ namespace PianoMasters.Tutorial
                 offset = p.correct ? p.correctOffset : 0,
             };
 
-            if (!p.correct)
+            if (glideNotes.Contains(n))
+                a.result = n.hit ? AttemptResult.Good : AttemptResult.NotPlayed; // the judge only hits these on time
+            else if (!p.correct)
                 a.result = p.wrongKey >= 0 ? AttemptResult.WrongNote : AttemptResult.NotPlayed;
             else if (!n.hit || Math.Abs(p.correctOffset) > S.goodWindow)
                 a.result = p.correctOffset < 0 ? AttemptResult.TooEarly : AttemptResult.TooLate;
@@ -342,20 +427,24 @@ namespace PianoMasters.Tutorial
             // Same conversion ComboJudge uses: press timestamp -> song time.
             double t = level.SongTime - (Time.timeAsDouble - press.time);
 
-            // Credit the press to the nearest note still in play, if it's close enough.
+            // Credit the press to the nearest note still in play, if it's close enough. Chord keys share
+            // a time, so between notes at the same time the one this key plays (and still needs) wins.
             LoadSong.Note best = null;
             double bestDist = double.MaxValue;
+            bool bestMatches = false;
             for (int i = 0; i < active.Count; i++)
             {
                 LoadSong.Note n = active[i];
-                double reach = pressAttribution;
-                if (i + 1 < active.Count) reach = Math.Min(reach, (active[i + 1].startTime - n.startTime) / 2);
-                if (i > 0) reach = Math.Min(reach, (n.startTime - active[i - 1].startTime) / 2);
+                if (glideNotes.Contains(n)) continue;
                 double d = Math.Abs(t - n.startTime);
-                if (d <= reach && d < bestDist)
+                if (d > Math.Min(pressAttribution, HalfGapAround(i))) continue;
+                bool matches = key == n.audioIdx && presses.TryGetValue(n, out PressRecord rec) && !rec.correct;
+                bool sameTime = best != null && Math.Abs(n.startTime - best.startTime) <= NoteGroups.ChordGap;
+                if (best == null || (sameTime ? matches && !bestMatches : d < bestDist))
                 {
                     best = n;
                     bestDist = d;
+                    bestMatches = matches;
                 }
             }
             if (best == null || !presses.TryGetValue(best, out PressRecord p)) return;
@@ -371,6 +460,17 @@ namespace PianoMasters.Tutorial
                 }
             }
             else if (!p.correct) p.wrongKey = key;
+        }
+
+        // Half the gap to the nearest active note at a different time (chord partners don't count).
+        double HalfGapAround(int i)
+        {
+            double t = active[i].startTime, gap = double.MaxValue;
+            for (int k = i + 1; k < active.Count; k++)
+                if (active[k].startTime - t > NoteGroups.ChordGap) { gap = Math.Min(gap, active[k].startTime - t); break; }
+            for (int k = i - 1; k >= 0; k--)
+                if (t - active[k].startTime > NoteGroups.ChordGap) { gap = Math.Min(gap, t - active[k].startTime); break; }
+            return gap / 2;
         }
 
         void OnHoldReleased(KeyPress press, double early)
@@ -423,11 +523,11 @@ namespace PianoMasters.Tutorial
             switch (a.result)
             {
                 case AttemptResult.Good: return "Nice!";
-                case AttemptResult.TooEarly: return $"Too early ({a.offset * 1000:0} ms)";
-                case AttemptResult.TooLate: return $"Too late (+{a.offset * 1000:0} ms)";
-                case AttemptResult.WrongNote: return "Wrong key";
-                case AttemptResult.ReleasedEarly: return "Let go too early";
-                default: return "Missed";
+                case AttemptResult.TooEarly: return $"Too early by {-a.offset * 1000:0} ms: try to hit later!";
+                case AttemptResult.TooLate: return $"Too late by {a.offset * 1000:0} ms: try to hit earlier!";
+                case AttemptResult.WrongNote: return "Wrong key: watch which key the note is falling toward!";
+                case AttemptResult.ReleasedEarly: return "Released too early: hold until the note tail is through!";
+                default: return "Missed: hit the key as the note reaches the line!";
             }
         }
 

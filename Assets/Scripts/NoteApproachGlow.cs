@@ -42,6 +42,7 @@ namespace PianoMasters.Notes
         [SerializeField, ColorUsage(true, true)] Color edgeAtLineColor = new Color(4f, 4f, 4f, 1f);
 
         Note note;
+        NotePath path;
         MaterialPropertyBlock block;
         float baseEmission = 2f;
         float lastProximity = -1f;
@@ -57,6 +58,9 @@ namespace PianoMasters.Notes
         {
             get
             {
+                // Up on the run or the bend the note is turned, so "up" isn't the fall direction: use Height.
+                if (path != null && note != null && note.Stats.height > path.DropLength)
+                    return note.Stats.height;
                 if (hitLine != null)
                     return Vector3.Dot(transform.position - hitLine.position, transform.up);
                 return note != null ? note.Stats.height : 0f;
@@ -66,6 +70,8 @@ namespace PianoMasters.Notes
         void OnEnable()
         {
             note = GetComponent<Note>();
+            var rig = Application.isPlaying ? GetComponentInParent<NoteSpawnerRig>() : null;
+            path = rig != null ? rig.Path : null;
             if (hitLine == null) hitLine = FindNearestHitLine();
             baseEmission = ReadBaseEmission();
             lastProximity = -1f;

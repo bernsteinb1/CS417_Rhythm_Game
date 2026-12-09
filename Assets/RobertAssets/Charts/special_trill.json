@@ -1,0 +1,13 @@
+{
+    "title": "Trill Lesson",
+    "scene": "Extended Tutorial",
+    "length": 16,
+    "offset": 0.0,
+    "filepath": "",
+    "measures": [
+        { "meta": { "tempo": 75.0, "beats": 4, "subdivision": 2 }, "notes": [] },
+        { "notes": [ { "pitch": "E4", "start": 0 }, { "pitch": "F4", "start": 1 }, { "pitch": "E4", "start": 2 }, { "pitch": "F4", "start": 3 }, { "pitch": "E4", "start": 4 }, { "pitch": "F4", "start": 5 } ] },
+        { "notes": [ { "pitch": "C4", "start": 0 }, { "pitch": "D4", "start": 1 }, { "pitch": "C4", "start": 2 }, { "pitch": "D4", "start": 3 }, { "pitch": "C4", "start": 4 }, { "pitch": "D4", "start": 5 } ] },
+        { "notes": [ { "pitch": "G4", "start": 0 }, { "pitch": "A4", "start": 1 }, { "pitch": "G4", "start": 2 }, { "pitch": "A4", "start": 3 }, { "pitch": "G4", "start": 4 }, { "pitch": "A4", "start": 5 } ] }
+    ]
+}

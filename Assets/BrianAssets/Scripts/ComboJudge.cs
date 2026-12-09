@@ -39,6 +39,9 @@ namespace BrianRhythm
 
         public bool Finished { get; private set; }
         public List<string> Results { get; private set; } = new List<string>();
+        /// <summary>Chart notes to judge as Slide notes (hand over the key on time, no press needed), e.g. glissando keys.</summary>
+        public static readonly HashSet<LoadSong.Note> SlideNotes = new HashSet<LoadSong.Note>();
+
         readonly List<JudgeNote> notes = new List<JudgeNote>();
         readonly HashSet<LoadSong.Note> seen = new HashSet<LoadSong.Note>();
         int chords, hits;
@@ -89,7 +92,8 @@ namespace BrianRhythm
                     note = n.audioIdx,
                     time = n.startTime,
                     length = n.holdTime,
-                    kind = n.kind == "slide" ? NoteKind.Slide : n.kind == "hold" ? NoteKind.Hold : n.kind == "tap" ? NoteKind.Tap
+                    kind = SlideNotes.Contains(n) || n.kind == "slide" ? NoteKind.Slide
+                        : n.kind == "hold" ? NoteKind.Hold : n.kind == "tap" ? NoteKind.Tap
                         : n.holdTime >= minHold ? NoteKind.Hold : NoteKind.Tap,
                 };
                 if (j.kind != NoteKind.Slide) foreach (JudgeNote other in notes)

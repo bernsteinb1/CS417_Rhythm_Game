@@ -1284,11 +1284,13 @@ MonoBehaviour:
   judge: {fileID: 0}
   tapChart: {fileID: 4900000, guid: b03625eb13ded134f99023edae8f188d, type: 3}
   holdChart: {fileID: 4900000, guid: 056f46f15c6f932439720ee68b52b738, type: 3}
+  blackKeyChart: {fileID: 4900000, guid: 15c95d37dacd4559a41e62a5de4fb6ac, type: 3}
   comboChart: {fileID: 4900000, guid: 38dea19e4ce1d084c8f1f152d0eeae39, type: 3}
   songChart: {fileID: 4900000, guid: 623d63eee27e5b14c822a65ed968b2d5, type: 3}
   freePlayPresses: 10
   tapPassesNeeded: 3
   holdPassesNeeded: 2
+  blackKeyPassesNeeded: 2
   comboNeeded: 6
   messageText: {fileID: 0}
   fallbackText: 1
@@ -1412,6 +1414,51 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2132571336}
   m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1220190811
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1220190813}
+  - component: {fileID: 1220190812}
+  m_Layer: 0
+  m_Name: MovePlayer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1220190812
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1220190811}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83118f355fa02ce4fbccf51e2ddc7c59, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MovePlayer
+  floorLevel: 0.1500002
+--- !u!4 &1220190813
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1220190811}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.002, y: -0.205, z: -0.7}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1423,3 +1470,4 @@ SceneRoots:
   - {fileID: 1763589778}
   - {fileID: 1105614161}
   - {fileID: 1903311004}
+  - {fileID: 1220190813}
