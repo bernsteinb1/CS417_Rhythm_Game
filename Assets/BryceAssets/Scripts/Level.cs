@@ -361,9 +361,9 @@ public class Level : MonoBehaviour
 
         if (SceneManager.GetActiveScene().name == "Tutorial") Thresholds.UnlockThreshold(0);
         if (SceneManager.GetActiveScene().name == "OdetoJoy") Thresholds.UnlockThreshold(1);
-        if (SceneManager.GetActiveScene().name == "OdetoJoy" && maxCombo >= 10) Thresholds.UnlockThreshold(2);
+        if (SceneManager.GetActiveScene().name == "OdetoJoy" && maxCombo >= 20) Thresholds.UnlockThreshold(2);
         if (SceneManager.GetActiveScene().name == "Tetris") Thresholds.UnlockThreshold(3);
-        if (SceneManager.GetActiveScene().name == "Tetris" && perfectHits >= 5) Thresholds.UnlockThreshold(4);
+        if (SceneManager.GetActiveScene().name == "Tetris" && perfectHits >= 80) Thresholds.UnlockThreshold(4);
         if (SceneManager.GetActiveScene().name == "JingleBells") Thresholds.UnlockThreshold(5);
         if (SceneManager.GetActiveScene().name == "JingleBells" && minHealth >= 3 - 1e-6) Thresholds.UnlockThreshold(6);
         if (SceneManager.GetActiveScene().name == "Pokemon") Thresholds.UnlockThreshold(7);
