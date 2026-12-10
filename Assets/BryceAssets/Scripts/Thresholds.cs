@@ -37,9 +37,9 @@ public class Thresholds : MonoBehaviour
     {
         if (e.index == 0 && !Game.Instance.ss.IsUnlocked(0)) return "Complete the tutorial to unlock the next level.";
         if (e.index == 1 && !Game.Instance.ss.IsUnlocked(1)) return $"Complete Ode to Joy to see the next level.";
-        if (e.index == 2 && !Game.Instance.ss.IsUnlocked(2)) return $"Complete Ode to Joy with a max combo of at least 10 to unlock this level.";
+        if (e.index == 2 && !Game.Instance.ss.IsUnlocked(2)) return $"Complete Ode to Joy with a max combo of at least 20 to unlock this level.";
         if (e.index == 2 && !Game.Instance.ss.IsUnlocked(3)) return $"Complete Tetris to see the next level.";
-        if (e.index == 3 && !Game.Instance.ss.IsUnlocked(4)) return $"Complete Tetris with at least 5 perfect hits to unlock this level";
+        if (e.index == 3 && !Game.Instance.ss.IsUnlocked(4)) return $"Complete Tetris with at least 80 perfect hits to unlock this level";
         if (e.index == 3 && !Game.Instance.ss.IsUnlocked(5)) return $"Complete Jingle Bells to see the next level.";
         if (e.index == 4 && !Game.Instance.ss.IsUnlocked(6)) return $"Complete Jingle Bells without falling below 3 health to unlock this level.";
         if (e.index == 4 && !Game.Instance.ss.IsUnlocked(7)) return $"Complete Littleroot to see the next level.";
